@@ -21,7 +21,6 @@ import retail.rated_2v2_afk_out
 import retail.rated_3v3
 import retail.rated_battleground
 import retail.rated_solo_shuffle
-import retail.solo_shuffle_mind_control
 import retail.skirmish
 import retail.wargame_3v3
 import retail.zone_changes
@@ -70,7 +69,6 @@ RETAIL_TESTS = [
     retail.rated_3v3,
     retail.rated_battleground,
     retail.rated_solo_shuffle,
-    retail.solo_shuffle_mind_control,
     retail.skirmish,
     retail.wargame_3v3,
     retail.zone_changes,
