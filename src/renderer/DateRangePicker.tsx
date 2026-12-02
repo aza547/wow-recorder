@@ -16,15 +16,20 @@ const DateRangePicker = (props: IProps) => {
   const format =
     appState.language === Language.KOREAN ? 'YY/MM/DD' : 'DD/MM/YY';
 
-  let i18n = 'en';
+  // Map to dayjs locale codes used by the datepicker.
+  const i18nMap: Record<Language, string> = {
+    [Language.ENGLISH]: 'en',
+    [Language.KOREAN]: 'ko',
+    [Language.GERMAN]: 'de',
+    [Language.CHINESE_SIMPLIFIED]: 'zh-CN',
+    [Language.FRENCH]: 'fr',
+    [Language.SPANISH]: 'es',
+    [Language.RUSSIAN]: 'ru',
+    [Language.PORTUGUESE_BRAZIL]: 'pt-br',
+    [Language.ITALIAN]: 'it',
+  };
 
-  if (appState.language === Language.KOREAN) {
-    i18n = 'ko';
-  } else if (appState.language === Language.GERMAN) {
-    i18n = 'de';
-  } else if (appState.language === Language.CHINESE_SIMPLIFIED) {
-    i18n = 'zh-CN';
-  }
+  const i18n = i18nMap[appState.language] ?? 'en';
 
   const configs = {
     shortcuts: {

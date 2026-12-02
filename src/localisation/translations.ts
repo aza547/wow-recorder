@@ -4,12 +4,22 @@ import EnglishTranslations from './english';
 import KoreanTranslations from './korean';
 import GermanTranslations from './german';
 import ChineseSimplifiedTranslations from './chineseSimplified';
+import FrenchTranslations from './french';
+import SpanishTranslations from './spanish';
+import RussianTranslations from './russian';
+import PortugueseBrazilTranslations from './portugueseBrazil';
+import ItalianTranslations from './italian';
 
 const data: LocalizationDataType = {
   [Language.ENGLISH]: EnglishTranslations,
   [Language.KOREAN]: KoreanTranslations,
   [Language.GERMAN]: GermanTranslations,
   [Language.CHINESE_SIMPLIFIED]: ChineseSimplifiedTranslations,
+  [Language.FRENCH]: FrenchTranslations,
+  [Language.SPANISH]: SpanishTranslations,
+  [Language.RUSSIAN]: RussianTranslations,
+  [Language.PORTUGUESE_BRAZIL]: PortugueseBrazilTranslations,
+  [Language.ITALIAN]: ItalianTranslations,
 };
 
 const getLocalePhrase = (lang: Language, phrase: Phrase) => data[lang][phrase];

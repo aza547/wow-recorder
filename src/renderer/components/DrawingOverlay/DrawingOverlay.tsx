@@ -24,6 +24,11 @@ export const DrawingOverlay: React.FC<DrawingOverlayProps> = ({
     [Language.KOREAN]: 'ko-KR',
     [Language.GERMAN]: 'de-DE',
     [Language.CHINESE_SIMPLIFIED]: 'zh-CN',
+    [Language.FRENCH]: 'fr-FR',
+    [Language.SPANISH]: 'es-ES',
+    [Language.RUSSIAN]: 'ru-RU',
+    [Language.PORTUGUESE_BRAZIL]: 'pt-BR',
+    [Language.ITALIAN]: 'it-IT',
   };
 
   const langCode = langCodeMap[appState.language];
