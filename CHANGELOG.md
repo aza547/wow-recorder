@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add support for more languages.
 
 ### Fixed
+- [Issue 942](https://github.com/aza547/wow-recorder/issues/942) - Fix incorrect Solo Shuffle round results when a player is mind controlled.
 - [Issue 923](https://github.com/aza547/wow-recorder/issues/923) - Respect combat log timezone offsets so daylight saving changes do not break recordings or their timelines.
 
 ## [7.16.0] - 2026-11-20
