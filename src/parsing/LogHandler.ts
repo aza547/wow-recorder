@@ -223,6 +223,25 @@ export default abstract class LogHandler {
     await LogHandler.endActivity();
   }
 
+  protected isFriendlyDeath(guid: string, flags: number) {
+    const activity = LogHandler.activity;
+
+    // Mind Control can change reaction flags during a Solo Shuffle round.
+    if (
+      activity?.category === VideoCategory.SoloShuffle &&
+      activity.playerGUID
+    ) {
+      const playerTeam = activity.getCombatant(activity.playerGUID)?.teamID;
+      const victimTeam = activity.getCombatant(guid)?.teamID;
+
+      if (Number.isInteger(playerTeam) && Number.isInteger(victimTeam)) {
+        return playerTeam === victimTeam;
+      }
+    }
+
+    return isUnitFriendly(flags);
+  }
+
   protected handleUnitDiedLine(line: LogLine): void {
     if (!LogHandler.activity) {
       return;
@@ -269,7 +288,7 @@ export default abstract class LogHandler {
       specId: playerSpecId,
       date: line.date(),
       timestamp: relativeTime,
-      friendly: isUnitFriendly(unitFlags),
+      friendly: this.isFriendlyDeath(playerGUID, unitFlags),
     };
 
     LogHandler.activity.addDeath(playerDeath);
