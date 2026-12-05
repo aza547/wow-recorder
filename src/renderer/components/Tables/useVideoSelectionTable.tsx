@@ -181,7 +181,7 @@ const useVideoSelectionTable = (
         size: 180,
         accessorFn: (v) => v,
         header: () => ViewpointsHeader(language),
-        cell: (v) => populateViewpointCell(v),
+        cell: (v) => populateViewpointCell(v, language),
         sortFn: viewPointCountSort,
       },
       {
@@ -258,7 +258,7 @@ const useVideoSelectionTable = (
       size: 180,
       accessorFn: (v) => v,
       header: () => ViewpointsHeader(language),
-      cell: (v) => populateViewpointCell(v),
+      cell: (v) => populateViewpointCell(v, language),
       sortFn: viewPointCountSort,
     },
   ];
@@ -335,7 +335,7 @@ const useVideoSelectionTable = (
       size: 180,
       accessorFn: (v) => v,
       header: () => ViewpointsHeader(language),
-      cell: (v) => populateViewpointCell(v),
+      cell: (v) => populateViewpointCell(v, language),
       sortFn: viewPointCountSort,
     },
   ];
@@ -398,7 +398,7 @@ const useVideoSelectionTable = (
       size: 180,
       accessorFn: (v) => v,
       header: () => ViewpointsHeader(language),
-      cell: (v) => populateViewpointCell(v),
+      cell: (v) => populateViewpointCell(v, language),
       sortFn: viewPointCountSort,
     },
   ];
@@ -463,7 +463,7 @@ const useVideoSelectionTable = (
       size: 180,
       accessorFn: (v) => v,
       header: () => ViewpointsHeader(language),
-      cell: (v) => populateViewpointCell(v),
+      cell: (v) => populateViewpointCell(v, language),
       sortFn: viewPointCountSort,
     },
     {
