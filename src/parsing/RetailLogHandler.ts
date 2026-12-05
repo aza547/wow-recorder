@@ -544,7 +544,12 @@ export default class RetailLogHandler extends LogHandler {
         friendly: this.isFriendlyDeath(srcGUID, srcFlags),
       };
 
-      LogHandler.activity.addDeath(playerDeath);
+      if (LogHandler.activity.category === VideoCategory.SoloShuffle) {
+        const soloShuffle = LogHandler.activity as SoloShuffle;
+        soloShuffle.addRestitutionDeath(playerDeath);
+      } else {
+        LogHandler.activity.addDeath(playerDeath);
+      }
     }
 
     if (this.isRaid()) {

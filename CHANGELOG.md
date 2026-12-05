@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [Issue 923](https://github.com/aza547/wow-recorder/issues/923) - Respect combat log timezone offsets so daylight saving changes do not break recordings or their timelines.
 - Fixed an issue with the border on side menu buttons being cut off.
 - [Issue 944](https://github.com/aza547/wow-recorder/issues/944) - Fix an issue with scrollIntoView scrolling the wrong elements when changing category.
+- [Issue 945](https://github.com/aza547/wow-recorder/issues/945) - Fix Holy priest Restitution ending Solo Shuffle rounds early.
 
 ## [7.16.0] - 2026-11-20
 ### Changed
