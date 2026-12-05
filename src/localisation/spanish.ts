@@ -561,6 +561,8 @@ const SPANISH: Translations = {
   [Phrase.ViewpointNoLogData]: 'Sin datos',
   [Phrase.ViewpointNoLogDataTooltip]: 'No se puede identificar el punto de vista porque no hay datos del registro de combate para esta grabación.',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Comprueba que este jugador tenga activado el registro de combate avanzado en el juego.',
+  [Phrase.UploadFailedTitle]: 'No se pudo subir a la nube',
+  [Phrase.UploadFailedText]: 'Puedes volver a intentarlo con «Subir a la nube». Consulta los registros para más detalles.',
 };
 
 export default SPANISH;
