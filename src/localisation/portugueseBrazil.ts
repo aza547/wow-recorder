@@ -107,6 +107,7 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.SeparateBufferFolderLabel]: 'Pasta Temporária Separada',
   [Phrase.BufferFolderLabel]: 'Pasta Temporária',
   [Phrase.MaxDiskStorageLabel]: 'Armazenamento Máximo (GB)',
+  [Phrase.RunDiskSizeMonitorButtonLabel]: 'Executar agora',
   [Phrase.WindowsSettingsLabel]: 'Configurações do Windows',
   [Phrase.RunOnStartupLabel]: 'Iniciar com o Windows',
   [Phrase.StartMinimizedLabel]: 'Iniciar Minimizado',
