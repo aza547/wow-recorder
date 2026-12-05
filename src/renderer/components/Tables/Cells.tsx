@@ -18,9 +18,8 @@ import {
   getPlayerSpecID,
   getWoWClassColor,
   povDiskFirstNameSort,
-  isRaidUtil,
-  isMythicPlusUtil,
-  getDungeonName,
+  getActivityName,
+  isManualUtil,
 } from 'renderer/rendererutils';
 import { Box } from '@mui/material';
 import { affixImages, classImages, specImages } from 'renderer/images';
@@ -97,17 +96,7 @@ export const populateActivityCell = (
   language: Language,
 ) => {
   const video = info.getValue() as RendererVideo;
-  let activity = getLocalePhrase(language, Phrase.Unknown);
-
-  if (isRaidUtil(video) && video.encounterName) {
-    activity = video.encounterName;
-  } else if (isMythicPlusUtil(video) && video.mapID) {
-    const dungeonName = getDungeonName(video);
-    if (dungeonName) activity = dungeonName;
-  } else if (video.zoneName) {
-    activity = video.zoneName;
-  }
-
+  const activity = getActivityName(video, language);
   return <div className="truncate">{activity}</div>;
 };
 
@@ -289,6 +278,7 @@ export const populateAffixesCell = (
 
 export const populateViewpointCell = (
   info: CellContext<typeof stockFeatures, RendererVideo, unknown>,
+  language: Language,
 ) => {
   const video = info.getValue() as RendererVideo;
   const count = countUniqueViewpoints(video);
@@ -301,9 +291,28 @@ export const populateViewpointCell = (
   const { player } = first;
 
   if (!player || !player._specID) {
-    // We don't have enough to render a spec icon and name so
-    // just return the viewpoint count.
-    return <div>{count}</div>;
+    // We don't have enough to render a spec icon and name, e.g. a manual
+    // recording or advanced combat logging is disabled.
+    if (count > 1) {
+      // Still useful to know there are multiple viewpoints.
+      return <div>{count}</div>;
+    }
+
+    // Manual recordings never have log data, so only suggest checking
+    // advanced combat logging for activities that should have had it.
+    let tooltip = getLocalePhrase(language, Phrase.ViewpointNoLogDataTooltip);
+
+    if (!isManualUtil(video)) {
+      tooltip += ` ${getLocalePhrase(language, Phrase.ViewpointNoLogDataCheckAdvancedLogging)}`;
+    }
+
+    return (
+      <Tooltip content={tooltip}>
+        <div className="truncate text-foreground">
+          {getLocalePhrase(language, Phrase.ViewpointNoLogData)}
+        </div>
+      </Tooltip>
+    );
   }
 
   const playerClass = getPlayerClass(first);

@@ -213,7 +213,7 @@ const SideMenu = (props: IProps) => {
     return `${mins}:${rem}`;
   };
 
-  const renderSaveReplayButton = () => {
+  const renderSaveBufferButton = () => {
     const recording =
       recorderStatus === RecStatus.Recording ||
       recorderStatus === RecStatus.Overrunning;
@@ -244,7 +244,7 @@ const SideMenu = (props: IProps) => {
             className={cn(
               // Override the Button defaults to match the menu items, and allow
               // the label to wrap as we only have half the row width.
-              'justify-start gap-x-2 w-full h-full min-w-0 px-3 py-2 whitespace-normal transition-all',
+              'justify-start gap-x-2 w-full h-full min-w-0 px-2 py-1 whitespace-normal transition-all',
               'text-foreground font-semibold font-sans',
               '[text-shadow:_0px_1px_1px_rgba(0,0,0,66)]',
               !disabled &&
@@ -354,7 +354,7 @@ const SideMenu = (props: IProps) => {
 
     const spanClassName = 'inline-flex items-center w-full min-w-0';
     let radioClassName = '';
-    let textClassName = 'font-semibold min-w-0 leading-tight break-words';
+    let textClassName = 'font-semibold min-w-0 leading-tight break-words ';
 
     if (!disabled) {
       radioClassName = 'text-[#bb4420]';
@@ -369,7 +369,7 @@ const SideMenu = (props: IProps) => {
     return (
       <Menu.Item
         value={Pages.InstantReplay}
-        className="h-full px-3 py-2"
+        className="h-full px-1 py-1"
         disabled={disabled}
       >
         <Tooltip content={tooltip}>
@@ -430,7 +430,7 @@ const SideMenu = (props: IProps) => {
   const raidsIcon = <FontAwesomeIcon icon={faDragon} size="lg" />;
 
   return (
-    <div className="flex flex-col h-full bg-background w-[250px] shrink-0 px-4 items-center pt-4 pb-2">
+    <div className="flex flex-col h-full bg-background w-[260px] shrink-0 px-4 items-center pt-4 pb-2">
       <ApplicationStatusCard
         recorderStatus={recorderStatus}
         activityStatus={activityStatus}
@@ -468,7 +468,7 @@ const SideMenu = (props: IProps) => {
               orientation="vertical"
               className="h-auto self-stretch my-1.5"
             />
-            {renderSaveReplayButton()}
+            {renderSaveBufferButton()}
           </div>
         </>
 

@@ -1,7 +1,7 @@
 # How to Add A Language
 1. Copy the file `src/localisation/english.ts` to another language e.g. `src/localisation/klingon.ts`.
 2. Replace all the strings with the appropriate translation.
-3. Add an entry in the `Languages` enum in `src/localisation/types.ts`. For example:
+3. Add an entry in the `Language` enum in `src/localisation/phrases.ts`. The value is shown in the settings dropdown and persisted in user config, so use the language's native name and never change it afterwards. For example:
 
 ```
 enum Language {
@@ -24,7 +24,9 @@ const data: LocalizationDataType = {
   [Language.KLINGON]: KlingonTranslations,
 };
 ```
-5. Optionally update the VideoFilter class to include search strings for the new language. These won't translate automatically. If you skip this the search bar won't be usable in the new language.
+5. Add the locale code mappings for third-party components:
+   - `src/renderer/components/DrawingOverlay/DrawingOverlay.tsx` (Excalidraw language code, e.g. `fr-FR`).
+   - `src/renderer/DateRangePicker.tsx` (dayjs locale code, e.g. `fr`).
 
 6. That's it. You should now be able to select the new language in the settings page.
 
@@ -32,7 +34,7 @@ const data: LocalizationDataType = {
 I've just added localisation support to the client. All users facing text in the application should now be populated via the localisation infrastructure. 
 
 That means no hard coded english user facing strings, unless there is good reason for it. To add a new localised phrase through the you must:
-1. Add it to the `Phrase` enum in `src/localisation/types.ts`. For example:
+1. Add it to the `Phrase` enum in `src/localisation/phrases.ts`. For example:
 ```
 enum Phrase {
   ...
