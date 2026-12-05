@@ -24,7 +24,7 @@ import { Flavour, PlayerDeathType } from '../main/types';
 import SoloShuffle from '../activitys/SoloShuffle';
 import LogLine from './LogLine';
 import { VideoCategory } from '../types/VideoCategory';
-import { isUnitFriendly, isUnitSelf } from './logutils';
+import { isUnitSelf } from './logutils';
 import ConfigService from 'config/ConfigService';
 import RaidEncounter from 'activitys/RaidEncounter';
 import { refreshInstantReplayState } from 'main/util';
@@ -541,10 +541,15 @@ export default class RetailLogHandler extends LogHandler {
         specId: 257, // Must be a holy priest.
         date: line.date(),
         timestamp: relativeTime,
-        friendly: isUnitFriendly(srcFlags),
+        friendly: this.isFriendlyDeath(srcGUID, srcFlags),
       };
 
-      LogHandler.activity.addDeath(playerDeath);
+      if (LogHandler.activity.category === VideoCategory.SoloShuffle) {
+        const soloShuffle = LogHandler.activity as SoloShuffle;
+        soloShuffle.addRestitutionDeath(playerDeath);
+      } else {
+        LogHandler.activity.addDeath(playerDeath);
+      }
     }
 
     if (this.isRaid()) {
