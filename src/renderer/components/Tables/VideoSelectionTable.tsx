@@ -226,14 +226,32 @@ const VideoSelectionTable = (props: IProps) => {
 
     hasScrolledToSelection.current = true;
     const animationFrame = window.requestAnimationFrame(() => {
-      if (!selectedRowRef.current) {
+      const row = selectedRowRef.current;
+
+      if (!row) {
         return;
       }
 
-      selectedRowRef.current.scrollIntoView({
-        block: 'center',
-        behavior: 'smooth',
-      });
+      // Scroll only the table's own viewport. scrollIntoView would also
+      // scroll every scrollable ancestor, including the document, which
+      // shoves the whole app sideways when the window is narrow enough
+      // for the content to overflow it horizontally.
+      const viewport = row.closest<HTMLElement>(
+        '[data-radix-scroll-area-viewport]',
+      );
+
+      if (!viewport) {
+        return;
+      }
+
+      const rowRect = row.getBoundingClientRect();
+      const viewportRect = viewport.getBoundingClientRect();
+      const offset =
+        rowRect.top -
+        viewportRect.top -
+        (viewport.clientHeight - rowRect.height) / 2;
+
+      viewport.scrollBy({ top: offset, behavior: 'smooth' });
     });
 
     return () => window.cancelAnimationFrame(animationFrame);

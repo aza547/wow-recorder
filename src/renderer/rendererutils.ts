@@ -345,6 +345,31 @@ const getDungeonName = (video: RendererVideo): string => {
   return 'Unknown Map';
 };
 
+/**
+ * Name of the activity shown in the clips table, e.g. the boss, dungeon or
+ * zone. Manual recordings (and clips of them) have no combat log data to
+ * name the activity from, so just call them "Manual".
+ */
+const getActivityName = (video: RendererVideo, language: Language) => {
+  if (isRaidUtil(video) && video.encounterName) {
+    return video.encounterName;
+  }
+
+  if (isMythicPlusUtil(video) && video.mapID) {
+    return getDungeonName(video);
+  }
+
+  if (video.zoneName) {
+    return video.zoneName;
+  }
+
+  if (isManualUtil(video)) {
+    return getLocalePhrase(language, Phrase.VideoCategoryManualLabel);
+  }
+
+  return getLocalePhrase(language, Phrase.Unknown);
+};
+
 const isMythicPlusUtil = (video: RendererVideo) => {
   const { category, parentCategory } = video;
 
@@ -377,6 +402,14 @@ const isSoloShuffleUtil = (video: RendererVideo) => {
   return (
     category === VideoCategory.SoloShuffle ||
     parentCategory === VideoCategory.SoloShuffle
+  );
+};
+
+const isManualUtil = (video: RendererVideo) => {
+  const { category, parentCategory } = video;
+
+  return (
+    category === VideoCategory.Manual || parentCategory === VideoCategory.Manual
   );
 };
 
@@ -1267,10 +1300,12 @@ export {
   getInstanceDifficultyText,
   getEncounterNameById,
   getDungeonName,
+  getActivityName,
   isMythicPlusUtil,
   isRaidUtil,
   isBattlegroundUtil,
   isSoloShuffleUtil,
+  isManualUtil,
   isArenaUtil,
   isClip,
   getResultColor,

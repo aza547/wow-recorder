@@ -2,4 +2,9 @@ src/localisation/english.ts
 src/localisation/german.ts
 src/localisation/korean.ts
 src/localisation/chineseSimplified.ts
+src/localisation/french.ts
+src/localisation/spanish.ts
+src/localisation/russian.ts
+src/localisation/portugueseBrazil.ts
+src/localisation/italian.ts
 CHANGELOG.md
