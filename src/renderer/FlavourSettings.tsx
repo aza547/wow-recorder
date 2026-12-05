@@ -931,6 +931,7 @@ const FlavourSettings: FC<IProps> = (props: IProps) => {
 
     const {
       showAllGamesLogPathSettings,
+      recordClassic,
       recordEra,
       recordClassicPtr,
       recordRetailPtr,
@@ -938,7 +939,7 @@ const FlavourSettings: FC<IProps> = (props: IProps) => {
 
     const showWarning =
       !showAllGamesLogPathSettings &&
-      (recordEra || recordClassicPtr || recordRetailPtr);
+      (recordClassic || recordEra || recordClassicPtr || recordRetailPtr);
 
     if (showWarning) {
       return (
@@ -958,11 +959,11 @@ const FlavourSettings: FC<IProps> = (props: IProps) => {
 
       {getDisabledText()}
       {getRetailSettings()}
-      {getClassicSettings()}
       {getForeverSettings()}
 
       {config.showAllGamesLogPathSettings && (
         <>
+          {getClassicSettings()}
           {getEraSettings()}
           {getRetailPtrSettings()}
           {getClassicPtrSettings()}

@@ -9,10 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - [Issue 780](https://github.com/aza547/wow-recorder/issues/780) - Added more hotkeys to the video player. 
 - [Issue 780](https://github.com/aza547/wow-recorder/issues/780) - Added a shortcut legend for the video player that can be opened with "?".
+- Add support for more languages.
 
 ### Fixed
-- [Upload failures](https://discord.com/channels/1004860808737591326/1362788447546511451/threads/1550000194530054184) - Report failed cloud uploads with the recording name and only log success after the upload completes.
+- [Issue 942](https://github.com/aza547/wow-recorder/issues/942) - Fix incorrect Solo Shuffle round results when a player is mind controlled.
 - [Issue 923](https://github.com/aza547/wow-recorder/issues/923) - Respect combat log timezone offsets so daylight saving changes do not break recordings or their timelines.
+- Fixed an issue with the border on side menu buttons being cut off.
+- [Issue 944](https://github.com/aza547/wow-recorder/issues/944) - Fix an issue with scrollIntoView scrolling the wrong elements when changing category.
+- [Issue 945](https://github.com/aza547/wow-recorder/issues/945) - Fix Holy priest Restitution ending Solo Shuffle rounds early.
+- [Issue 941](https://github.com/aza547/wow-recorder/issues/941) - Show "Manual" as the activity for clips of manual recordings, and "No Data" rather than "1" in the viewpoints column when there's no combat log data.
+- [Upload failures](https://discord.com/channels/1004860808737591326/1362788447546511451/threads/1550000194530054184) - Report failed cloud uploads with the recording name and only log success after the upload completes.
 
 ## [7.16.0] - 2026-11-20
 ### Changed
