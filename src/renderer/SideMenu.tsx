@@ -244,7 +244,7 @@ const SideMenu = (props: IProps) => {
             className={cn(
               // Override the Button defaults to match the menu items, and allow
               // the label to wrap as we only have half the row width.
-              'justify-start gap-x-2 w-full h-full min-w-0 px-1 py-1 whitespace-normal transition-all',
+              'justify-start gap-x-2 w-full h-full min-w-0 px-2 py-1 whitespace-normal transition-all',
               'text-foreground font-semibold font-sans',
               '[text-shadow:_0px_1px_1px_rgba(0,0,0,66)]',
               !disabled &&
@@ -430,7 +430,7 @@ const SideMenu = (props: IProps) => {
   const raidsIcon = <FontAwesomeIcon icon={faDragon} size="lg" />;
 
   return (
-    <div className="flex flex-col h-full bg-background w-[250px] shrink-0 px-4 items-center pt-4 pb-2">
+    <div className="flex flex-col h-full bg-background w-[260px] shrink-0 px-4 items-center pt-4 pb-2">
       <ApplicationStatusCard
         recorderStatus={recorderStatus}
         activityStatus={activityStatus}
