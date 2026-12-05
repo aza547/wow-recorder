@@ -276,6 +276,8 @@ const RUSSIAN: Translations = {
   [Phrase.ShareableLinkTitle]: 'Ссылка скопирована в буфер обмена',
   [Phrase.ShareableLinkText]: 'Ссылка будет действительна, пока видео хранится в облаке.',
   [Phrase.ShareableLinkFailedTitle]: 'Не удалось создать ссылку',
+  [Phrase.VideoActionFailed]: 'Не удалось обновить некоторые записи',
+  [Phrase.DiscardChanges]: 'Отменить изменения',
   [Phrase.ShareableLinkFailedText]: 'Подробности см. в журналах',
   [Phrase.CloudUsageDescription]: 'Использование облака',
   [Phrase.DiskUsageDescription]: 'Использование диска',
