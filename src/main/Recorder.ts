@@ -323,7 +323,7 @@ export default class Recorder extends EventEmitter {
     });
 
     ipcMain.on('reselectPipewireSource', () => {
-      console.info('[Recorder] Reselecting Pipewire source');
+      console.info('[Recorder] Reselecting PipeWire source');
       // Invalidate the restore token
       this.cfg.set('pipewireRestoreToken', null);
       // Re-trigger video configuration

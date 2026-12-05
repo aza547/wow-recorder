@@ -26,7 +26,7 @@ const ENGLISH: Translations = {
   [Phrase.ObsForceMonoDescription]: 'Whether to force the audio of your input device to mono. Enable if your microphone audio is only playing out of one stereo channel.',
   [Phrase.ObsQualityDescription]: 'Quality to record at. Higher quality works your encoder harder and uses more disk space per video.',
   [Phrase.ObsCaptureModeDescription]: 'The capture mode OBS should use to record. See the #faq channel in discord for more details.',
-  [Phrase.ObsCaptureModeDescriptionLinux]: 'The capture mode OBS should use to record. On Linux, Pipewire can capture either a specific window or the whole screen',
+  [Phrase.ObsCaptureModeDescriptionLinux]: 'The capture mode OBS should use to record. On Linux, PipeWire can capture either a specific window or the whole screen',
   [Phrase.ObsRecEncoderDescription]: 'The video encoder to use. Hardware encoders are typically preferable, usually giving better performance, but are specific to your graphics card.',
   [Phrase.RecordRetailDescription]: 'Whether the application should record retail.',
   [Phrase.RecordClassicDescription]: 'Whether the application should record classic.',
