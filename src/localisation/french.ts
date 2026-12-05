@@ -558,6 +558,9 @@ const FRENCH: Translations = {
   [Phrase.ShortcutShowShortcuts]: 'Afficher les raccourcis clavier',
   [Phrase.ShortcutsBasic]: 'Basique',
   [Phrase.ShortcutsAdvanced]: 'Avancé',
+  [Phrase.ViewpointNoLogData]: 'Aucune donnée',
+  [Phrase.ViewpointNoLogDataTooltip]: "Impossible d'identifier le point de vue car il n'y a pas de données de journal de combat pour cet enregistrement.",
+  [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Vérifiez que ce joueur a activé la journalisation avancée des combats en jeu.',
 };
 
 export default FRENCH;

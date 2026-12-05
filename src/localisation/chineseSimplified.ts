@@ -559,6 +559,9 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.ShortcutShowShortcuts]: '显示键盘快捷键',
   [Phrase.ShortcutsBasic]: '基础',
   [Phrase.ShortcutsAdvanced]: '高级',
+  [Phrase.ViewpointNoLogData]: '无数据',
+  [Phrase.ViewpointNoLogDataTooltip]: '此录像没有战斗日志数据，无法识别视角。',
+  [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: '请检查该玩家是否已在游戏中启用高级战斗日志。',
 };
 
 export default CHINESE_SIMPLIFIED;

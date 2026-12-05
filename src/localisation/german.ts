@@ -559,6 +559,9 @@ const GERMAN: Translations = {
   [Phrase.ShortcutShowShortcuts]: 'Tastenkürzel anzeigen',
   [Phrase.ShortcutsBasic]: 'Grundlegend',
   [Phrase.ShortcutsAdvanced]: 'Erweitert',
+  [Phrase.ViewpointNoLogData]: 'Keine Daten',
+  [Phrase.ViewpointNoLogDataTooltip]: 'Die Perspektive kann nicht ermittelt werden, da für diese Aufnahme keine Kampflogdaten vorliegen.',
+  [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Prüfe, ob dieser Spieler Erweitertes Kampflog in WoW aktiviert hat.',
 };
 
 export default GERMAN;

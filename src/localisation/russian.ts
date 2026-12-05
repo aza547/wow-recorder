@@ -558,6 +558,9 @@ const RUSSIAN: Translations = {
   [Phrase.ShortcutShowShortcuts]: 'Показать сочетания клавиш',
   [Phrase.ShortcutsBasic]: 'Основные',
   [Phrase.ShortcutsAdvanced]: 'Дополнительные',
+  [Phrase.ViewpointNoLogData]: 'Нет данных',
+  [Phrase.ViewpointNoLogDataTooltip]: 'Невозможно определить точку зрения: для этой записи нет данных журнала боя.',
+  [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Проверьте, что у этого игрока включён расширенный журнал боя в игре.',
 };
 
 export default RUSSIAN;

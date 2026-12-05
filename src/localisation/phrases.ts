@@ -556,6 +556,9 @@ enum Phrase {
   ShortcutShowShortcuts,
   ShortcutsBasic,
   ShortcutsAdvanced,
+  ViewpointNoLogData,
+  ViewpointNoLogDataTooltip,
+  ViewpointNoLogDataCheckAdvancedLogging,
 }
 
 enum Language {

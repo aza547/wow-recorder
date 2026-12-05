@@ -4,7 +4,7 @@ import { Language, Phrase } from 'localisation/phrases';
 import { RendererVideo } from 'main/types';
 import {
   countUniqueViewpoints,
-  getDungeonName,
+  getActivityName,
   getVideoResultText,
   isMythicPlusUtil,
   isRaidUtil,
@@ -129,27 +129,7 @@ export const clipActivitySort = (
   b: Row<typeof stockFeatures, RendererVideo>,
   language: Language,
 ) => {
-  let activityA = getLocalePhrase(language, Phrase.Unknown);
-  const rvA = a.original;
-
-  if (isRaidUtil(rvA) && rvA.encounterName) {
-    activityA = rvA.encounterName;
-  } else if (isMythicPlusUtil(rvA) && rvA.mapID) {
-    activityA = getDungeonName(rvA);
-  } else if (rvA.zoneName) {
-    activityA = rvA.zoneName;
-  }
-
-  let activityB = getLocalePhrase(language, Phrase.Unknown);
-  const rvB = b.original;
-
-  if (isRaidUtil(rvB) && rvB.encounterName) {
-    activityB = rvB.encounterName;
-  } else if (isMythicPlusUtil(rvB) && rvB.mapID) {
-    activityB = getDungeonName(rvB);
-  } else if (rvB.zoneName) {
-    activityB = rvB.zoneName;
-  }
-
+  const activityA = getActivityName(a.original, language);
+  const activityB = getActivityName(b.original, language);
   return activityB.localeCompare(activityA);
 };

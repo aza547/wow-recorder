@@ -559,6 +559,9 @@ const ENGLISH: Translations = {
   [Phrase.ShortcutShowShortcuts]: 'Show keyboard shortcuts',
   [Phrase.ShortcutsBasic]: 'Basic',
   [Phrase.ShortcutsAdvanced]: 'Advanced',
+  [Phrase.ViewpointNoLogData]: 'No Data',
+  [Phrase.ViewpointNoLogDataTooltip]: "Can't identify the viewpoint as there is no combat log data for this recording.",
+  [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Check that this player has Advanced Combat Logging enabled in-game.',
 };
 
 export default ENGLISH;

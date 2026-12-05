@@ -558,6 +558,9 @@ const ITALIAN: Translations = {
   [Phrase.ShortcutShowShortcuts]: 'Mostra scorciatoie da tastiera',
   [Phrase.ShortcutsBasic]: 'Base',
   [Phrase.ShortcutsAdvanced]: 'Avanzate',
+  [Phrase.ViewpointNoLogData]: 'Nessun dato',
+  [Phrase.ViewpointNoLogDataTooltip]: 'Impossibile identificare il punto di vista perché non ci sono dati del registro di combattimento per questa registrazione.',
+  [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Verifica che questo giocatore abbia abilitato la registrazione avanzata del combattimento nel gioco.',
 };
 
 export default ITALIAN;
