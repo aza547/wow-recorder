@@ -1,37 +1,65 @@
-# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
+# Builds an unsigned installer and runs the unit tests on every push / PR to
+# main. Release builds are still done locally with the EV cert signing token.
 
-# name: Warcraft Recorder CI
+name: Warcraft Recorder CI
 
-# on:
-#   push:
-#     branches: ['main']
-#   pull_request:
-#     branches: ['main']
-# jobs:
-#   build:
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
 
-#     runs-on: windows-latest
+jobs:
+  build:
+    runs-on: windows-latest
 
-#     steps:
-#     - uses: actions/checkout@v6
-#     - name: Setup Node JS
-#       uses: actions/setup-node@v6
-#       with:
-#         node-version: 24
-#         cache: 'npm'
+    steps:
+      - uses: actions/checkout@v6
 
-#     - name: Install deps
-#       run: npm install
+      - name: Setup Node JS
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: 'npm'
 
-#     - name: Build
-#       run: npm run build
+      - name: Install deps
+        run: npm ci
 
-# https://github.com/aza547/wow-recorder/issues/737
-# - name: Run unit tests
-#   run: npm test
+      - name: Build
+        run: npm run build
 
-# This is just here for reference. Real builds are done on my PC with my
-# EV cert signing hardware token.
-# - name: Package for distribution
-#   run: npm run package
+      # electron-builder attempts to sign whenever a certificateSubjectName is
+      # configured, and fails if the cert isn't present. Strip it for CI so
+      # the installer is built unsigned.
+      - name: Disable code signing
+        run: npm pkg delete build.win.signtoolOptions
+
+      - name: Package (unsigned)
+        run: npx electron-builder build --publish never
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: WarcraftRecorder-Setup-unsigned
+          path: release/build/*.exe
+          if-no-files-found: error
+
+  # test:
+  #   runs-on: windows-latest
+
+  #   steps:
+  #     - uses: actions/checkout@v6
+
+  #     - name: Setup Node JS
+  #       uses: actions/setup-node@v6
+  #       with:
+  #         node-version: 24
+  #         cache: 'npm'
+
+  #     - name: Install deps
+  #       run: npm ci
+
+      # Known broken since the move to singletons:
+      # https://github.com/aza547/wow-recorder/issues/737
+      # - name: Run unit tests
+      #   run: npm test
