@@ -276,6 +276,8 @@ const FRENCH: Translations = {
   [Phrase.ShareableLinkTitle]: 'Lien copié dans le presse-papiers',
   [Phrase.ShareableLinkText]: 'Ce lien restera valide tant que la vidéo sera stockée dans le cloud.',
   [Phrase.ShareableLinkFailedTitle]: 'Échec de la génération du lien',
+  [Phrase.VideoActionFailed]: 'Impossible de mettre à jour certains enregistrements',
+  [Phrase.DiscardChanges]: 'Abandonner les modifications',
   [Phrase.ShareableLinkFailedText]: 'Consultez les logs pour plus de détails',
   [Phrase.CloudUsageDescription]: 'Utilisation du cloud',
   [Phrase.DiskUsageDescription]: 'Utilisation du disque',

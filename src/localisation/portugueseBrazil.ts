@@ -276,6 +276,8 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.ShareableLinkTitle]: 'Link Copiado',
   [Phrase.ShareableLinkText]: 'Este link será válido enquanto o vídeo permanecer armazenado na nuvem.',
   [Phrase.ShareableLinkFailedTitle]: 'Falha ao Gerar Link',
+  [Phrase.VideoActionFailed]: 'Não foi possível atualizar algumas gravações',
+  [Phrase.DiscardChanges]: 'Descartar alterações',
   [Phrase.ShareableLinkFailedText]: 'Consulte os logs para mais detalhes',
   [Phrase.CloudUsageDescription]: 'Uso da Nuvem',
   [Phrase.DiskUsageDescription]: 'Uso do Disco',

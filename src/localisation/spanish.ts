@@ -276,6 +276,8 @@ const SPANISH: Translations = {
   [Phrase.ShareableLinkTitle]: 'Enlace copiado al portapapeles',
   [Phrase.ShareableLinkText]: 'Este enlace será válido mientras el vídeo siga almacenado en la nube.',
   [Phrase.ShareableLinkFailedTitle]: 'No se pudo generar el enlace',
+  [Phrase.VideoActionFailed]: 'No se pudieron actualizar algunas grabaciones',
+  [Phrase.DiscardChanges]: 'Descartar cambios',
   [Phrase.ShareableLinkFailedText]: 'Consulta los registros para más detalles',
   [Phrase.CloudUsageDescription]: 'Uso de la nube',
   [Phrase.DiskUsageDescription]: 'Uso del disco',

@@ -276,6 +276,8 @@ const ITALIAN: Translations = {
   [Phrase.ShareableLinkTitle]: 'Link copiato negli appunti',
   [Phrase.ShareableLinkText]: 'Questo link resterà valido finché il video rimane salvato sul cloud.',
   [Phrase.ShareableLinkFailedTitle]: 'Impossibile generare il link',
+  [Phrase.VideoActionFailed]: 'Impossibile aggiornare alcune registrazioni',
+  [Phrase.DiscardChanges]: 'Scarta modifiche',
   [Phrase.ShareableLinkFailedText]: 'Consulta i log per maggiori dettagli',
   [Phrase.CloudUsageDescription]: 'Utilizzo cloud',
   [Phrase.DiskUsageDescription]: 'Utilizzo disco',
