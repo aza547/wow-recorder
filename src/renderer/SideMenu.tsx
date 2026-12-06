@@ -376,7 +376,7 @@ const SideMenu = (props: IProps) => {
       >
         <Tooltip content={tooltip}>
           <span className={spanClassName}>
-            <Radio className={cn('shrink-0 mr-2', radioClassName)} />
+            <Radio className={cn('shrink-0', radioClassName)} />
 
             <span className={textClassName}>
               {getLocalePhrase(language, Phrase.InstantReplayLabel)}
