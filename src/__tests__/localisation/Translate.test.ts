@@ -58,3 +58,20 @@ test('Convert Korean Category', () => {
   convertKoreanVideoCategory(metadata);
   expect(metadata.category).toBe(VideoCategory.Raids);
 });
+
+test('Every language has a non-empty translation for every phrase', () => {
+  const phrases = Object.values(Phrase).filter(
+    (p): p is Phrase => typeof p === 'number',
+  );
+
+  Object.values(Language).forEach((lang) => {
+    phrases.forEach((phrase) => {
+      const text = getLocalePhrase(lang, phrase);
+      expect({ lang, phrase: Phrase[phrase], ok: !!text?.trim() }).toEqual({
+        lang,
+        phrase: Phrase[phrase],
+        ok: true,
+      });
+    });
+  });
+});
