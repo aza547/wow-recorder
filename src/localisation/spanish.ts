@@ -107,6 +107,7 @@ const SPANISH: Translations = {
   [Phrase.SeparateBufferFolderLabel]: 'Carpeta temporal separada',
   [Phrase.BufferFolderLabel]: 'Carpeta temporal',
   [Phrase.MaxDiskStorageLabel]: 'Almacenamiento máximo (GB)',
+  [Phrase.RunDiskSizeMonitorButtonLabel]: 'Ejecutar ahora',
   [Phrase.WindowsSettingsLabel]: 'Ajustes de Windows',
   [Phrase.RunOnStartupLabel]: 'Ejecutar al iniciar',
   [Phrase.StartMinimizedLabel]: 'Iniciar minimizado',

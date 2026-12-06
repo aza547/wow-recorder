@@ -107,6 +107,7 @@ const ITALIAN: Translations = {
   [Phrase.SeparateBufferFolderLabel]: 'Cartella temporanea separata',
   [Phrase.BufferFolderLabel]: 'Cartella temporanea',
   [Phrase.MaxDiskStorageLabel]: 'Spazio massimo su disco (GB)',
+  [Phrase.RunDiskSizeMonitorButtonLabel]: 'Esegui ora',
   [Phrase.WindowsSettingsLabel]: 'Impostazioni di Windows',
   [Phrase.RunOnStartupLabel]: 'Esegui all\'avvio',
   [Phrase.StartMinimizedLabel]: 'Avvia ridotto a icona',
