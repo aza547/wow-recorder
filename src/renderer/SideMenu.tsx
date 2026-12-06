@@ -244,7 +244,7 @@ const SideMenu = (props: IProps) => {
             className={cn(
               // Override the Button defaults to match the menu items, and allow
               // the label to wrap as we only have half the row width.
-              'justify-start gap-x-2 w-full h-full min-w-0 px-2 py-1 whitespace-normal transition-all',
+              'justify-center gap-x-2 w-full h-full min-w-0 py-1 whitespace-normal transition-all',
               'text-foreground font-semibold font-sans',
               '[text-shadow:_0px_1px_1px_rgba(0,0,0,66)]',
               !disabled &&
@@ -274,7 +274,7 @@ const SideMenu = (props: IProps) => {
                 </span>
               )}
             </span>
-            <span className="min-w-0 text-left leading-tight break-words">
+            <span className="min-w-0 text-center leading-tight break-words">
               {getLocalePhrase(language, Phrase.SaveBufferLabel)}
             </span>
           </Button>
@@ -352,9 +352,11 @@ const SideMenu = (props: IProps) => {
       instantReplayState.current || appState.page === Pages.InstantReplay
     );
 
-    const spanClassName = 'inline-flex items-center w-full min-w-0';
+    const spanClassName =
+      'inline-flex items-center justify-center w-full min-w-0';
     let radioClassName = '';
-    let textClassName = 'font-semibold min-w-0 leading-tight break-words ';
+    let textClassName =
+      'font-semibold min-w-0 text-center leading-tight break-words ';
 
     if (!disabled) {
       radioClassName = 'text-[#bb4420]';
@@ -369,7 +371,7 @@ const SideMenu = (props: IProps) => {
     return (
       <Menu.Item
         value={Pages.InstantReplay}
-        className="h-full px-1 py-1"
+        className="h-full px-2 py-1"
         disabled={disabled}
       >
         <Tooltip content={tooltip}>
