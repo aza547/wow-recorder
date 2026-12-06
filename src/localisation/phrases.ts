@@ -559,6 +559,8 @@ enum Phrase {
   ViewpointNoLogData,
   ViewpointNoLogDataTooltip,
   ViewpointNoLogDataCheckAdvancedLogging,
+  UploadFailedTitle,
+  UploadFailedText,
 }
 
 enum Language {

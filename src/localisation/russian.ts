@@ -561,6 +561,8 @@ const RUSSIAN: Translations = {
   [Phrase.ViewpointNoLogData]: 'Нет данных',
   [Phrase.ViewpointNoLogDataTooltip]: 'Невозможно определить точку зрения: для этой записи нет данных журнала боя.',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Проверьте, что у этого игрока включён расширенный журнал боя в игре.',
+  [Phrase.UploadFailedTitle]: 'Не удалось загрузить в облако',
+  [Phrase.UploadFailedText]: 'Повторите попытку с помощью «Загрузить в облако». Подробности см. в журналах.',
 };
 
 export default RUSSIAN;

@@ -561,6 +561,8 @@ const ITALIAN: Translations = {
   [Phrase.ViewpointNoLogData]: 'Nessun dato',
   [Phrase.ViewpointNoLogDataTooltip]: 'Impossibile identificare il punto di vista perché non ci sono dati del registro di combattimento per questa registrazione.',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Verifica che questo giocatore abbia abilitato la registrazione avanzata del combattimento nel gioco.',
+  [Phrase.UploadFailedTitle]: 'Caricamento sul cloud non riuscito',
+  [Phrase.UploadFailedText]: 'Puoi riprovare con "Carica sul cloud". Consulta i log per maggiori dettagli.',
 };
 
 export default ITALIAN;

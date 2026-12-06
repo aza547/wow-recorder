@@ -561,6 +561,8 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.ViewpointNoLogData]: 'Sem dados',
   [Phrase.ViewpointNoLogDataTooltip]: 'Não é possível identificar o ponto de vista, pois não há dados de log de combate para esta gravação.',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Verifique se este jogador está com o Registro de Combate Avançado ativado no jogo.',
+  [Phrase.UploadFailedTitle]: 'Falha no envio para a nuvem',
+  [Phrase.UploadFailedText]: 'Você pode tentar novamente usando "Enviar para a nuvem". Consulte os logs para mais detalhes.',
 };
 
 export default PORTUGUESE_BRAZIL;

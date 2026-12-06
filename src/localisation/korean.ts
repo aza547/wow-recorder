@@ -562,6 +562,8 @@ const KOREAN: Translations = {
   [Phrase.ViewpointNoLogData]: '데이터 없음',
   [Phrase.ViewpointNoLogDataTooltip]: '이 녹화에 대한 전투 기록 데이터가 없어 시점을 식별할 수 없습니다.',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: '이 플레이어가 게임에서 고급 전투 기록을 활성화했는지 확인하세요.',
+  [Phrase.UploadFailedTitle]: '클라우드 업로드 실패',
+  [Phrase.UploadFailedText]: '클라우드에 업로드를 눌러 다시 시도할 수 있습니다. 자세한 내용은 로그를 확인하세요.',
 };
 
 export default KOREAN;

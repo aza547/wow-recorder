@@ -562,6 +562,8 @@ const GERMAN: Translations = {
   [Phrase.ViewpointNoLogData]: 'Keine Daten',
   [Phrase.ViewpointNoLogDataTooltip]: 'Die Perspektive kann nicht ermittelt werden, da für diese Aufnahme keine Kampflogdaten vorliegen.',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Prüfe, ob dieser Spieler Erweitertes Kampflog in WoW aktiviert hat.',
+  [Phrase.UploadFailedTitle]: 'Cloud-Upload fehlgeschlagen',
+  [Phrase.UploadFailedText]: 'Mit „In die Cloud hochladen“ kannst du es erneut versuchen. Weitere Details findest du in den Logs.',
 };
 
 export default GERMAN;

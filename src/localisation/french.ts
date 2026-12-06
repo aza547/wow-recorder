@@ -561,6 +561,8 @@ const FRENCH: Translations = {
   [Phrase.ViewpointNoLogData]: 'Aucune donnée',
   [Phrase.ViewpointNoLogDataTooltip]: "Impossible d'identifier le point de vue car il n'y a pas de données de journal de combat pour cet enregistrement.",
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Vérifiez que ce joueur a activé la journalisation avancée des combats en jeu.',
+  [Phrase.UploadFailedTitle]: 'Échec de l\'envoi vers le cloud',
+  [Phrase.UploadFailedText]: 'Vous pouvez réessayer avec « Envoyer vers le cloud ». Consultez les logs pour plus de détails.',
 };
 
 export default FRENCH;

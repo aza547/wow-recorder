@@ -562,6 +562,8 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.ViewpointNoLogData]: '无数据',
   [Phrase.ViewpointNoLogDataTooltip]: '此录像没有战斗日志数据，无法识别视角。',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: '请检查该玩家是否已在游戏中启用高级战斗日志。',
+  [Phrase.UploadFailedTitle]: '云端上传失败',
+  [Phrase.UploadFailedText]: '可以点击“上传到云端”重试。详情请查看日志。',
 };
 
 export default CHINESE_SIMPLIFIED;

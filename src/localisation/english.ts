@@ -562,6 +562,8 @@ const ENGLISH: Translations = {
   [Phrase.ViewpointNoLogData]: 'No Data',
   [Phrase.ViewpointNoLogDataTooltip]: "Can't identify the viewpoint as there is no combat log data for this recording.",
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Check that this player has Advanced Combat Logging enabled in-game.',
+  [Phrase.UploadFailedTitle]: 'Cloud upload failed',
+  [Phrase.UploadFailedText]: 'You can retry using Upload to cloud. See logs for details.',
 };
 
 export default ENGLISH;
