@@ -113,6 +113,11 @@ export default class SoloShuffle extends Activity {
     this.currentRound.endArena(endDate, winningTeamID);
   }
 
+  addRestitutionDeath(death: PlayerDeathType) {
+    console.info('[Solo Shuffle] Adding Restitution death', death);
+    super.addDeath(death);
+  }
+
   addDeath(death: PlayerDeathType) {
     console.info('[Solo Shuffle] Adding death to solo shuffle', death);
 
