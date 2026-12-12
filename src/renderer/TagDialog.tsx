@@ -229,6 +229,7 @@ export default function TagDialog(props: IProps) {
       onRowClick={onRowClick}
       isRowHighlighted={(row) => row.getIsSelected()}
       fillColumnId="Tag"
+      rowSelection={rowSelection}
     />
   );
 

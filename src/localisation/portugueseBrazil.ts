@@ -509,6 +509,7 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.Cloud]: 'Nuvem',
   [Phrase.Close]: 'Fechar',
   [Phrase.Lock]: 'Bloquear',
+  [Phrase.Unlock]: 'Desbloquear',
   [Phrase.LockAll]: 'Bloquear Tudo',
   [Phrase.UnlockAll]: 'Desbloquear Tudo',
   [Phrase.LockedDescription]: 'Vídeos bloqueados ficam protegidos da exclusão automática. Vídeos desbloqueados podem ser excluídos automaticamente para liberar espaço para novos vídeos.',

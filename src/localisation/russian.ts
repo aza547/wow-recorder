@@ -509,6 +509,7 @@ const RUSSIAN: Translations = {
   [Phrase.Cloud]: 'Облако',
   [Phrase.Close]: 'Закрыть',
   [Phrase.Lock]: 'Блокировка',
+  [Phrase.Unlock]: 'Разблокировать',
   [Phrase.LockAll]: 'Заблокировать все',
   [Phrase.UnlockAll]: 'Разблокировать все',
   [Phrase.LockedDescription]: 'Заблокированные видео защищены от автоматического удаления. Разблокированные видео могут удаляться автоматически, чтобы освободить место для новых.',

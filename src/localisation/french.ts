@@ -509,6 +509,7 @@ const FRENCH: Translations = {
   [Phrase.Cloud]: 'Cloud',
   [Phrase.Close]: 'Fermer',
   [Phrase.Lock]: 'Verrouiller',
+  [Phrase.Unlock]: 'Déverrouiller',
   [Phrase.LockAll]: 'Tout verrouiller',
   [Phrase.UnlockAll]: 'Tout déverrouiller',
   [Phrase.LockedDescription]: 'Les vidéos verrouillées sont protégées contre la suppression automatique. Les vidéos déverrouillées peuvent être supprimées automatiquement pour libérer de l\'espace pour de nouvelles vidéos.',

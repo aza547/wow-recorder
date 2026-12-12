@@ -507,6 +507,7 @@ enum Phrase {
   Cloud,
   Close,
   Lock,
+  Unlock,
   LockAll,
   UnlockAll,
   LockedDescription,

@@ -510,6 +510,7 @@ const GERMAN: Translations = {
   [Phrase.Cloud]: 'Cloud',
   [Phrase.Close]: 'Schließen',
   [Phrase.Lock]: 'Sperren',
+  [Phrase.Unlock]: 'Entsperren',
   [Phrase.LockAll]: 'Alle sperren',
   [Phrase.UnlockAll]: 'Alle entsperren',
   [Phrase.LockedDescription]: 'Gesperrte Videos sind vor der automatischen Löschung geschützt. Entsperrte Videos können automatisch gelöscht werden, um Platz für neue Videos zu schaffen.',

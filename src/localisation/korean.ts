@@ -510,6 +510,7 @@ const KOREAN: Translations = {
   [Phrase.Cloud]: '클라우드',
   [Phrase.Close]: '닫기',
   [Phrase.Lock]: '잠그기',
+  [Phrase.Unlock]: '잠금 해제',
   [Phrase.LockAll]: '모두 잠그기',
   [Phrase.UnlockAll]: '모두 잠금 해제',
   [Phrase.LockedDescription]: '잠긴 동영상은 자동 삭제로부터 보호됩니다. 잠금이 해제된 동영상은 새 동영상을 저장할 공간을 확보하기 위해 자동으로 삭제될 수 있습니다.',

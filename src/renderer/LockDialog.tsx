@@ -14,13 +14,14 @@ import { Language, Phrase } from 'localisation/phrases';
 import { ColumnDef, stockFeatures, useTable } from '@tanstack/react-table';
 import { getVideoGroup, lockVideos, stopPropagation } from './rendererutils';
 import { getLocalePhrase } from 'localisation/translations';
-import LockButton from './components/Tables/LockButton';
 import {
+  populateLockLabelCell,
   populatePlayerCell,
   populateStorageLabelCell,
 } from './components/Tables/Cells';
 import DialogVideoTable from './components/Tables/DialogVideoTable';
 import { Tooltip } from './components/Tooltip/Tooltip';
+import { LockKeyhole, LockOpen } from 'lucide-react';
 
 interface IProps {
   open: boolean;
@@ -61,27 +62,51 @@ export default function LockDialog(props: IProps) {
     previousOpen.current = open;
   }, [onOpenChange, open, parentLookupMap, targetVideoId]);
 
+  const renderLockAction = (video: RendererVideo) => {
+    const { write, del } = cloudStatus;
+    const { isProtected, cloud } = video;
+
+    // Same rules as the lock button in the main table.
+    const noPermission = (!write && cloud) || (!del && cloud && isProtected);
+
+    const button = (
+      <Button
+        variant="ghost"
+        size="xs"
+        disabled={noPermission}
+        onClick={(event) => {
+          stopPropagation(event);
+          lockVideos([video], !isProtected, setVideoState);
+        }}
+      >
+        {isProtected ? <LockOpen size={18} /> : <LockKeyhole size={18} />}
+      </Button>
+    );
+
+    // The icon shows the action, so name it in the tooltip too.
+    const tooltip = noPermission
+      ? getLocalePhrase(language, Phrase.GuildNoPermission)
+      : getLocalePhrase(language, isProtected ? Phrase.Unlock : Phrase.Lock);
+
+    return (
+      <Tooltip content={tooltip}>
+        <div>{button}</div>
+      </Tooltip>
+    );
+  };
+
   const columns: ColumnDef<typeof stockFeatures, RendererVideo, unknown>[] = [
+    {
+      id: 'Action',
+      accessorFn: (v) => v,
+      cell: (ctx) => (
+        <div className="pr-2">{renderLockAction(ctx.row.original)}</div>
+      ),
+    },
     {
       id: 'Lock',
       accessorFn: (v) => v,
-      cell: (ctx) => (
-        // Pull the button left so its icon lines up with the cell padding.
-        <div className="flex items-center gap-1 -ml-2 pr-4 text-sm">
-          <LockButton
-            video={ctx.row.original}
-            language={language}
-            cloudStatus={cloudStatus}
-            setVideoState={setVideoState}
-          />
-          <span className="text-white/40">
-            {getLocalePhrase(
-              language,
-              ctx.row.original.isProtected ? Phrase.Locked : Phrase.Unlocked,
-            )}
-          </span>
-        </div>
-      ),
+      cell: (ctx) => populateLockLabelCell(ctx, language),
     },
     {
       id: 'Storage',
@@ -117,7 +142,7 @@ export default function LockDialog(props: IProps) {
   const renderTable = () => (
     <DialogVideoTable
       rows={table.getRowModel().rows}
-      colWidths={[1, 1, undefined]}
+      colWidths={[1, 1, 1, undefined]}
     />
   );
 
@@ -140,12 +165,14 @@ export default function LockDialog(props: IProps) {
 
     const button = (
       <Button
+        className="gap-2"
         disabled={!permission}
         onClick={(event) => {
           stopPropagation(event);
           lockVideos(data, actionIsLock, setVideoState);
         }}
       >
+        {actionIsLock ? <LockKeyhole size={16} /> : <LockOpen size={16} />}
         {label}
       </Button>
     );

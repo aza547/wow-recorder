@@ -510,6 +510,7 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.Cloud]: '云端',
   [Phrase.Close]: '关闭',
   [Phrase.Lock]: '锁定',
+  [Phrase.Unlock]: '解锁',
   [Phrase.LockAll]: '全部锁定',
   [Phrase.UnlockAll]: '全部解锁',
   [Phrase.LockedDescription]: '已锁定的视频不会被自动删除。未锁定的视频可能会被自动删除，以便为新视频腾出空间。',

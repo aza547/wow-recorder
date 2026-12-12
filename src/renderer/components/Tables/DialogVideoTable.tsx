@@ -18,6 +18,10 @@ type DialogVideoTableProps = {
   // A column that should fill the remaining width and truncate its content
   // rather than grow the table.
   fillColumnId?: string;
+
+  // The table's row selection state, if it has one. Selecting a row doesn't
+  // change the row objects, so without this the table won't re-render.
+  rowSelection?: unknown;
 };
 
 // Separator lines between cells that stop short of the top and bottom.
@@ -28,6 +32,10 @@ const cellClass =
  * The compact table of viewpoints shown in the delete, lock and tag dialogs.
  */
 const DialogVideoTable = (props: DialogVideoTableProps) => {
+  // Cells read live state from the table (e.g. row.getIsSelected()) which the
+  // React Compiler can't see, so opt out of its memoization here.
+  'use no memo';
+
   const { rows, colWidths, onRowClick, isRowHighlighted, fillColumnId } = props;
 
   const getRowClass = (
@@ -47,6 +55,8 @@ const DialogVideoTable = (props: DialogVideoTableProps) => {
     if (columnId === 'Name') return `${cellClass} !pl-1`;
     // Checkboxes are centred in a fixed width column instead.
     if (columnId === 'Select') return `${cellClass} !pl-0`;
+    // Row action buttons have their own padding so want less space around.
+    if (columnId === 'Action') return `${cellClass} !pl-2`;
     if (columnId === fillColumnId) return `${cellClass} w-full max-w-0`;
     return cellClass;
   };

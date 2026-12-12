@@ -509,6 +509,7 @@ const SPANISH: Translations = {
   [Phrase.Cloud]: 'Nube',
   [Phrase.Close]: 'Cerrar',
   [Phrase.Lock]: 'Bloquear',
+  [Phrase.Unlock]: 'Desbloquear',
   [Phrase.LockAll]: 'Bloquear todo',
   [Phrase.UnlockAll]: 'Desbloquear todo',
   [Phrase.LockedDescription]: 'Los vídeos bloqueados están protegidos contra la eliminación automática. Los vídeos desbloqueados pueden eliminarse automáticamente para dejar espacio a vídeos nuevos.',

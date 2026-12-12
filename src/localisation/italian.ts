@@ -509,6 +509,7 @@ const ITALIAN: Translations = {
   [Phrase.Cloud]: 'Cloud',
   [Phrase.Close]: 'Chiudi',
   [Phrase.Lock]: 'Blocca',
+  [Phrase.Unlock]: 'Sblocca',
   [Phrase.LockAll]: 'Blocca tutto',
   [Phrase.UnlockAll]: 'Sblocca tutto',
   [Phrase.LockedDescription]: 'I video bloccati sono protetti dall\'eliminazione automatica. I video sbloccati possono essere eliminati automaticamente per fare spazio ai nuovi video.',

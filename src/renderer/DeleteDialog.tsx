@@ -158,6 +158,7 @@ const DeleteDialog = (props: DeleteDialogProps) => {
       rows={table.getRowModel().rows}
       colWidths={[36, 1, 1, undefined]}
       onRowClick={(row) => row.toggleSelected()}
+      rowSelection={rowSelection}
     />
   );
 
