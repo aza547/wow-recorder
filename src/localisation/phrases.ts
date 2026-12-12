@@ -515,6 +515,8 @@ enum Phrase {
   NoCustomTag,
   DeleteSelectionContainsNoLocked,
   DeleteIsPermanent,
+  DeleteSelectionIncludes,
+  DeleteVideos,
   TagDescription,
   ClearAll,
   Diagnostics,

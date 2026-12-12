@@ -4,6 +4,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -34,7 +35,7 @@ import {
   populateStorageCell,
 } from './components/Tables/Cells';
 import { isEqual } from 'lodash';
-import { Check } from 'lucide-react';
+import { Check, Cloud, Film, HardDrive, LockKeyhole } from 'lucide-react';
 
 const ipc = window.electron.ipcRenderer;
 
@@ -181,18 +182,18 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     const { rows } = table.getRowModel();
 
     return (
-      <div className="w-fit max-w-full mx-auto">
+      <div className="w-full">
         <div className="rounded-sm border border-white/10 overflow-hidden">
           <ScrollArea
             withScrollIndicators={false}
             className="flex flex-col max-h-[300px] w-full"
           >
             <div>
-              <table className="table-auto min-w-[300px] border-separate border-spacing-y-0 overflow-hidden rounded-sm">
+              <table className="table-auto w-full border-separate border-spacing-y-0 overflow-hidden rounded-sm">
                 <colgroup>
                   <col style={{ width: 36 }} />
-                  <col />
-                  <col />
+                  <col style={{ width: 1 }} />
+                  <col style={{ width: 1 }} />
                   <col />
                 </colgroup>
                 <tbody>
@@ -227,38 +228,67 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     );
   };
 
+  const statCardClass =
+    'flex items-center gap-2 min-w-0 rounded-sm border border-white/10 bg-secondary/15 px-2 py-3';
+
+  const renderStatCard = (icon: ReactNode, value: number, label: string) => (
+    <div className={statCardClass}>
+      <div className="flex items-center justify-center shrink-0 w-8 h-8 rounded-sm bg-white/5 text-foreground-lighter">
+        {icon}
+      </div>
+      <div className="flex flex-col min-w-0">
+        <span className="text-xl font-semibold leading-none text-foreground">
+          {value}
+        </span>
+        <span className="mt-1 text-xs text-foreground-lighter truncate">
+          {label}
+        </span>
+      </div>
+    </div>
+  );
+
   const getWarningMessage = () => {
     const videos = getVideosToDelete();
-    const rows = targetVideoIds.length;
-
-    const generalWarning = `${getLocalePhrase(
-      language,
-      Phrase.ThisWillPermanentlyDelete,
-    )} ${videos.length} ${getLocalePhrase(
-      language,
-      Phrase.Recordings,
-    )} ${getLocalePhrase(
-      language,
-      Phrase.From,
-    )} ${rows} ${getLocalePhrase(language, Phrase.Rows)}.`;
 
     const locked = videos.filter((rv) => rv.isProtected);
 
-    const lockWarning =
-      locked.length > 0
-        ? getLocalePhrase(language, Phrase.DeleteSelectionContainsLocked)
-        : getLocalePhrase(language, Phrase.DeleteSelectionContainsNoLocked);
-
-    const lockWarningColor = locked.length > 0 ? 'text-destructive' : '';
-
-    // We don't render the table in this case so make the gap match the Dialog.
-    const gap = targetVideoIds.length > 1 ? 'gap-4' : 'gap-2';
-
     return (
-      <div className={`text-sm ${gap} flex flex-col min-h-[60px]`}>
-        <p>{generalWarning}</p>
-        <p className={lockWarningColor}>{lockWarning}</p>
-      </div>
+      <>
+        {/* With a single row the table and the delete button already show
+            what will be deleted, so only summarise for multi-row deletes. */}
+        {!showTable && (
+          <div className="grid grid-cols-4 gap-2">
+            {renderStatCard(
+              <Film size={16} />,
+              videos.length,
+              getLocalePhrase(language, Phrase.DeleteVideos),
+            )}
+            {renderStatCard(
+              <LockKeyhole size={16} />,
+              locked.length,
+              getLocalePhrase(language, Phrase.Locked),
+            )}
+            {renderStatCard(
+              <HardDrive size={16} />,
+              videos.filter((rv) => !rv.cloud).length,
+              getLocalePhrase(language, Phrase.Disk),
+            )}
+            {renderStatCard(
+              <Cloud size={16} />,
+              videos.filter((rv) => rv.cloud).length,
+              getLocalePhrase(language, Phrase.Cloud),
+            )}
+          </div>
+        )}
+        {locked.length > 0 && (
+          <div className="flex items-start gap-2 rounded-sm border border-error-border bg-[hsla(0,70%,35%,0.15)] px-3 py-2 text-sm text-error-text">
+            <LockKeyhole size={16} className="shrink-0 mt-[2px]" />
+            <p>
+              {getLocalePhrase(language, Phrase.DeleteSelectionContainsLocked)}
+            </p>
+          </div>
+        )}
+      </>
     );
   };
 
@@ -308,10 +338,12 @@ const DeleteDialog = (props: DeleteDialogProps) => {
           <DialogTitle>
             {getLocalePhrase(language, Phrase.DeleteButtonTooltip)}
           </DialogTitle>
+          <DialogDescription>
+            {getLocalePhrase(language, Phrase.DeleteIsPermanent)}
+            {!showTable &&
+              ` ${getLocalePhrase(language, Phrase.DeleteSelectionIncludes)}`}
+          </DialogDescription>
         </DialogHeader>
-        <div className="text-sm">
-          {getLocalePhrase(language, Phrase.DeleteIsPermanent)}
-        </div>
         {showTable && renderTable()}
         {getWarningMessage()}
         <DialogFooter>
