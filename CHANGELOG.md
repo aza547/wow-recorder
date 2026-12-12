@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Changed
 ### Added
+### Fixed
+
+## [7.16.1] - 2026-12-12
+### Added
 - [Issue 939](https://github.com/aza547/wow-recorder/issues/939) - Add Forever difficulty IDs so raids will show correctly instead of defaulting to 10N.
 - [Issue 780](https://github.com/aza547/wow-recorder/issues/780) - Added more hotkeys to the video player. 
 - [Issue 780](https://github.com/aza547/wow-recorder/issues/780) - Added a shortcut legend for the video player that can be opened with "?".
