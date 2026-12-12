@@ -141,15 +141,21 @@ const DeleteDialog = (props: DeleteDialogProps) => {
   });
 
   // Default to the first row being selected whenever the dialog opens or the
-  // row data changes. Done during render rather than in an effect so the user
-  // is free to uncheck every row afterwards.
+  // target videos change. Done during render rather than in an effect so the
+  // user is free to uncheck every row afterwards. Keyed on the target IDs by
+  // value rather than on data, which gets a new identity on any unrelated
+  // video state update and would otherwise wipe the user's selection.
   const [selectionKey, setSelectionKey] = useState<{
-    data: Array<RendererVideo>;
+    targetVideoIds: Array<string>;
     open: boolean;
   }>();
 
-  if (selectionKey?.data !== data || selectionKey?.open !== open) {
-    setSelectionKey({ data, open });
+  if (
+    !selectionKey ||
+    selectionKey.open !== open ||
+    !isEqual(selectionKey.targetVideoIds, targetVideoIds)
+  ) {
+    setSelectionKey({ targetVideoIds, open });
     setRowSelection(data.length > 0 ? { [data[0].uniqueId]: true } : {});
   }
 
@@ -162,21 +168,20 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     />
   );
 
-  const statCardClass =
-    'flex items-center gap-2 min-w-0 rounded-sm border border-white/10 bg-secondary/15 px-2 py-3';
-
+  // A centred value with a small icon and label underneath. Zero values are
+  // dimmed so the counts that matter stand out.
   const renderStatCard = (icon: ReactNode, value: number, label: string) => (
-    <div className={statCardClass}>
-      <div className="flex items-center justify-center shrink-0 w-8 h-8 rounded-sm bg-white/5 text-foreground-lighter">
-        {icon}
-      </div>
-      <div className="flex flex-col min-w-0">
-        <span className="text-xl font-semibold leading-none text-foreground">
-          {value}
-        </span>
-        <span className="mt-1 text-xs text-foreground-lighter truncate">
-          {label}
-        </span>
+    <div className="flex flex-col items-center gap-1.5 min-w-0 rounded-sm border border-white/10 bg-secondary/15 px-2 py-2.5">
+      <span
+        className={`text-2xl font-semibold leading-none tabular-nums ${
+          value > 0 ? 'text-foreground-lighter' : 'text-foreground'
+        }`}
+      >
+        {value}
+      </span>
+      <div className="flex items-center justify-center gap-1.5 min-w-0 max-w-full text-xs text-foreground">
+        <span className="shrink-0">{icon}</span>
+        <span className="truncate">{label}</span>
       </div>
     </div>
   );
@@ -193,22 +198,22 @@ const DeleteDialog = (props: DeleteDialogProps) => {
         {!showTable && (
           <div className="grid grid-cols-4 gap-2">
             {renderStatCard(
-              <Film size={16} />,
+              <Film size={14} />,
               videos.length,
               getLocalePhrase(language, Phrase.DeleteVideos),
             )}
             {renderStatCard(
-              <LockKeyhole size={16} />,
+              <LockKeyhole size={14} />,
               locked.length,
               getLocalePhrase(language, Phrase.Locked),
             )}
             {renderStatCard(
-              <HardDrive size={16} />,
+              <HardDrive size={14} />,
               videos.filter((rv) => !rv.cloud).length,
               getLocalePhrase(language, Phrase.Disk),
             )}
             {renderStatCard(
-              <Cloud size={16} />,
+              <Cloud size={14} />,
               videos.filter((rv) => rv.cloud).length,
               getLocalePhrase(language, Phrase.Cloud),
             )}

@@ -519,7 +519,7 @@ const ENGLISH: Translations = {
   [Phrase.NoCustomTag]: 'No custom tag',
   [Phrase.DeleteSelectionContainsNoLocked]: 'This selection contains no locked recordings.',
   [Phrase.DeleteIsPermanent]: 'Deleted videos cannot be recovered, so check your selection carefully before continuing.',
-  [Phrase.DeleteSelectionIncludes]: 'Multiple encounters are selected and are described below.',
+  [Phrase.DeleteSelectionIncludes]: 'The selected videos are described below.',
   [Phrase.DeleteVideos]: 'Videos',
   [Phrase.TagDescription]: 'Save a short description along with your videos. Tags applied to cloud videos are also visible to other members of your guild.',
   [Phrase.ClearAll]: 'Clear All',
