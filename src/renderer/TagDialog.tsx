@@ -12,6 +12,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -19,22 +20,14 @@ import {
 import { Button } from './components/Button/Button';
 import { Language, Phrase } from 'localisation/phrases';
 import { Textarea } from './components/TextArea/textarea';
-import {
-  ColumnDef,
-  flexRender,
-  Row,
-  stockFeatures,
-  useTable,
-} from '@tanstack/react-table';
+import { ColumnDef, Row, stockFeatures, useTable } from '@tanstack/react-table';
 import { getVideoGroup } from './rendererutils';
-import { ScrollArea } from './components/ScrollArea/ScrollArea';
 import CircularProgress from '@mui/material/CircularProgress/CircularProgress';
 import {
   populatePlayerCell,
-  populateStorageCell,
-  populateTagCell,
-  populateTagStatusCell,
+  populateStorageLabelCell,
 } from './components/Tables/Cells';
+import DialogVideoTable from './components/Tables/DialogVideoTable';
 
 interface IProps {
   open: boolean;
@@ -141,24 +134,31 @@ export default function TagDialog(props: IProps) {
 
   const columns: ColumnDef<typeof stockFeatures, RendererVideo, unknown>[] = [
     {
-      id: 'Tag',
-      accessorFn: (v) => v,
-      cell: (ctx) => populateTagCell(ctx),
-    },
-    {
-      id: 'Storage',
-      accessorFn: (v) => v,
-      cell: (ctx) => populateStorageCell(ctx),
-    },
-    {
-      id: 'Player',
+      id: 'Name',
       accessorFn: (v) => v,
       cell: (ctx) => populatePlayerCell(ctx, language),
     },
     {
-      id: 'Status',
+      id: 'Storage',
       accessorFn: (v) => v,
-      cell: (ctx) => populateTagStatusCell(ctx, language),
+      cell: (ctx) => populateStorageLabelCell(ctx, language),
+    },
+    {
+      id: 'Tag',
+      accessorFn: (v) => v,
+      cell: (ctx) => {
+        const { tag } = ctx.row.original;
+
+        return (
+          <div className="truncate text-sm">
+            {tag || (
+              <span className="text-white/40">
+                {getLocalePhrase(language, Phrase.NoCustomTag)}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
   ];
 
@@ -212,67 +212,25 @@ export default function TagDialog(props: IProps) {
     }
   }, [data, table]);
 
-  const onRowClick = (
-    event: React.MouseEvent<HTMLTableRowElement> | KeyboardEvent,
-    row: Row<typeof stockFeatures, RendererVideo>,
-  ) => {
-    const selectedRows = table.getSelectedRowModel().rows;
-
-    selectedRows.forEach((r) => {
-      if (r.id !== row.id) {
-        r.getToggleSelectedHandler()(event);
-      }
-    });
-
-    if (!row.getIsSelected()) {
-      row.getToggleSelectedHandler()(event);
-      setInnerTag(row.original.tag ?? '');
+  const onRowClick = (row: Row<typeof stockFeatures, RendererVideo>) => {
+    if (row.getIsSelected()) {
+      return;
     }
+
+    // Go via the table so any pending tag edit on the previous row is saved.
+    table.setRowSelection({ [row.id]: true });
+    setInnerTag(row.original.tag ?? '');
   };
 
-  const renderTable = () => {
-    return (
-      <div className="max-h-[300px] overflow-auto">
-        <ScrollArea withScrollIndicators={false} className="h-full w-full">
-          <div>
-            <table className="table-fixed w-full mx-auto border-separate border-spacing-y-0 overflow-hidden rounded-sm">
-              <colgroup>
-                <col style={{ width: 35 }} />
-                <col style={{ width: 35 }} />
-                <col style={{ width: 125 }} />
-                <col />
-              </colgroup>
-              <tbody>
-                {table.getRowModel().rows.map((row, idx) => (
-                  <tr
-                    key={row.id}
-                    className={
-                      'cursor-pointer ' +
-                      (row.getIsSelected()
-                        ? 'bg-secondary/100'
-                        : idx % 2 === 0
-                          ? 'bg-secondary/15 hover:bg-secondary/80'
-                          : 'bg-secondary/40 hover:bg-secondary/80')
-                    }
-                    onClick={(event) => onRowClick(event, row)}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="h-[30px]">
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </ScrollArea>
-      </div>
-    );
-  };
+  const renderTable = () => (
+    <DialogVideoTable
+      rows={table.getRowModel().rows}
+      colWidths={[1, 1, undefined]}
+      onRowClick={onRowClick}
+      isRowHighlighted={(row) => row.getIsSelected()}
+      fillColumnId="Tag"
+    />
+  );
 
   const renderTextArea = () => {
     const selected = table.getSelectedRowModel().rows;
@@ -290,10 +248,10 @@ export default function TagDialog(props: IProps) {
       <div className="relative">
         <Textarea
           maxLength={1024}
-          className="bg-background-dark-gradient-to rounded-sm h-20
-                    border-background-dark-gradient-to flex-1 resize-none
-                    placeholder:text-foreground focus-visible:ring-0
-                    focus-visible:border-background-dark-gradient-to scrollbar-thin py-2"
+          className="h-20 flex-1 resize-none rounded-sm border border-white/10
+                    bg-secondary/15 px-3 py-2 text-sm scrollbar-thin
+                    placeholder:text-white/40 focus-visible:ring-0
+                    focus-visible:border-white/20"
           placeholder={tooltip}
           spellCheck={false}
           value={innerTag}
@@ -364,15 +322,15 @@ export default function TagDialog(props: IProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-w-[498px]">
         <DialogHeader>
           <DialogTitle>
             {getLocalePhrase(language, Phrase.TableHeaderTag)}
           </DialogTitle>
+          <DialogDescription>
+            {getLocalePhrase(language, Phrase.TagDescription)}
+          </DialogDescription>
         </DialogHeader>
-        <div className="text-sm">
-          {getLocalePhrase(language, Phrase.TagDescription)}
-        </div>
         {renderTable()}
         {renderTextArea()}
         <DialogFooter>

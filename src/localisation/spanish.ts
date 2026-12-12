@@ -519,7 +519,7 @@ const SPANISH: Translations = {
   [Phrase.DeleteIsPermanent]: 'Los vídeos eliminados no se pueden recuperar, así que revisa tu selección con cuidado antes de continuar.',
   [Phrase.DeleteSelectionIncludes]: 'Tu selección incluye:',
   [Phrase.DeleteVideos]: 'Vídeos',
-  [Phrase.TagDescription]: 'Puedes añadir etiquetas a los vídeos para identificarlos en el futuro. Las etiquetas no se usan para nada más y no afectan al vídeo.',
+  [Phrase.TagDescription]: 'Guarda una breve descripción junto con tu vídeo. Las etiquetas de los vídeos en la nube también son visibles para otros miembros de tu hermandad.',
   [Phrase.ClearAll]: 'Borrar todo',
   [Phrase.Diagnostics]: 'Diagnóstico',
   [Phrase.UnknownDevice]: 'Dispositivo desconocido',

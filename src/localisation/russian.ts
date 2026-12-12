@@ -519,7 +519,7 @@ const RUSSIAN: Translations = {
   [Phrase.DeleteIsPermanent]: 'Удалённые видео нельзя восстановить, поэтому внимательно проверьте выбор, прежде чем продолжить.',
   [Phrase.DeleteSelectionIncludes]: 'Ваш выбор включает:',
   [Phrase.DeleteVideos]: 'Видео',
-  [Phrase.TagDescription]: 'К видео можно добавлять метки, чтобы пометить их на будущее. Метки не используются ни для чего другого и не влияют на видео.',
+  [Phrase.TagDescription]: 'Сохраните краткое описание вместе с видео. Теги облачных видео также видны другим участникам вашей гильдии.',
   [Phrase.ClearAll]: 'Очистить все',
   [Phrase.Diagnostics]: 'Диагностика',
   [Phrase.UnknownDevice]: 'Неизвестное устройство',

@@ -520,7 +520,7 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.DeleteIsPermanent]: '删除的视频无法恢复，请在继续之前仔细检查您的选择。',
   [Phrase.DeleteSelectionIncludes]: '您的选择包括：',
   [Phrase.DeleteVideos]: '视频',
-  [Phrase.TagDescription]: '可以为视频添加标签，以便日后查找。标签不会用于其他用途，也不会影响视频。',
+  [Phrase.TagDescription]: '为视频保存一段简短描述。云端视频的标签对公会中的其他成员也可见。',
   [Phrase.ClearAll]: '全部清除',
   [Phrase.Diagnostics]: '诊断',
   [Phrase.UnknownDevice]: '未知设备',

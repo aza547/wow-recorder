@@ -520,7 +520,7 @@ const GERMAN: Translations = {
   [Phrase.DeleteIsPermanent]: 'Gelöschte Videos können nicht wiederhergestellt werden. Überprüfen Sie Ihre Auswahl daher sorgfältig, bevor Sie fortfahren.',
   [Phrase.DeleteSelectionIncludes]: 'Ihre Auswahl umfasst:',
   [Phrase.DeleteVideos]: 'Videos',
-  [Phrase.TagDescription]: 'Videos können mit Tags versehen werden, um sie für zukünftige Referenzen zu kennzeichnen. Tags werden für keinen anderen Zweck verwendet und haben keinen Einfluss auf das Video.',
+  [Phrase.TagDescription]: 'Speichern Sie eine kurze Beschreibung zu Ihrem Video. Tags von Cloud-Videos sind auch für andere Mitglieder Ihrer Gilde sichtbar.',
   [Phrase.ClearAll]: 'Alle löschen',
   [Phrase.Diagnostics]: 'Diagnose',
   [Phrase.UnknownDevice]: 'Unbekanntes Gerät',

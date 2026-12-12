@@ -519,7 +519,7 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.DeleteIsPermanent]: 'Vídeos excluídos não podem ser recuperados, então verifique sua seleção com cuidado antes de continuar.',
   [Phrase.DeleteSelectionIncludes]: 'Sua seleção inclui:',
   [Phrase.DeleteVideos]: 'Vídeos',
-  [Phrase.TagDescription]: 'Etiquetas podem ser adicionadas aos vídeos para identificá-los para referência futura. Elas não são usadas para nenhum outro fim e não afetam o vídeo.',
+  [Phrase.TagDescription]: 'Salve uma breve descrição junto com seu vídeo. Tags de vídeos na nuvem também ficam visíveis para outros membros da sua guilda.',
   [Phrase.ClearAll]: 'Limpar Tudo',
   [Phrase.Diagnostics]: 'Diagnóstico',
   [Phrase.UnknownDevice]: 'Dispositivo Desconhecido',

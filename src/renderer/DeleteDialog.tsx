@@ -20,20 +20,15 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  ColumnDef,
-  flexRender,
-  useTable,
-  stockFeatures,
-} from '@tanstack/react-table';
+import { ColumnDef, useTable, stockFeatures } from '@tanstack/react-table';
 import { Language, Phrase } from 'localisation/phrases';
-import { ScrollArea } from './components/ScrollArea/ScrollArea';
 import { getVideoGroup } from './rendererutils';
 import {
-  populateLockCell,
+  populateLockLabelCell,
   populatePlayerCell,
-  populateStorageCell,
+  populateStorageLabelCell,
 } from './components/Tables/Cells';
+import DialogVideoTable from './components/Tables/DialogVideoTable';
 import { isEqual } from 'lodash';
 import { Check, Cloud, Film, HardDrive, LockKeyhole } from 'lucide-react';
 
@@ -109,32 +104,12 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     {
       id: 'Lock',
       accessorFn: (v) => v,
-      cell: (ctx) => (
-        <div className="flex items-center gap-2 pr-4 text-sm">
-          {populateLockCell(ctx)}
-          <span className="text-white/40">
-            {getLocalePhrase(
-              language,
-              ctx.row.original.isProtected ? Phrase.Locked : Phrase.Unlocked,
-            )}
-          </span>
-        </div>
-      ),
+      cell: (ctx) => populateLockLabelCell(ctx, language),
     },
     {
       id: 'Storage',
       accessorFn: (v) => v,
-      cell: (ctx) => (
-        <div className="flex items-center gap-2 pr-4 text-sm">
-          {populateStorageCell(ctx)}
-          <span className="text-white/40">
-            {getLocalePhrase(
-              language,
-              ctx.row.original.cloud ? Phrase.Cloud : Phrase.Disk,
-            )}
-          </span>
-        </div>
-      ),
+      cell: (ctx) => populateStorageLabelCell(ctx, language),
     },
     {
       id: 'Name',
@@ -178,55 +153,13 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     setRowSelection(data.length > 0 ? { [data[0].uniqueId]: true } : {});
   }
 
-  const renderTable = () => {
-    const { rows } = table.getRowModel();
-
-    return (
-      <div className="w-full">
-        <div className="rounded-sm border border-white/10 overflow-hidden">
-          <ScrollArea
-            withScrollIndicators={false}
-            className="flex flex-col max-h-[300px] w-full"
-          >
-            <div>
-              <table className="table-auto w-full border-separate border-spacing-y-0 overflow-hidden rounded-sm">
-                <colgroup>
-                  <col style={{ width: 36 }} />
-                  <col style={{ width: 1 }} />
-                  <col style={{ width: 1 }} />
-                  <col />
-                </colgroup>
-                <tbody>
-                  {rows.map((row, idx) => (
-                    <tr
-                      key={row.id}
-                      className={
-                        'cursor-pointer hover:bg-secondary/80 ' +
-                        (idx % 2 === 0 ? 'bg-secondary/15' : 'bg-secondary/40')
-                      }
-                      onClick={() => row.toggleSelected()}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <td
-                          key={cell.id}
-                          className="relative h-[36px] whitespace-nowrap last:!pl-1 last:pr-6 [&:not(:first-child)]:pl-3 [&:not(:first-child)]:before:absolute [&:not(:first-child)]:before:left-0 [&:not(:first-child)]:before:inset-y-[8px] [&:not(:first-child)]:before:w-px [&:not(:first-child)]:before:bg-white/10 [&:not(:first-child)]:before:content-['']"
-                        >
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </ScrollArea>
-        </div>
-      </div>
-    );
-  };
+  const renderTable = () => (
+    <DialogVideoTable
+      rows={table.getRowModel().rows}
+      colWidths={[36, 1, 1, undefined]}
+      onRowClick={(row) => row.toggleSelected()}
+    />
+  );
 
   const statCardClass =
     'flex items-center gap-2 min-w-0 rounded-sm border border-white/10 bg-secondary/15 px-2 py-3';

@@ -519,7 +519,7 @@ const ITALIAN: Translations = {
   [Phrase.DeleteIsPermanent]: 'I video eliminati non possono essere recuperati, quindi controlla attentamente la selezione prima di continuare.',
   [Phrase.DeleteSelectionIncludes]: 'La tua selezione include:',
   [Phrase.DeleteVideos]: 'Video',
-  [Phrase.TagDescription]: 'Puoi aggiungere tag ai video per etichettarli come riferimento futuro. I tag non vengono usati per nessun altro scopo e non modificano il video.',
+  [Phrase.TagDescription]: 'Salva una breve descrizione insieme al tuo video. I tag dei video nel cloud sono visibili anche agli altri membri della tua gilda.',
   [Phrase.ClearAll]: 'Cancella tutto',
   [Phrase.Diagnostics]: 'Diagnostica',
   [Phrase.UnknownDevice]: 'Dispositivo sconosciuto',

@@ -4,27 +4,22 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from './components/Dialog/Dialog';
 import { Button } from './components/Button/Button';
 import { Language, Phrase } from 'localisation/phrases';
-import {
-  ColumnDef,
-  flexRender,
-  stockFeatures,
-  useTable,
-} from '@tanstack/react-table';
-import { ScrollArea } from './components/ScrollArea/ScrollArea';
+import { ColumnDef, stockFeatures, useTable } from '@tanstack/react-table';
 import { getVideoGroup, lockVideos, stopPropagation } from './rendererutils';
 import { getLocalePhrase } from 'localisation/translations';
 import LockButton from './components/Tables/LockButton';
 import {
-  populateLockedStatusCell,
   populatePlayerCell,
-  populateStorageCell,
+  populateStorageLabelCell,
 } from './components/Tables/Cells';
+import DialogVideoTable from './components/Tables/DialogVideoTable';
 import { Tooltip } from './components/Tooltip/Tooltip';
 
 interface IProps {
@@ -71,28 +66,32 @@ export default function LockDialog(props: IProps) {
       id: 'Lock',
       accessorFn: (v) => v,
       cell: (ctx) => (
-        <LockButton
-          video={ctx.row.original}
-          language={language}
-          cloudStatus={cloudStatus}
-          setVideoState={setVideoState}
-        />
+        // Pull the button left so its icon lines up with the cell padding.
+        <div className="flex items-center gap-1 -ml-2 pr-4 text-sm">
+          <LockButton
+            video={ctx.row.original}
+            language={language}
+            cloudStatus={cloudStatus}
+            setVideoState={setVideoState}
+          />
+          <span className="text-white/40">
+            {getLocalePhrase(
+              language,
+              ctx.row.original.isProtected ? Phrase.Locked : Phrase.Unlocked,
+            )}
+          </span>
+        </div>
       ),
     },
     {
       id: 'Storage',
       accessorFn: (v) => v,
-      cell: (ctx) => populateStorageCell(ctx),
+      cell: (ctx) => populateStorageLabelCell(ctx, language),
     },
     {
-      id: 'Player',
+      id: 'Name',
       accessorFn: (v) => v,
       cell: (ctx) => populatePlayerCell(ctx, language),
-    },
-    {
-      id: 'Status',
-      accessorFn: (v) => v,
-      cell: (ctx) => populateLockedStatusCell(ctx, language),
     },
   ];
 
@@ -115,49 +114,12 @@ export default function LockDialog(props: IProps) {
     getRowId: (row) => row.uniqueId,
   });
 
-  const renderTable = () => {
-    const sorted = table.getRowModel().rows.sort((a, b) => {
-      const aName = a.original.player?._name ?? '';
-      const bName = b.original.player?._name ?? '';
-      return aName.localeCompare(bName);
-    });
-
-    return (
-      <div className="max-h-[400px] overflow-auto">
-        <ScrollArea withScrollIndicators={false} className="h-full w-full">
-          <div>
-            <table className="table-fixed w-full mx-auto border-separate border-spacing-y-0 overflow-hidden rounded-sm">
-              <colgroup>
-                <col style={{ width: 35 }} />
-                <col style={{ width: 35 }} />
-                <col style={{ width: 125 }} />
-                <col />
-              </colgroup>
-              <tbody>
-                {sorted.map((row, idx) => (
-                  <tr
-                    key={row.id}
-                    className={
-                      idx % 2 === 0 ? 'bg-secondary/15' : 'bg-secondary/50'
-                    }
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="h-[30px]">
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </ScrollArea>
-      </div>
-    );
-  };
+  const renderTable = () => (
+    <DialogVideoTable
+      rows={table.getRowModel().rows}
+      colWidths={[1, 1, undefined]}
+    />
+  );
 
   const renderLockAllButton = () => {
     const actionIsLock = data.some((v) => !v.isProtected);
@@ -201,13 +163,13 @@ export default function LockDialog(props: IProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-w-[498px]">
         <DialogHeader>
           <DialogTitle>{getLocalePhrase(language, Phrase.Lock)}</DialogTitle>
+          <DialogDescription>
+            {getLocalePhrase(language, Phrase.LockedDescription)}
+          </DialogDescription>
         </DialogHeader>
-        <div className="text-sm">
-          {getLocalePhrase(language, Phrase.LockedDescription)}
-        </div>
         {renderTable()}
         <DialogFooter>
           <DialogClose asChild>

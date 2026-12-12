@@ -520,7 +520,7 @@ const KOREAN: Translations = {
   [Phrase.DeleteIsPermanent]: '삭제된 동영상은 복구할 수 없으므로 계속하기 전에 선택 항목을 신중하게 확인하세요.',
   [Phrase.DeleteSelectionIncludes]: '선택 항목:',
   [Phrase.DeleteVideos]: '영상',
-  [Phrase.TagDescription]: '동영상에 태그를 추가하여 나중에 쉽게 식별할 수 있습니다. 태그는 다른 용도로 사용되지 않으며 동영상에 영향을 주지 않습니다.',
+  [Phrase.TagDescription]: '동영상과 함께 짧은 설명을 저장하세요. 클라우드 동영상의 태그는 길드의 다른 구성원에게도 표시됩니다.',
   [Phrase.ClearAll]: '모두 지우기',
   [Phrase.Diagnostics]: '진단',
   [Phrase.UnknownDevice]: '알 수 없는 장치',

@@ -520,7 +520,7 @@ const ENGLISH: Translations = {
   [Phrase.DeleteIsPermanent]: 'Deleted videos cannot be recovered, so check your selection carefully before continuing.',
   [Phrase.DeleteSelectionIncludes]: 'Multiple encounters are selected and are described below.',
   [Phrase.DeleteVideos]: 'Videos',
-  [Phrase.TagDescription]: 'Tags may be added to videos to label them for future reference. Tags are not used for any other purpose and do not affect the video.',
+  [Phrase.TagDescription]: 'Save a short description along with your videos. Tags applied to cloud videos are also visible to other members of your guild.',
   [Phrase.ClearAll]: 'Clear All',
   [Phrase.Diagnostics]: 'Diagnostics',
   [Phrase.UnknownDevice]: 'Unknown Device',
