@@ -1418,6 +1418,18 @@ const instanceDifficulty: InstanceDifficultyObjectType = {
     partyType: 'raid',
     phrase: Phrase.LFR,
   },
+  242: {
+    difficultyID: 'normal', // Forever 20N (Hyjal Summit)
+    difficulty: '20N',
+    partyType: 'raid',
+    phrase: Phrase.Normal,
+  },
+  243: {
+    difficultyID: 'normal', // Forever 10N (Barrow Deeps)
+    difficulty: '10N',
+    partyType: 'raid',
+    phrase: Phrase.Normal,
+  },
 };
 
 const categoryTabSx = {
