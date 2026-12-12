@@ -24,21 +24,17 @@ import {
   flexRender,
   useTable,
   stockFeatures,
-  Row,
 } from '@tanstack/react-table';
 import { Language, Phrase } from 'localisation/phrases';
 import { ScrollArea } from './components/ScrollArea/ScrollArea';
 import { getVideoGroup } from './rendererutils';
-import SelectAllShortcut from './components/Shortcuts/SelectAllShortcut';
-import SelectRangeShortcut from './components/Shortcuts/SelectRangeShortcut';
-import SelectMultiShortcut from './components/Shortcuts/SelectMultiShortcut';
 import {
   populateLockCell,
   populatePlayerCell,
   populateStorageCell,
-  populateTagStatusCell,
 } from './components/Tables/Cells';
 import { isEqual } from 'lodash';
+import { Check } from 'lucide-react';
 
 const ipc = window.electron.ipcRenderer;
 
@@ -88,24 +84,61 @@ const DeleteDialog = (props: DeleteDialogProps) => {
 
   const columns: ColumnDef<typeof stockFeatures, RendererVideo, unknown>[] = [
     {
+      id: 'Select',
+      accessorFn: (v) => v,
+      cell: (ctx) => (
+        <div className="flex justify-center items-center">
+          <div className="relative flex w-4 h-4">
+            <input
+              type="checkbox"
+              className="peer appearance-none w-4 h-4 m-0 rounded-sm border border-white/30 bg-transparent cursor-pointer checked:bg-primary checked:border-primary"
+              checked={ctx.row.getIsSelected()}
+              onChange={() => ctx.row.toggleSelected()}
+              onClick={(event) => event.stopPropagation()}
+            />
+            <Check
+              size={12}
+              strokeWidth={3}
+              className="absolute inset-0 m-auto hidden peer-checked:block pointer-events-none text-primary-foreground"
+            />
+          </div>
+        </div>
+      ),
+    },
+    {
       id: 'Lock',
       accessorFn: (v) => v,
-      cell: populateLockCell,
+      cell: (ctx) => (
+        <div className="flex items-center gap-2 pr-4 text-sm">
+          {populateLockCell(ctx)}
+          <span className="text-white/40">
+            {getLocalePhrase(
+              language,
+              ctx.row.original.isProtected ? Phrase.Locked : Phrase.Unlocked,
+            )}
+          </span>
+        </div>
+      ),
     },
     {
       id: 'Storage',
       accessorFn: (v) => v,
-      cell: populateStorageCell,
+      cell: (ctx) => (
+        <div className="flex items-center gap-2 pr-4 text-sm">
+          {populateStorageCell(ctx)}
+          <span className="text-white/40">
+            {getLocalePhrase(
+              language,
+              ctx.row.original.cloud ? Phrase.Cloud : Phrase.Disk,
+            )}
+          </span>
+        </div>
+      ),
     },
     {
       id: 'Name',
       accessorFn: (v) => v,
       cell: (ctx) => populatePlayerCell(ctx, language),
-    },
-    {
-      id: 'Status',
-      accessorFn: (v) => v,
-      cell: (ctx) => populateTagStatusCell(ctx, language),
     },
   ];
 
@@ -131,105 +164,35 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     onRowSelectionChange: setRowSelection,
   });
 
-  useEffect(() => {
-    const selectedRows = table.getSelectedRowModel().rows;
+  // Default to the first row being selected whenever the dialog opens or the
+  // row data changes. Done during render rather than in an effect so the user
+  // is free to uncheck every row afterwards.
+  const [selectionKey, setSelectionKey] = useState<{
+    data: Array<RendererVideo>;
+    open: boolean;
+  }>();
 
-    if (selectedRows.length > 0) {
-      return;
-    }
-
-    if (data.length > 0) {
-      setRowSelection({ [data[0].uniqueId]: true });
-    }
-  }, [data, table]);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat) {
-        return;
-      }
-
-      if (event.key === 'a' && event.ctrlKey) {
-        const { rows } = table.getRowModel();
-
-        rows.forEach((row) => {
-          if (!row.getIsSelected()) {
-            row.getToggleSelectedHandler()(event);
-          }
-        });
-
-        event.preventDefault();
-        event.stopPropagation();
-        return;
-      }
-    };
-
-    if (open) {
-      document.addEventListener('keydown', handleKeyDown);
-    }
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open, table]);
-
-  const onRowClick = (
-    event: React.MouseEvent<HTMLTableRowElement> | KeyboardEvent,
-    row: Row<typeof stockFeatures, RendererVideo>,
-  ) => {
-    const rows = table.getRowModel().rows;
-    const targetIndex = rows.findIndex((r) => r.id === row.id);
-    const selectedRows = table.getSelectedRowModel().rows;
-
-    if (event.shiftKey) {
-      const baseIndex = selectedRows[0]
-        ? rows.findIndex((r) => r.id === selectedRows[0].id)
-        : 0;
-
-      const start = Math.min(baseIndex, targetIndex);
-      const end = Math.max(baseIndex, targetIndex) + 1;
-
-      rows.slice(start, end).forEach((r) => {
-        if (!r.getIsSelected()) {
-          r.toggleSelected(true);
-        }
-      });
-
-      return;
-    }
-
-    const isClickedRowOnlySelected =
-      selectedRows.length === 1 && row.getIsSelected();
-
-    if (event.ctrlKey && !isClickedRowOnlySelected) {
-      row.getToggleSelectedHandler()(event);
-      return;
-    }
-
-    selectedRows.forEach((r) => {
-      if (r.id !== row.id) {
-        r.getToggleSelectedHandler()(event);
-      }
-    });
-
-    if (!row.getIsSelected()) {
-      row.getToggleSelectedHandler()(event);
-    }
-  };
+  if (selectionKey?.data !== data || selectionKey?.open !== open) {
+    setSelectionKey({ data, open });
+    setRowSelection(data.length > 0 ? { [data[0].uniqueId]: true } : {});
+  }
 
   const renderTable = () => {
     const { rows } = table.getRowModel();
 
     return (
-      <>
-        <div className="max-h-[300px] overflow-auto">
-          <ScrollArea withScrollIndicators={false} className="h-full w-full">
+      <div className="w-fit max-w-full mx-auto">
+        <div className="rounded-sm border border-white/10 overflow-hidden">
+          <ScrollArea
+            withScrollIndicators={false}
+            className="flex flex-col max-h-[300px] w-full"
+          >
             <div>
-              <table className="table-fixed w-full mx-auto border-separate border-spacing-y-0 overflow-hidden rounded-sm">
+              <table className="table-auto min-w-[300px] border-separate border-spacing-y-0 overflow-hidden rounded-sm">
                 <colgroup>
-                  <col style={{ width: 35 }} />
-                  <col style={{ width: 35 }} />
-                  <col style={{ width: 125 }} />
+                  <col style={{ width: 36 }} />
+                  <col />
+                  <col />
                   <col />
                 </colgroup>
                 <tbody>
@@ -237,17 +200,16 @@ const DeleteDialog = (props: DeleteDialogProps) => {
                     <tr
                       key={row.id}
                       className={
-                        'cursor-pointer ' +
-                        (row.getIsSelected()
-                          ? 'bg-secondary/100'
-                          : idx % 2 === 0
-                            ? 'bg-secondary/15 hover:bg-secondary/80'
-                            : 'bg-secondary/40 hover:bg-secondary/80')
+                        'cursor-pointer hover:bg-secondary/80 ' +
+                        (idx % 2 === 0 ? 'bg-secondary/15' : 'bg-secondary/40')
                       }
-                      onClick={(event) => onRowClick(event, row)}
+                      onClick={() => row.toggleSelected()}
                     >
                       {row.getVisibleCells().map((cell) => (
-                        <td key={cell.id} className="h-[30px]">
+                        <td
+                          key={cell.id}
+                          className="relative h-[36px] whitespace-nowrap last:!pl-1 last:pr-6 [&:not(:first-child)]:pl-3 [&:not(:first-child)]:before:absolute [&:not(:first-child)]:before:left-0 [&:not(:first-child)]:before:inset-y-[8px] [&:not(:first-child)]:before:w-px [&:not(:first-child)]:before:bg-white/10 [&:not(:first-child)]:before:content-['']"
+                        >
                           {flexRender(
                             cell.column.columnDef.cell,
                             cell.getContext(),
@@ -261,14 +223,7 @@ const DeleteDialog = (props: DeleteDialogProps) => {
             </div>
           </ScrollArea>
         </div>
-        {rows.length > 1 && (
-          <div className="flex gap-2 items-center">
-            <SelectRangeShortcut language={language} />
-            <SelectMultiShortcut language={language} />
-            <SelectAllShortcut language={language} />
-          </div>
-        )}
-      </>
+      </div>
     );
   };
 
@@ -300,7 +255,7 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     const gap = targetVideoIds.length > 1 ? 'gap-4' : 'gap-2';
 
     return (
-      <div className={`text-sm ${gap} flex flex-col h-[60px]`}>
+      <div className={`text-sm ${gap} flex flex-col min-h-[60px]`}>
         <p>{generalWarning}</p>
         <p className={lockWarningColor}>{lockWarning}</p>
       </div>
@@ -343,11 +298,12 @@ const DeleteDialog = (props: DeleteDialogProps) => {
   const { del } = cloudStatus;
   const noPermission = !del && getVideosToDelete().some((v) => v.cloud);
   const disabled = getVideosToDelete().length < 1 || noPermission;
+  const showTable = targetVideoIds.length === 1;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-[498px]">
         <DialogHeader>
           <DialogTitle>
             {getLocalePhrase(language, Phrase.DeleteButtonTooltip)}
@@ -356,9 +312,18 @@ const DeleteDialog = (props: DeleteDialogProps) => {
         <div className="text-sm">
           {getLocalePhrase(language, Phrase.DeleteIsPermanent)}
         </div>
-        {targetVideoIds.length === 1 && renderTable()}
+        {showTable && renderTable()}
         {getWarningMessage()}
         <DialogFooter>
+          {showTable && data.length > 1 && (
+            <Button
+              variant="ghost"
+              className="sm:mr-auto"
+              onClick={() => table.toggleAllRowsSelected()}
+            >
+              {getLocalePhrase(language, Phrase.ToggleAll)}
+            </Button>
+          )}
           <DialogClose asChild>
             <Button variant="ghost">
               {getLocalePhrase(language, Phrase.Close)}
