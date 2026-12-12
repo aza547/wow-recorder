@@ -35,7 +35,7 @@ import {
   MessageSquare,
   MessageSquareMore,
 } from 'lucide-react';
-import { Dispatch, SetStateAction } from 'react';
+import { Dispatch, ReactNode, SetStateAction } from 'react';
 import { dungeonAffixesById } from 'main/constants';
 import wcrIcon from '../../../../assets/icon/small-icon.png';
 import LockButton from './LockButton';
@@ -495,6 +495,40 @@ export const populateLockCell = (
 
   return <div className="flex justify-center items-center">{icon}</div>;
 };
+
+/**
+ * An icon followed by a muted text label, as used in the dialog tables.
+ */
+export const populateLabelledIconCell = (icon: ReactNode, label: string) => (
+  <div className="flex items-center gap-2 pr-4 text-sm">
+    {icon}
+    <span className="text-white/40">{label}</span>
+  </div>
+);
+
+export const populateLockLabelCell = (
+  ctx: CellContext<typeof stockFeatures, RendererVideo, unknown>,
+  language: Language,
+) =>
+  populateLabelledIconCell(
+    populateLockCell(ctx),
+    getLocalePhrase(
+      language,
+      ctx.row.original.isProtected ? Phrase.Locked : Phrase.Unlocked,
+    ),
+  );
+
+export const populateStorageLabelCell = (
+  ctx: CellContext<typeof stockFeatures, RendererVideo, unknown>,
+  language: Language,
+) =>
+  populateLabelledIconCell(
+    populateStorageCell(ctx),
+    getLocalePhrase(
+      language,
+      ctx.row.original.cloud ? Phrase.Cloud : Phrase.Disk,
+    ),
+  );
 
 export const populateLockedStatusCell = (
   info: CellContext<typeof stockFeatures, RendererVideo, unknown>,

@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Changed
+- Restyle bulk modification dialogs (Tag, Lock, Delete) to be more natural.
 ### Added
 ### Fixed
 
