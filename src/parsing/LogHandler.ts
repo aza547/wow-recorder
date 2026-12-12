@@ -471,8 +471,13 @@ export default abstract class LogHandler {
       return;
     }
 
-    console.info('[LogHandler] Force ending activity due to data timeout');
-    await LogHandler.forceEndActivity(-ms / 1000);
+    if (this.isBattleground()) {
+      console.info('[LogHandler] Force end battleground due to data timeout');
+      await LogHandler.forceEndActivity();
+    } else {
+      console.info('[LogHandler] Force end activity due to data timeout');
+      await LogHandler.forceEndActivity(-ms / 1000);
+    }
   }
 
   public static async forceEndActivity(timedelta = 0) {

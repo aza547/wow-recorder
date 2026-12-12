@@ -4,6 +4,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -19,26 +20,17 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  ColumnDef,
-  flexRender,
-  useTable,
-  stockFeatures,
-  Row,
-} from '@tanstack/react-table';
+import { ColumnDef, useTable, stockFeatures } from '@tanstack/react-table';
 import { Language, Phrase } from 'localisation/phrases';
-import { ScrollArea } from './components/ScrollArea/ScrollArea';
 import { getVideoGroup } from './rendererutils';
-import SelectAllShortcut from './components/Shortcuts/SelectAllShortcut';
-import SelectRangeShortcut from './components/Shortcuts/SelectRangeShortcut';
-import SelectMultiShortcut from './components/Shortcuts/SelectMultiShortcut';
 import {
-  populateLockCell,
+  populateLockLabelCell,
   populatePlayerCell,
-  populateStorageCell,
-  populateTagStatusCell,
+  populateStorageLabelCell,
 } from './components/Tables/Cells';
+import DialogVideoTable from './components/Tables/DialogVideoTable';
 import { isEqual } from 'lodash';
+import { Check, Cloud, Film, HardDrive, LockKeyhole } from 'lucide-react';
 
 const ipc = window.electron.ipcRenderer;
 
@@ -88,14 +80,26 @@ const DeleteDialog = (props: DeleteDialogProps) => {
 
   const columns: ColumnDef<typeof stockFeatures, RendererVideo, unknown>[] = [
     {
-      id: 'Lock',
+      id: 'Select',
       accessorFn: (v) => v,
-      cell: populateLockCell,
-    },
-    {
-      id: 'Storage',
-      accessorFn: (v) => v,
-      cell: populateStorageCell,
+      cell: (ctx) => (
+        <div className="flex justify-center items-center">
+          <div className="relative flex w-4 h-4">
+            <input
+              type="checkbox"
+              className="peer appearance-none w-4 h-4 m-0 rounded-sm border border-white/30 bg-transparent cursor-pointer checked:bg-primary checked:border-primary"
+              checked={ctx.row.getIsSelected()}
+              onChange={() => ctx.row.toggleSelected()}
+              onClick={(event) => event.stopPropagation()}
+            />
+            <Check
+              size={12}
+              strokeWidth={3}
+              className="absolute inset-0 m-auto hidden peer-checked:block pointer-events-none text-primary-foreground"
+            />
+          </div>
+        </div>
+      ),
     },
     {
       id: 'Name',
@@ -103,9 +107,14 @@ const DeleteDialog = (props: DeleteDialogProps) => {
       cell: (ctx) => populatePlayerCell(ctx, language),
     },
     {
-      id: 'Status',
+      id: 'Lock',
       accessorFn: (v) => v,
-      cell: (ctx) => populateTagStatusCell(ctx, language),
+      cell: (ctx) => populateLockLabelCell(ctx, language),
+    },
+    {
+      id: 'Storage',
+      accessorFn: (v) => v,
+      cell: (ctx) => populateStorageLabelCell(ctx, language),
     },
   ];
 
@@ -131,179 +140,94 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     onRowSelectionChange: setRowSelection,
   });
 
-  useEffect(() => {
-    const selectedRows = table.getSelectedRowModel().rows;
+  // Default to the first row being selected whenever the dialog opens or the
+  // target videos change. Done during render rather than in an effect so the
+  // user is free to uncheck every row afterwards. Keyed on the target IDs by
+  // value rather than on data, which gets a new identity on any unrelated
+  // video state update and would otherwise wipe the user's selection.
+  const [selectionKey, setSelectionKey] = useState<{
+    targetVideoIds: Array<string>;
+    open: boolean;
+  }>();
 
-    if (selectedRows.length > 0) {
-      return;
-    }
+  if (
+    !selectionKey ||
+    selectionKey.open !== open ||
+    !isEqual(selectionKey.targetVideoIds, targetVideoIds)
+  ) {
+    setSelectionKey({ targetVideoIds, open });
+    setRowSelection(data.length > 0 ? { [data[0].uniqueId]: true } : {});
+  }
 
-    if (data.length > 0) {
-      setRowSelection({ [data[0].uniqueId]: true });
-    }
-  }, [data, table]);
+  const renderTable = () => (
+    <DialogVideoTable
+      rows={table.getRowModel().rows}
+      colWidths={[36, 1, 1, undefined]}
+      onRowClick={(row) => row.toggleSelected()}
+      rowSelection={rowSelection}
+    />
+  );
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat) {
-        return;
-      }
-
-      if (event.key === 'a' && event.ctrlKey) {
-        const { rows } = table.getRowModel();
-
-        rows.forEach((row) => {
-          if (!row.getIsSelected()) {
-            row.getToggleSelectedHandler()(event);
-          }
-        });
-
-        event.preventDefault();
-        event.stopPropagation();
-        return;
-      }
-    };
-
-    if (open) {
-      document.addEventListener('keydown', handleKeyDown);
-    }
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open, table]);
-
-  const onRowClick = (
-    event: React.MouseEvent<HTMLTableRowElement> | KeyboardEvent,
-    row: Row<typeof stockFeatures, RendererVideo>,
-  ) => {
-    const rows = table.getRowModel().rows;
-    const targetIndex = rows.findIndex((r) => r.id === row.id);
-    const selectedRows = table.getSelectedRowModel().rows;
-
-    if (event.shiftKey) {
-      const baseIndex = selectedRows[0]
-        ? rows.findIndex((r) => r.id === selectedRows[0].id)
-        : 0;
-
-      const start = Math.min(baseIndex, targetIndex);
-      const end = Math.max(baseIndex, targetIndex) + 1;
-
-      rows.slice(start, end).forEach((r) => {
-        if (!r.getIsSelected()) {
-          r.toggleSelected(true);
-        }
-      });
-
-      return;
-    }
-
-    const isClickedRowOnlySelected =
-      selectedRows.length === 1 && row.getIsSelected();
-
-    if (event.ctrlKey && !isClickedRowOnlySelected) {
-      row.getToggleSelectedHandler()(event);
-      return;
-    }
-
-    selectedRows.forEach((r) => {
-      if (r.id !== row.id) {
-        r.getToggleSelectedHandler()(event);
-      }
-    });
-
-    if (!row.getIsSelected()) {
-      row.getToggleSelectedHandler()(event);
-    }
-  };
-
-  const renderTable = () => {
-    const { rows } = table.getRowModel();
-
-    return (
-      <>
-        <div className="max-h-[300px] overflow-auto">
-          <ScrollArea withScrollIndicators={false} className="h-full w-full">
-            <div>
-              <table className="table-fixed w-full mx-auto border-separate border-spacing-y-0 overflow-hidden rounded-sm">
-                <colgroup>
-                  <col style={{ width: 35 }} />
-                  <col style={{ width: 35 }} />
-                  <col style={{ width: 125 }} />
-                  <col />
-                </colgroup>
-                <tbody>
-                  {rows.map((row, idx) => (
-                    <tr
-                      key={row.id}
-                      className={
-                        'cursor-pointer ' +
-                        (row.getIsSelected()
-                          ? 'bg-secondary/100'
-                          : idx % 2 === 0
-                            ? 'bg-secondary/15 hover:bg-secondary/80'
-                            : 'bg-secondary/40 hover:bg-secondary/80')
-                      }
-                      onClick={(event) => onRowClick(event, row)}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <td key={cell.id} className="h-[30px]">
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </ScrollArea>
-        </div>
-        {rows.length > 1 && (
-          <div className="flex gap-2 items-center">
-            <SelectRangeShortcut language={language} />
-            <SelectMultiShortcut language={language} />
-            <SelectAllShortcut language={language} />
-          </div>
-        )}
-      </>
-    );
-  };
+  // A centred value with a small icon and label underneath. Zero values are
+  // dimmed so the counts that matter stand out.
+  const renderStatCard = (icon: ReactNode, value: number, label: string) => (
+    <div className="flex flex-col items-center gap-1.5 min-w-0 rounded-sm border border-white/10 bg-secondary/15 px-2 py-2.5">
+      <span
+        className={`text-2xl font-semibold leading-none tabular-nums ${
+          value > 0 ? 'text-foreground-lighter' : 'text-foreground'
+        }`}
+      >
+        {value}
+      </span>
+      <div className="flex items-center justify-center gap-1.5 min-w-0 max-w-full text-xs text-foreground">
+        <span className="shrink-0">{icon}</span>
+        <span className="truncate">{label}</span>
+      </div>
+    </div>
+  );
 
   const getWarningMessage = () => {
     const videos = getVideosToDelete();
-    const rows = targetVideoIds.length;
-
-    const generalWarning = `${getLocalePhrase(
-      language,
-      Phrase.ThisWillPermanentlyDelete,
-    )} ${videos.length} ${getLocalePhrase(
-      language,
-      Phrase.Recordings,
-    )} ${getLocalePhrase(
-      language,
-      Phrase.From,
-    )} ${rows} ${getLocalePhrase(language, Phrase.Rows)}.`;
 
     const locked = videos.filter((rv) => rv.isProtected);
 
-    const lockWarning =
-      locked.length > 0
-        ? getLocalePhrase(language, Phrase.DeleteSelectionContainsLocked)
-        : getLocalePhrase(language, Phrase.DeleteSelectionContainsNoLocked);
-
-    const lockWarningColor = locked.length > 0 ? 'text-destructive' : '';
-
-    // We don't render the table in this case so make the gap match the Dialog.
-    const gap = targetVideoIds.length > 1 ? 'gap-4' : 'gap-2';
-
     return (
-      <div className={`text-sm ${gap} flex flex-col h-[60px]`}>
-        <p>{generalWarning}</p>
-        <p className={lockWarningColor}>{lockWarning}</p>
-      </div>
+      <>
+        {/* With a single row the table and the delete button already show
+            what will be deleted, so only summarise for multi-row deletes. */}
+        {!showTable && (
+          <div className="grid grid-cols-4 gap-2">
+            {renderStatCard(
+              <Film size={14} />,
+              videos.length,
+              getLocalePhrase(language, Phrase.DeleteVideos),
+            )}
+            {renderStatCard(
+              <LockKeyhole size={14} />,
+              locked.length,
+              getLocalePhrase(language, Phrase.Locked),
+            )}
+            {renderStatCard(
+              <HardDrive size={14} />,
+              videos.filter((rv) => !rv.cloud).length,
+              getLocalePhrase(language, Phrase.Disk),
+            )}
+            {renderStatCard(
+              <Cloud size={14} />,
+              videos.filter((rv) => rv.cloud).length,
+              getLocalePhrase(language, Phrase.Cloud),
+            )}
+          </div>
+        )}
+        {locked.length > 0 && (
+          <div className="flex items-start gap-2 rounded-sm border border-error-border bg-[hsla(0,70%,35%,0.15)] px-3 py-2 text-sm text-error-text">
+            <LockKeyhole size={16} className="shrink-0 mt-[2px]" />
+            <p>
+              {getLocalePhrase(language, Phrase.DeleteSelectionContainsLocked)}
+            </p>
+          </div>
+        )}
+      </>
     );
   };
 
@@ -343,22 +267,34 @@ const DeleteDialog = (props: DeleteDialogProps) => {
   const { del } = cloudStatus;
   const noPermission = !del && getVideosToDelete().some((v) => v.cloud);
   const disabled = getVideosToDelete().length < 1 || noPermission;
+  const showTable = targetVideoIds.length === 1;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-[498px]">
         <DialogHeader>
           <DialogTitle>
             {getLocalePhrase(language, Phrase.DeleteButtonTooltip)}
           </DialogTitle>
+          <DialogDescription>
+            {getLocalePhrase(language, Phrase.DeleteIsPermanent)}
+            {!showTable &&
+              ` ${getLocalePhrase(language, Phrase.DeleteSelectionIncludes)}`}
+          </DialogDescription>
         </DialogHeader>
-        <div className="text-sm">
-          {getLocalePhrase(language, Phrase.DeleteIsPermanent)}
-        </div>
-        {targetVideoIds.length === 1 && renderTable()}
+        {showTable && renderTable()}
         {getWarningMessage()}
         <DialogFooter>
+          {showTable && data.length > 1 && (
+            <Button
+              variant="ghost"
+              className="sm:mr-auto"
+              onClick={() => table.toggleAllRowsSelected()}
+            >
+              {getLocalePhrase(language, Phrase.ToggleAll)}
+            </Button>
+          )}
           <DialogClose asChild>
             <Button variant="ghost">
               {getLocalePhrase(language, Phrase.Close)}
