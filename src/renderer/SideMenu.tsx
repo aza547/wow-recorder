@@ -274,7 +274,7 @@ const SideMenu = (props: IProps) => {
                 </span>
               )}
             </span>
-            <span className="min-w-0 text-center leading-tight break-words">
+            <span className="min-w-0 text-left leading-tight break-words">
               {getLocalePhrase(language, Phrase.SaveBufferLabel)}
             </span>
           </Button>
