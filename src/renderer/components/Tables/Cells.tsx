@@ -500,7 +500,7 @@ export const populateLockCell = (
  * An icon followed by a muted text label, as used in the dialog tables.
  */
 export const populateLabelledIconCell = (icon: ReactNode, label: string) => (
-  <div className="flex items-center gap-2 pr-4 text-sm">
+  <div className="flex items-center gap-2 text-sm">
     {icon}
     <span className="text-white/40">{label}</span>
   </div>

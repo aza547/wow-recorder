@@ -24,9 +24,11 @@ type DialogVideoTableProps = {
   rowSelection?: unknown;
 };
 
-// Separator lines between cells that stop short of the top and bottom.
+// Separator lines between cells that stop short of the top and bottom. Cells
+// are padded either side of the separators, with extra on the right of the
+// last cell to clear the vertical scrollbar.
 const cellClass =
-  "relative h-[36px] whitespace-nowrap first:pl-3 last:pr-6 [&:not(:first-child)]:pl-3 [&:not(:first-child)]:before:absolute [&:not(:first-child)]:before:left-0 [&:not(:first-child)]:before:inset-y-[8px] [&:not(:first-child)]:before:w-px [&:not(:first-child)]:before:bg-white/10 [&:not(:first-child)]:before:content-['']";
+  "relative h-[36px] whitespace-nowrap px-3 last:pr-6 [&:not(:first-child)]:pl-3 [&:not(:first-child)]:before:absolute [&:not(:first-child)]:before:left-0 [&:not(:first-child)]:before:inset-y-[8px] [&:not(:first-child)]:before:w-px [&:not(:first-child)]:before:bg-white/10 [&:not(:first-child)]:before:content-['']";
 
 // WoW character names are at most 12 characters. This fits the spec icon and
 // a typical 12 character name, so the column doesn't grow with the longest
@@ -56,13 +58,13 @@ const DialogVideoTable = (props: DialogVideoTableProps) => {
   };
 
   const getCellClass = (columnId: string) => {
-    // The player cell brings its own left padding so trim ours. Add some on
-    // the right for when it isn't the last column (last:pr-6 wins otherwise).
-    if (columnId === 'Name') return `${cellClass} !pl-1 pr-2`;
+    // The player cell brings its own left padding so trim ours, and it has
+    // some space on the right of the name already.
+    if (columnId === 'Name') return `${cellClass} !pl-1 !pr-2`;
     // Checkboxes are centred in a fixed width column instead.
-    if (columnId === 'Select') return `${cellClass} !pl-0`;
+    if (columnId === 'Select') return `${cellClass} !px-0`;
     // Row action buttons have their own padding so want less space around.
-    if (columnId === 'Action') return `${cellClass} !pl-2`;
+    if (columnId === 'Action') return `${cellClass} !pl-2 !pr-0`;
     if (columnId === fillColumnId) return `${cellClass} w-full max-w-0`;
     return cellClass;
   };
