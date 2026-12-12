@@ -102,6 +102,11 @@ const DeleteDialog = (props: DeleteDialogProps) => {
       ),
     },
     {
+      id: 'Name',
+      accessorFn: (v) => v,
+      cell: (ctx) => populatePlayerCell(ctx, language),
+    },
+    {
       id: 'Lock',
       accessorFn: (v) => v,
       cell: (ctx) => populateLockLabelCell(ctx, language),
@@ -110,11 +115,6 @@ const DeleteDialog = (props: DeleteDialogProps) => {
       id: 'Storage',
       accessorFn: (v) => v,
       cell: (ctx) => populateStorageLabelCell(ctx, language),
-    },
-    {
-      id: 'Name',
-      accessorFn: (v) => v,
-      cell: (ctx) => populatePlayerCell(ctx, language),
     },
   ];
 

@@ -104,6 +104,11 @@ export default function LockDialog(props: IProps) {
       ),
     },
     {
+      id: 'Name',
+      accessorFn: (v) => v,
+      cell: (ctx) => populatePlayerCell(ctx, language),
+    },
+    {
       id: 'Lock',
       accessorFn: (v) => v,
       cell: (ctx) => populateLockLabelCell(ctx, language),
@@ -112,11 +117,6 @@ export default function LockDialog(props: IProps) {
       id: 'Storage',
       accessorFn: (v) => v,
       cell: (ctx) => populateStorageLabelCell(ctx, language),
-    },
-    {
-      id: 'Name',
-      accessorFn: (v) => v,
-      cell: (ctx) => populatePlayerCell(ctx, language),
     },
   ];
 
