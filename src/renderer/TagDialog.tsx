@@ -58,6 +58,9 @@ export default function TagDialog(props: IProps) {
   const [innerTag, setInnerTag] = useState<string>('');
   const dirty = useRef(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  // Whether the text has been edited since the last failed save. Such an edit
+  // is saved on close rather than discarded.
+  const editedSinceFailure = useRef(false);
   const openRef = useRef(open);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
   const debounceStartRef = useRef<number | null>(null);
@@ -95,6 +98,7 @@ export default function TagDialog(props: IProps) {
     if (!succeeded) return false;
     const saved = succeeded.includes(video.uniqueId);
     setSaveFailed(!saved);
+    editedSinceFailure.current = false;
     if (saved) dirty.current = false;
     return saved;
   };
@@ -115,6 +119,7 @@ export default function TagDialog(props: IProps) {
 
     if (!succeeded) return;
     setSaveFailed(succeeded.length !== videos.length);
+    editedSinceFailure.current = false;
 
     if (succeeded.includes(selectedId)) {
       setInnerTag('');
@@ -186,13 +191,13 @@ export default function TagDialog(props: IProps) {
     return group;
   }, [parentLookupMap, targetVideoId]);
 
-  // Keep the dialog open with the edited text if the save fails.
   // Closing saves any edit first, and stays open with the edited text if that
-  // fails. Once a save has failed, closing discards the edit instead.
+  // fails. Once a save has failed, closing again without further edits
+  // discards the edit instead.
   const handleOpenChange = async (value: boolean) => {
     if (isPending(data)) return;
 
-    if (!value && saveFailed) {
+    if (!value && saveFailed && !editedSinceFailure.current) {
       discardChanges();
     } else if (!value && !(await saveCurrentTag())) {
       return;
@@ -286,6 +291,7 @@ export default function TagDialog(props: IProps) {
             const tag = e.target.value;
             setInnerTag(tag);
             dirty.current = true;
+            editedSinceFailure.current = true;
             const video = table.getSelectedRowModel().rows[0]?.original;
 
             if (!video) {

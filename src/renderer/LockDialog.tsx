@@ -61,6 +61,10 @@ export default function LockDialog(props: IProps) {
   const [wasOpen, setWasOpen] = useState(open);
   const openRef = useRef(open);
 
+  // Counts dialog sessions, so a result that arrives after the dialog was
+  // closed or reopened (perhaps for another video) isn't shown in it.
+  const sessionRef = useRef(0);
+
   if (open !== wasOpen) {
     setWasOpen(open);
     setFailed(false);
@@ -68,16 +72,20 @@ export default function LockDialog(props: IProps) {
 
   useEffect(() => {
     openRef.current = open;
+    sessionRef.current += 1;
   }, [open]);
 
   const lock = async (videos: RendererVideo[], value: boolean) => {
     setFailed(false);
+    const started = sessionRef.current;
+    const isSameSession = () =>
+      openRef.current && sessionRef.current === started;
 
     const succeeded = await run({ type: 'protect', value }, videos, {
-      notify: () => !openRef.current,
+      notify: () => !isSameSession(),
     });
 
-    if (succeeded && succeeded.length !== videos.length) {
+    if (succeeded && succeeded.length !== videos.length && isSameSession()) {
       setFailed(true);
     }
   };
