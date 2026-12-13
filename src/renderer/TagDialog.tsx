@@ -134,6 +134,7 @@ export default function TagDialog(props: IProps) {
     return !dirty.current || !video || saveTag(video, innerTag);
   };
 
+  // Drop an edit that couldn't be saved, restoring the video's current tag.
   const discardChanges = () => {
     if (debounceRef.current) clearInterval(debounceRef.current);
     debounceRef.current = null;
@@ -141,7 +142,6 @@ export default function TagDialog(props: IProps) {
     dirty.current = false;
     setSaveFailed(false);
     setInnerTag(table.getSelectedRowModel().rows[0]?.original.tag ?? '');
-    onOpenChange(false);
   };
 
   const columns: ColumnDef<typeof stockFeatures, RendererVideo, unknown>[] = [
@@ -187,9 +187,17 @@ export default function TagDialog(props: IProps) {
   }, [parentLookupMap, targetVideoId]);
 
   // Keep the dialog open with the edited text if the save fails.
+  // Closing saves any edit first, and stays open with the edited text if that
+  // fails. Once a save has failed, closing discards the edit instead.
   const handleOpenChange = async (value: boolean) => {
     if (isPending(data)) return;
-    if (!value && !(await saveCurrentTag())) return;
+
+    if (!value && saveFailed) {
+      discardChanges();
+    } else if (!value && !(await saveCurrentTag())) {
+      return;
+    }
+
     onOpenChange(value);
   };
 
@@ -349,15 +357,6 @@ export default function TagDialog(props: IProps) {
         {renderTextArea()}
         {saveFailed && <VideoActionError language={language} action="tag" />}
         <DialogFooter>
-          {saveFailed && (
-            <Button
-              variant="ghost"
-              disabled={isPending(data)}
-              onClick={discardChanges}
-            >
-              {getLocalePhrase(language, Phrase.DiscardChanges)}
-            </Button>
-          )}
           <DialogClose asChild>
             <Button variant="ghost" disabled={isPending(data)}>
               {getLocalePhrase(language, Phrase.Close)}

@@ -87,10 +87,7 @@ export default function useVideoActions(
       if (succeeded.length !== targets.length && notify()) {
         toast({
           title: getLocalePhrase(language, failedPhrases[action.type]),
-          description: getLocalePhrase(
-            language,
-            Phrase.ShareableLinkFailedText,
-          ),
+          description: getLocalePhrase(language, Phrase.SeeLogsForDetails),
           variant: 'destructive',
           duration: 5000,
         });

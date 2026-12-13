@@ -33,6 +33,7 @@ import { Check, Cloud, Film, HardDrive, LockKeyhole } from 'lucide-react';
 import useVideoActions from './useVideoActions';
 import CircularProgress from '@mui/material/CircularProgress';
 import VideoActionError from './components/VideoActionError';
+import DialogNotice from './components/DialogNotice/DialogNotice';
 
 // The recordings in the target rows when the dialog opened, one ID list per
 // row. Its identity also marks the dialog session.
@@ -238,12 +239,9 @@ const DeleteDialog = (props: DeleteDialogProps) => {
           </div>
         )}
         {locked.length > 0 && (
-          <div className="flex items-start gap-2 rounded-sm border border-error-border bg-[hsla(0,70%,35%,0.15)] px-3 py-2 text-sm text-error-text">
-            <LockKeyhole size={16} className="shrink-0 mt-[2px]" />
-            <p>
-              {getLocalePhrase(language, Phrase.DeleteSelectionContainsLocked)}
-            </p>
-          </div>
+          <DialogNotice variant="warning" icon={<LockKeyhole size={16} />}>
+            {getLocalePhrase(language, Phrase.DeleteSelectionContainsLocked)}
+          </DialogNotice>
         )}
       </>
     );
