@@ -143,6 +143,13 @@ export default class CloudClient implements StorageClient {
   private static api = 'https://api.warcraftrecorder.com/api';
 
   /**
+   * Timeout for user-initiated bulk video actions. The renderer blocks further
+   * actions on the targets (and the tag dialog from closing) until these
+   * settle, so they must not be allowed to hang forever.
+   */
+  private static videoActionTimeoutMs = 15 * 1000;
+
+  /**
    * The polling websocket endpoint. This is used to get real-time updates
    * from the WCR API in an efficient manner.
    *
@@ -395,6 +402,7 @@ export default class CloudClient implements StorageClient {
 
     await axios.post(url, videoNames, {
       headers,
+      timeout: CloudClient.videoActionTimeoutMs,
       validateStatus: (s) => this.validateResponseStatus(s),
     });
 
@@ -418,6 +426,7 @@ export default class CloudClient implements StorageClient {
 
     await axios.post(url, body, {
       headers,
+      timeout: CloudClient.videoActionTimeoutMs,
       validateStatus: (s) => this.validateResponseStatus(s),
     });
 
@@ -441,6 +450,7 @@ export default class CloudClient implements StorageClient {
 
     await axios.post(url, body, {
       headers,
+      timeout: CloudClient.videoActionTimeoutMs,
       validateStatus: (s) => this.validateResponseStatus(s),
     });
 

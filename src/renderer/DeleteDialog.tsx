@@ -22,7 +22,7 @@ import {
 } from 'react';
 import { ColumnDef, useTable, stockFeatures } from '@tanstack/react-table';
 import { Language, Phrase } from 'localisation/phrases';
-import { getVideoGroup } from './rendererutils';
+import { getVideoGroup, getVideoGroupIds } from './rendererutils';
 import {
   populateLockLabelCell,
   populatePlayerCell,
@@ -62,23 +62,37 @@ const DeleteDialog = (props: DeleteDialogProps) => {
   const [rowSelection, setRowSelection] = useState({});
 
   const previousOpen = useRef(open);
-  const previousParentIds = useRef(targetVideoIds);
+  const previousMemberIds = useRef<Array<string>>([]);
+
+  // Tracks the current dialog session, so a delete that completes after the
+  // user has closed (and possibly reopened) the dialog doesn't close it.
+  const session = useRef(0);
 
   useEffect(() => {
     // Keep remaining targets after a partial deletion, but close if the
-    // selection moves to another recording.
+    // selection moves to another recording. Compare against every member of
+    // the previous groups, not just their parents: if a parent is deleted but
+    // a copy of it isn't, the survivor becomes the parent with a new ID and
+    // should stay in the dialog for a retry.
     if (
       open &&
       previousOpen.current &&
       (targetVideoIds.length === 0 ||
-        targetVideoIds.some((id) => !previousParentIds.current.includes(id)))
+        targetVideoIds.some((id) => !previousMemberIds.current.includes(id)))
     ) {
       onOpenChange(false);
     }
 
-    previousParentIds.current = targetVideoIds;
+    if (open !== previousOpen.current) {
+      session.current += 1;
+    }
+
+    previousMemberIds.current = targetVideoIds.flatMap((id) =>
+      getVideoGroupIds(id, parentLookupMap),
+    );
+
     previousOpen.current = open;
-  }, [onOpenChange, open, targetVideoIds]);
+  }, [onOpenChange, open, parentLookupMap, targetVideoIds]);
 
   const columns: ColumnDef<typeof stockFeatures, RendererVideo, unknown>[] = [
     {
@@ -247,8 +261,16 @@ const DeleteDialog = (props: DeleteDialogProps) => {
 
   const doDelete = async () => {
     const toDelete = getVideosToDelete();
+    const startSession = session.current;
     const succeeded = await run({ type: 'delete' }, toDelete);
-    if (succeeded.length === toDelete.length) onOpenChange(false);
+
+    // The user may have closed the dialog while this was in flight, and opened
+    // another since. Only close the dialog this delete was started from.
+    const sameSession = session.current === startSession;
+
+    if (sameSession && succeeded.length === toDelete.length) {
+      onOpenChange(false);
+    }
   };
 
   // Don't really expect this to happen as we don't allow the delete dialog to
