@@ -29,10 +29,23 @@ import {
   populateStorageLabelCell,
 } from './components/Tables/Cells';
 import DialogVideoTable from './components/Tables/DialogVideoTable';
-import { isEqual } from 'lodash';
 import { Check, Cloud, Film, HardDrive, LockKeyhole } from 'lucide-react';
 import useVideoActions from './useVideoActions';
 import CircularProgress from '@mui/material/CircularProgress';
+import VideoActionError from './components/VideoActionError';
+
+// The recordings in the target rows when the dialog opened, one ID list per
+// row. Its identity also marks the dialog session.
+type DeleteSession = {
+  open: boolean;
+  groups: Array<Array<string>>;
+};
+
+const byPlayerName = (a: RendererVideo, b: RendererVideo) => {
+  const aName = a.player?._name ?? '';
+  const bName = b.player?._name ?? '';
+  return aName.localeCompare(bName);
+};
 
 type DeleteDialogProps = {
   open: boolean;
@@ -60,39 +73,54 @@ const DeleteDialog = (props: DeleteDialogProps) => {
 
   const { cloudStatus } = appState;
   const [rowSelection, setRowSelection] = useState({});
+  const [failed, setFailed] = useState(false);
+  const [session, setSession] = useState<DeleteSession>();
+  const activeSession = useRef<DeleteSession>(undefined);
 
-  const previousOpen = useRef(open);
-  const previousMemberIds = useRef<Array<string>>([]);
+  // Take the targets when the dialog opens, and default to the first row being
+  // selected. Done during render rather than in an effect so the user is free
+  // to uncheck every row afterwards. The targets aren't followed while open: a
+  // partial deletion can promote a surviving viewpoint to parent, or briefly
+  // move the table selection, and the survivors must stay available to retry.
+  if (!session || session.open !== open) {
+    const first = getVideoGroup(targetVideoIds[0], parentLookupMap).sort(
+      byPlayerName,
+    )[0];
 
-  // Tracks the current dialog session, so a delete that completes after the
-  // user has closed (and possibly reopened) the dialog doesn't close it.
-  const session = useRef(0);
+    setSession({
+      open,
+      groups: targetVideoIds.map((id) => getVideoGroupIds(id, parentLookupMap)),
+    });
+
+    setRowSelection(first ? { [first.uniqueId]: true } : {});
+    setFailed(false);
+  }
 
   useEffect(() => {
-    // Keep remaining targets after a partial deletion, but close if the
-    // selection moves to another recording. Compare against every member of
-    // the previous groups, not just their parents: if a parent is deleted but
-    // a copy of it isn't, the survivor becomes the parent with a new ID and
-    // should stay in the dialog for a retry.
-    if (
-      open &&
-      previousOpen.current &&
-      (targetVideoIds.length === 0 ||
-        targetVideoIds.some((id) => !previousMemberIds.current.includes(id)))
-    ) {
+    activeSession.current = open ? session : undefined;
+  }, [open, session]);
+
+  // The recordings of each target row that still exist.
+  const groups = useMemo(
+    () =>
+      (session?.groups ?? []).map((ids) =>
+        ids.flatMap((id) =>
+          getVideoGroup(id, parentLookupMap).filter((v) => v.uniqueId === id),
+        ),
+      ),
+    [session, parentLookupMap],
+  );
+
+  const remaining = groups.flat();
+  const showTable = groups.length === 1;
+
+  useEffect(() => {
+    // Close an open dialog once none of its recordings remain, for example
+    // when another user has deleted them.
+    if (open && session?.open && remaining.length === 0) {
       onOpenChange(false);
     }
-
-    if (open !== previousOpen.current) {
-      session.current += 1;
-    }
-
-    previousMemberIds.current = targetVideoIds.flatMap((id) =>
-      getVideoGroupIds(id, parentLookupMap),
-    );
-
-    previousOpen.current = open;
-  }, [onOpenChange, open, parentLookupMap, targetVideoIds]);
+  }, [onOpenChange, open, remaining.length, session]);
 
   const columns: ColumnDef<typeof stockFeatures, RendererVideo, unknown>[] = [
     {
@@ -134,17 +162,10 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     },
   ];
 
-  const data = useMemo<Array<RendererVideo>>(() => {
-    const group = getVideoGroup(targetVideoIds[0], parentLookupMap);
-
-    group.sort((a, b) => {
-      const aName = a.player?._name ?? '';
-      const bName = b.player?._name ?? '';
-      return aName.localeCompare(bName);
-    });
-
-    return group;
-  }, [targetVideoIds, parentLookupMap]);
+  const data = useMemo<Array<RendererVideo>>(
+    () => (groups.length === 1 ? [...groups[0]].sort(byPlayerName) : []),
+    [groups],
+  );
 
   const table = useTable({
     columns,
@@ -155,25 +176,6 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     state: { rowSelection },
     onRowSelectionChange: setRowSelection,
   });
-
-  // Default to the first row being selected whenever the dialog opens or the
-  // target videos change. Done during render rather than in an effect so the
-  // user is free to uncheck every row afterwards. Keyed on the target IDs by
-  // value rather than on data, which gets a new identity on any unrelated
-  // video state update and would otherwise wipe the user's selection.
-  const [selectionKey, setSelectionKey] = useState<{
-    targetVideoIds: Array<string>;
-    open: boolean;
-  }>();
-
-  if (
-    !selectionKey ||
-    selectionKey.open !== open ||
-    !isEqual(selectionKey.targetVideoIds, targetVideoIds)
-  ) {
-    setSelectionKey({ targetVideoIds, open });
-    setRowSelection(data.length > 0 ? { [data[0].uniqueId]: true } : {});
-  }
 
   const renderTable = () => (
     <DialogVideoTable
@@ -247,29 +249,29 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     );
   };
 
-  const getVideosToDelete = () => {
-    const multipleParentRowsSelected = targetVideoIds.length > 1;
-
-    const toDelete = multipleParentRowsSelected
-      ? targetVideoIds.flatMap((uniqueId) =>
-          getVideoGroup(uniqueId, parentLookupMap),
-        )
-      : table.getSelectedRowModel().rows.map((row) => row.original);
-
-    return toDelete;
-  };
+  const getVideosToDelete = () =>
+    showTable
+      ? table.getSelectedRowModel().rows.map((row) => row.original)
+      : remaining;
 
   const doDelete = async () => {
+    const started = session;
     const toDelete = getVideosToDelete();
-    const startSession = session.current;
-    const succeeded = await run({ type: 'delete' }, toDelete);
+    setFailed(false);
 
-    // The user may have closed the dialog while this was in flight, and opened
-    // another since. Only close the dialog this delete was started from.
-    const sameSession = session.current === startSession;
+    // Report a failure in the dialog while it's open, with a toast otherwise.
+    const succeeded = await run({ type: 'delete' }, toDelete, {
+      notify: () => activeSession.current !== started,
+    });
 
-    if (sameSession && succeeded.length === toDelete.length) {
+    // Leave a dialog alone that has since been closed or reopened, which may
+    // be a different dialog by now.
+    if (!succeeded || activeSession.current !== started) return;
+
+    if (succeeded.length === toDelete.length) {
       onOpenChange(false);
+    } else {
+      setFailed(true);
     }
   };
 
@@ -278,12 +280,17 @@ const DeleteDialog = (props: DeleteDialogProps) => {
   // opens the delete dialog and then an uploaded video is added while open.
   const { del } = cloudStatus;
   const noPermission = !del && getVideosToDelete().some((v) => v.cloud);
-  const pending = isPending(getVideosToDelete());
+  const pending = isPending(remaining);
   const disabled = getVideosToDelete().length < 1 || noPermission || pending;
-  const showTable = targetVideoIds.length === 1;
+
+  // Keep the dialog open while deleting so its result can be shown.
+  const handleOpenChange = (value: boolean) => {
+    if (!value && pending) return;
+    onOpenChange(value);
+  };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="max-w-[498px]">
         <DialogHeader>
@@ -298,18 +305,20 @@ const DeleteDialog = (props: DeleteDialogProps) => {
         </DialogHeader>
         {showTable && renderTable()}
         {getWarningMessage()}
+        {failed && <VideoActionError language={language} action="delete" />}
         <DialogFooter>
           {showTable && data.length > 1 && (
             <Button
               variant="ghost"
               className="sm:mr-auto"
+              disabled={pending}
               onClick={() => table.toggleAllRowsSelected()}
             >
               {getLocalePhrase(language, Phrase.ToggleAll)}
             </Button>
           )}
           <DialogClose asChild>
-            <Button variant="ghost">
+            <Button variant="ghost" disabled={pending}>
               {getLocalePhrase(language, Phrase.Close)}
             </Button>
           </DialogClose>

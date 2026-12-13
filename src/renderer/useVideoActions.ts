@@ -12,9 +12,28 @@ import { toast } from './components/Toast/useToast';
 type VideoActionVariables = {
   action: VideoAction;
   targets: RendererVideo[];
+  notify: () => boolean;
+};
+
+type VideoActionOptions = {
+  // Whether to report a failure with a toast, checked once the action has
+  // finished. Dialogs report failures themselves while they are open.
+  notify?: boolean | (() => boolean);
 };
 
 const mutationKey = ['video-action'];
+
+const failedPhrases: Record<VideoAction['type'], Phrase> = {
+  protect: Phrase.VideoLockFailed,
+  tag: Phrase.VideoTagFailed,
+  delete: Phrase.VideoDeleteFailed,
+};
+
+/**
+ * Get the phrase reporting that an action failed for some of its targets.
+ */
+export const getVideoActionFailedPhrase = (type: VideoAction['type']) =>
+  failedPhrases[type];
 
 export default function useVideoActions(
   setVideoState: Dispatch<SetStateAction<RendererVideo[]>>,
@@ -30,7 +49,7 @@ export default function useVideoActions(
   const mutation = useMutation({
     mutationKey,
     networkMode: 'always',
-    mutationFn: async ({ action, targets }: VideoActionVariables) => {
+    mutationFn: async ({ action, targets, notify }: VideoActionVariables) => {
       const results = await Promise.allSettled(
         [false, true].map(async (cloud) => {
           const videos = targets.filter((video) => video.cloud === cloud);
@@ -65,9 +84,9 @@ export default function useVideoActions(
         }),
       );
 
-      if (succeeded.length !== targets.length) {
+      if (succeeded.length !== targets.length && notify()) {
         toast({
-          title: getLocalePhrase(language, Phrase.VideoActionFailed),
+          title: getLocalePhrase(language, failedPhrases[action.type]),
           description: getLocalePhrase(
             language,
             Phrase.ShareableLinkFailedText,
@@ -86,7 +105,15 @@ export default function useVideoActions(
       pending.some((item) => item.uniqueId === video.uniqueId),
     );
 
-  const run = async (action: VideoAction, targets: RendererVideo[]) => {
+  /**
+   * Run an action and resolve with the IDs of the targets it succeeded for,
+   * or null if it did not run because a target already has one in progress.
+   */
+  const run = async (
+    action: VideoAction,
+    targets: RendererVideo[],
+    options: VideoActionOptions = {},
+  ): Promise<string[] | null> => {
     // Check the cache synchronously as a second click can precede a render.
     const busy = queryClient.isMutating({
       mutationKey,
@@ -96,8 +123,14 @@ export default function useVideoActions(
         ),
     });
 
-    if (busy || targets.length === 0) return [];
-    return mutation.mutateAsync({ action, targets });
+    if (busy || targets.length === 0) return null;
+    const { notify = true } = options;
+
+    return mutation.mutateAsync({
+      action,
+      targets,
+      notify: typeof notify === 'function' ? notify : () => notify,
+    });
   };
 
   return { run, isPending };

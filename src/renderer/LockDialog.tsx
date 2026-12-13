@@ -1,5 +1,12 @@
 import { CloudStatus, RendererVideo } from 'main/types';
-import { Dispatch, SetStateAction, useEffect, useMemo, useRef } from 'react';
+import {
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Dialog,
   DialogClose,
@@ -24,6 +31,7 @@ import {
 import DialogVideoTable from './components/Tables/DialogVideoTable';
 import { Tooltip } from './components/Tooltip/Tooltip';
 import { LockKeyhole, LockOpen } from 'lucide-react';
+import VideoActionError from './components/VideoActionError';
 
 interface IProps {
   open: boolean;
@@ -46,6 +54,33 @@ export default function LockDialog(props: IProps) {
     cloudStatus,
   } = props;
   const { run, isPending } = useVideoActions(setVideoState, language);
+
+  // Failures are shown in the dialog while it's open, and cleared each time
+  // it opens.
+  const [failed, setFailed] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  const openRef = useRef(open);
+
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setFailed(false);
+  }
+
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+
+  const lock = async (videos: RendererVideo[], value: boolean) => {
+    setFailed(false);
+
+    const succeeded = await run({ type: 'protect', value }, videos, {
+      notify: () => !openRef.current,
+    });
+
+    if (succeeded && succeeded.length !== videos.length) {
+      setFailed(true);
+    }
+  };
 
   const previousOpen = useRef(open);
   const previousParentId = useRef(targetVideoId);
@@ -80,7 +115,7 @@ export default function LockDialog(props: IProps) {
         disabled={noPermission || pending}
         onClick={(event) => {
           stopPropagation(event);
-          run({ type: 'protect', value: !isProtected }, [video]);
+          lock([video], !isProtected);
         }}
       >
         {pending ? (
@@ -179,7 +214,7 @@ export default function LockDialog(props: IProps) {
         disabled={!permission || isPending(data)}
         onClick={(event) => {
           stopPropagation(event);
-          run({ type: 'protect', value: actionIsLock }, data);
+          lock(data, actionIsLock);
         }}
       >
         {isPending(data) ? (
@@ -214,6 +249,7 @@ export default function LockDialog(props: IProps) {
           </DialogDescription>
         </DialogHeader>
         {renderTable()}
+        {failed && <VideoActionError language={language} action="protect" />}
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="ghost">
