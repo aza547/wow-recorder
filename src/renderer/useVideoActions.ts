@@ -47,11 +47,12 @@ export default function useVideoActions(
         result.status === 'fulfilled' ? result.value : [],
       );
 
-      // Cloud state is supplied by the server's WebSocket events.
+      // Apply the confirmed result straight away rather than waiting for the
+      // server's WebSocket event. Both paths set absolute values, so whichever
+      // arrives second is a no-op on the state.
       setVideoState((prev) =>
         prev.flatMap((video) => {
-          if (video.cloud || !succeeded.includes(video.uniqueId))
-            return [video];
+          if (!succeeded.includes(video.uniqueId)) return [video];
           if (action.type === 'delete') return [];
           if (action.type === 'protect') {
             return [
