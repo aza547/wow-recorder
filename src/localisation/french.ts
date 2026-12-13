@@ -107,6 +107,7 @@ const FRENCH: Translations = {
   [Phrase.SeparateBufferFolderLabel]: 'Dossier temporaire séparé',
   [Phrase.BufferFolderLabel]: 'Dossier temporaire',
   [Phrase.MaxDiskStorageLabel]: 'Stockage disque max (GB)',
+  [Phrase.RunDiskSizeMonitorButtonLabel]: 'Exécuter maintenant',
   [Phrase.WindowsSettingsLabel]: 'Paramètres Windows',
   [Phrase.RunOnStartupLabel]: 'Lancer au démarrage',
   [Phrase.StartMinimizedLabel]: 'Démarrer réduit',

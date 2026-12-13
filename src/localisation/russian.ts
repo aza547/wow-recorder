@@ -107,6 +107,7 @@ const RUSSIAN: Translations = {
   [Phrase.SeparateBufferFolderLabel]: 'Отдельная временная папка',
   [Phrase.BufferFolderLabel]: 'Временная папка',
   [Phrase.MaxDiskStorageLabel]: 'Макс. место на диске (ГБ)',
+  [Phrase.RunDiskSizeMonitorButtonLabel]: 'Запустить сейчас',
   [Phrase.WindowsSettingsLabel]: 'Настройки Windows',
   [Phrase.RunOnStartupLabel]: 'Запускать при старте',
   [Phrase.StartMinimizedLabel]: 'Запускать свёрнутым',
