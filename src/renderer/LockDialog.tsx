@@ -1,31 +1,37 @@
 import { CloudStatus, RendererVideo } from 'main/types';
-import { Dispatch, SetStateAction, useEffect, useMemo, useRef } from 'react';
+import {
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from './components/Dialog/Dialog';
 import { Button } from './components/Button/Button';
 import { Language, Phrase } from 'localisation/phrases';
-import {
-  ColumnDef,
-  flexRender,
-  stockFeatures,
-  useTable,
-} from '@tanstack/react-table';
-import { ScrollArea } from './components/ScrollArea/ScrollArea';
-import { getVideoGroup, lockVideos, stopPropagation } from './rendererutils';
+import { ColumnDef, stockFeatures, useTable } from '@tanstack/react-table';
+import { getVideoGroup, stopPropagation } from './rendererutils';
+import useVideoActions from './useVideoActions';
+import CircularProgress from '@mui/material/CircularProgress';
 import { getLocalePhrase } from 'localisation/translations';
-import LockButton from './components/Tables/LockButton';
 import {
-  populateLockedStatusCell,
+  populateLockLabelCell,
   populatePlayerCell,
-  populateStorageCell,
+  populateStorageLabelCell,
 } from './components/Tables/Cells';
+import DialogVideoTable from './components/Tables/DialogVideoTable';
 import { Tooltip } from './components/Tooltip/Tooltip';
+import { LockKeyhole, LockOpen } from 'lucide-react';
+import VideoActionError from './components/VideoActionError';
 
 interface IProps {
   open: boolean;
@@ -47,6 +53,42 @@ export default function LockDialog(props: IProps) {
     language,
     cloudStatus,
   } = props;
+  const { run, isPending } = useVideoActions(setVideoState, language);
+
+  // Failures are shown in the dialog while it's open, and cleared each time
+  // it opens.
+  const [failed, setFailed] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  const openRef = useRef(open);
+
+  // Counts dialog sessions, so a result that arrives after the dialog was
+  // closed or reopened (perhaps for another video) isn't shown in it.
+  const sessionRef = useRef(0);
+
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setFailed(false);
+  }
+
+  useEffect(() => {
+    openRef.current = open;
+    sessionRef.current += 1;
+  }, [open]);
+
+  const lock = async (videos: RendererVideo[], value: boolean) => {
+    setFailed(false);
+    const started = sessionRef.current;
+    const isSameSession = () =>
+      openRef.current && sessionRef.current === started;
+
+    const succeeded = await run({ type: 'protect', value }, videos, {
+      notify: () => !isSameSession(),
+    });
+
+    if (succeeded && succeeded.length !== videos.length && isSameSession()) {
+      setFailed(true);
+    }
+  };
 
   const previousOpen = useRef(open);
   const previousParentId = useRef(targetVideoId);
@@ -66,33 +108,68 @@ export default function LockDialog(props: IProps) {
     previousOpen.current = open;
   }, [onOpenChange, open, parentLookupMap, targetVideoId]);
 
+  const renderLockAction = (video: RendererVideo) => {
+    const { write, del } = cloudStatus;
+    const { isProtected, cloud } = video;
+
+    // Same rules as the lock button in the main table.
+    const noPermission = (!write && cloud) || (!del && cloud && isProtected);
+    const pending = isPending([video]);
+
+    const button = (
+      <Button
+        variant="ghost"
+        size="xs"
+        disabled={noPermission || pending}
+        onClick={(event) => {
+          stopPropagation(event);
+          lock([video], !isProtected);
+        }}
+      >
+        {pending ? (
+          <CircularProgress color="inherit" size={18} />
+        ) : isProtected ? (
+          <LockOpen size={18} />
+        ) : (
+          <LockKeyhole size={18} />
+        )}
+      </Button>
+    );
+
+    // The icon shows the action, so name it in the tooltip too.
+    const tooltip = noPermission
+      ? getLocalePhrase(language, Phrase.GuildNoPermission)
+      : getLocalePhrase(language, isProtected ? Phrase.Unlock : Phrase.Lock);
+
+    return (
+      <Tooltip content={tooltip}>
+        <div>{button}</div>
+      </Tooltip>
+    );
+  };
+
   const columns: ColumnDef<typeof stockFeatures, RendererVideo, unknown>[] = [
     {
-      id: 'Lock',
+      id: 'Action',
       accessorFn: (v) => v,
       cell: (ctx) => (
-        <LockButton
-          video={ctx.row.original}
-          language={language}
-          cloudStatus={cloudStatus}
-          setVideoState={setVideoState}
-        />
+        <div className="pr-2">{renderLockAction(ctx.row.original)}</div>
       ),
     },
     {
-      id: 'Storage',
-      accessorFn: (v) => v,
-      cell: (ctx) => populateStorageCell(ctx),
-    },
-    {
-      id: 'Player',
+      id: 'Name',
       accessorFn: (v) => v,
       cell: (ctx) => populatePlayerCell(ctx, language),
     },
     {
-      id: 'Status',
+      id: 'Lock',
       accessorFn: (v) => v,
-      cell: (ctx) => populateLockedStatusCell(ctx, language),
+      cell: (ctx) => populateLockLabelCell(ctx, language),
+    },
+    {
+      id: 'Storage',
+      accessorFn: (v) => v,
+      cell: (ctx) => populateStorageLabelCell(ctx, language),
     },
   ];
 
@@ -115,49 +192,12 @@ export default function LockDialog(props: IProps) {
     getRowId: (row) => row.uniqueId,
   });
 
-  const renderTable = () => {
-    const sorted = table.getRowModel().rows.sort((a, b) => {
-      const aName = a.original.player?._name ?? '';
-      const bName = b.original.player?._name ?? '';
-      return aName.localeCompare(bName);
-    });
-
-    return (
-      <div className="max-h-[400px] overflow-auto">
-        <ScrollArea withScrollIndicators={false} className="h-full w-full">
-          <div>
-            <table className="table-fixed w-full mx-auto border-separate border-spacing-y-0 overflow-hidden rounded-sm">
-              <colgroup>
-                <col style={{ width: 35 }} />
-                <col style={{ width: 35 }} />
-                <col style={{ width: 125 }} />
-                <col />
-              </colgroup>
-              <tbody>
-                {sorted.map((row, idx) => (
-                  <tr
-                    key={row.id}
-                    className={
-                      idx % 2 === 0 ? 'bg-secondary/15' : 'bg-secondary/50'
-                    }
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="h-[30px]">
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </ScrollArea>
-      </div>
-    );
-  };
+  const renderTable = () => (
+    <DialogVideoTable
+      rows={table.getRowModel().rows}
+      colWidths={[1, 1, 1, undefined]}
+    />
+  );
 
   const renderLockAllButton = () => {
     const actionIsLock = data.some((v) => !v.isProtected);
@@ -178,12 +218,20 @@ export default function LockDialog(props: IProps) {
 
     const button = (
       <Button
-        disabled={!permission}
+        className="gap-2"
+        disabled={!permission || isPending(data)}
         onClick={(event) => {
           stopPropagation(event);
-          lockVideos(data, actionIsLock, setVideoState);
+          lock(data, actionIsLock);
         }}
       >
+        {isPending(data) ? (
+          <CircularProgress color="inherit" size={16} />
+        ) : actionIsLock ? (
+          <LockKeyhole size={16} />
+        ) : (
+          <LockOpen size={16} />
+        )}
         {label}
       </Button>
     );
@@ -201,14 +249,15 @@ export default function LockDialog(props: IProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-w-[498px]">
         <DialogHeader>
           <DialogTitle>{getLocalePhrase(language, Phrase.Lock)}</DialogTitle>
+          <DialogDescription>
+            {getLocalePhrase(language, Phrase.LockedDescription)}
+          </DialogDescription>
         </DialogHeader>
-        <div className="text-sm">
-          {getLocalePhrase(language, Phrase.LockedDescription)}
-        </div>
         {renderTable()}
+        {failed && <VideoActionError language={language} action="protect" />}
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="ghost">

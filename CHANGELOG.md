@@ -6,8 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Changed
+- Restyle bulk modification dialogs (Tag, Lock, Delete) to be more natural.
 - [Issue 895](https://github.com/aza547/wow-recorder/issues/895) - Add a separate filter for locked and unlocked recordings.
 ### Added
+### Fixed
+- [Issue 875](https://github.com/aza547/wow-recorder/issues/875) - Confirm recording lock, tag and delete actions before updating their state, and report failures.
+
+## [7.16.1] - 2026-12-12
+### Added
+- [Issue 939](https://github.com/aza547/wow-recorder/issues/939) - Add Forever difficulty IDs so raids will show correctly instead of defaulting to 10N.
 - [Issue 780](https://github.com/aza547/wow-recorder/issues/780) - Added more hotkeys to the video player. 
 - [Issue 780](https://github.com/aza547/wow-recorder/issues/780) - Added a shortcut legend for the video player that can be opened with "?".
 - Add support for more languages.
@@ -19,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [Issue 944](https://github.com/aza547/wow-recorder/issues/944) - Fix an issue with scrollIntoView scrolling the wrong elements when changing category.
 - [Issue 945](https://github.com/aza547/wow-recorder/issues/945) - Fix Holy priest Restitution ending Solo Shuffle rounds early.
 - [Issue 941](https://github.com/aza547/wow-recorder/issues/941) - Show "Manual" as the activity for clips of manual recordings, and "No Data" rather than "1" in the viewpoints column when there's no combat log data.
+- On a battleground combat log timeout, don't cut back to the last combat log write.
 
 ## [7.16.0] - 2026-11-20
 ### Changed
@@ -1786,4 +1794,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0] - 2022-06-21
 ### Added
-- Initial drop of project. 
+- Initial drop of project.

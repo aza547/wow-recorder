@@ -1199,7 +1199,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
         ),
         description: getLocalePhrase(
           appState.language,
-          Phrase.ShareableLinkFailedText,
+          Phrase.SeeLogsForDetails,
         ),
         variant: 'destructive',
         duration: 5000,
