@@ -22,17 +22,31 @@ import {
 } from 'react';
 import { ColumnDef, useTable, stockFeatures } from '@tanstack/react-table';
 import { Language, Phrase } from 'localisation/phrases';
-import { getVideoGroup } from './rendererutils';
+import { getVideoGroup, getVideoGroupIds } from './rendererutils';
 import {
   populateLockLabelCell,
   populatePlayerCell,
   populateStorageLabelCell,
 } from './components/Tables/Cells';
 import DialogVideoTable from './components/Tables/DialogVideoTable';
-import { isEqual } from 'lodash';
 import { Check, Cloud, Film, HardDrive, LockKeyhole } from 'lucide-react';
+import useVideoActions from './useVideoActions';
+import CircularProgress from '@mui/material/CircularProgress';
+import VideoActionError from './components/VideoActionError';
+import DialogNotice from './components/DialogNotice/DialogNotice';
 
-const ipc = window.electron.ipcRenderer;
+// The recordings in the target rows when the dialog opened, one ID list per
+// row. Its identity also marks the dialog session.
+type DeleteSession = {
+  open: boolean;
+  groups: Array<Array<string>>;
+};
+
+const byPlayerName = (a: RendererVideo, b: RendererVideo) => {
+  const aName = a.player?._name ?? '';
+  const bName = b.player?._name ?? '';
+  return aName.localeCompare(bName);
+};
 
 type DeleteDialogProps = {
   open: boolean;
@@ -56,27 +70,58 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     children,
     appState,
   } = props;
+  const { run, isPending } = useVideoActions(setVideoState, language);
 
   const { cloudStatus } = appState;
   const [rowSelection, setRowSelection] = useState({});
+  const [failed, setFailed] = useState(false);
+  const [session, setSession] = useState<DeleteSession>();
+  const activeSession = useRef<DeleteSession>(undefined);
 
-  const previousOpen = useRef(open);
-  const previousParentIds = useRef(targetVideoIds);
+  // Take the targets when the dialog opens, and default to the first row being
+  // selected. Done during render rather than in an effect so the user is free
+  // to uncheck every row afterwards. The targets aren't followed while open: a
+  // partial deletion can promote a surviving viewpoint to parent, or briefly
+  // move the table selection, and the survivors must stay available to retry.
+  if (!session || session.open !== open) {
+    const first = getVideoGroup(targetVideoIds[0], parentLookupMap).sort(
+      byPlayerName,
+    )[0];
+
+    setSession({
+      open,
+      groups: targetVideoIds.map((id) => getVideoGroupIds(id, parentLookupMap)),
+    });
+
+    setRowSelection(first ? { [first.uniqueId]: true } : {});
+    setFailed(false);
+  }
 
   useEffect(() => {
-    // Close an open dialog if any of the parent video has been deleted by
-    // another user. That should be rare enough that this isn't too annoying.
-    if (
-      open &&
-      previousOpen.current &&
-      !isEqual(previousParentIds.current, targetVideoIds)
-    ) {
+    activeSession.current = open ? session : undefined;
+  }, [open, session]);
+
+  // The recordings of each target row that still exist.
+  const groups = useMemo(
+    () =>
+      (session?.groups ?? []).map((ids) =>
+        ids.flatMap((id) =>
+          getVideoGroup(id, parentLookupMap).filter((v) => v.uniqueId === id),
+        ),
+      ),
+    [session, parentLookupMap],
+  );
+
+  const remaining = groups.flat();
+  const showTable = groups.length === 1;
+
+  useEffect(() => {
+    // Close an open dialog once none of its recordings remain, for example
+    // when another user has deleted them.
+    if (open && session?.open && remaining.length === 0) {
       onOpenChange(false);
     }
-
-    previousParentIds.current = targetVideoIds;
-    previousOpen.current = open;
-  }, [onOpenChange, open, targetVideoIds]);
+  }, [onOpenChange, open, remaining.length, session]);
 
   const columns: ColumnDef<typeof stockFeatures, RendererVideo, unknown>[] = [
     {
@@ -118,17 +163,10 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     },
   ];
 
-  const data = useMemo<Array<RendererVideo>>(() => {
-    const group = getVideoGroup(targetVideoIds[0], parentLookupMap);
-
-    group.sort((a, b) => {
-      const aName = a.player?._name ?? '';
-      const bName = b.player?._name ?? '';
-      return aName.localeCompare(bName);
-    });
-
-    return group;
-  }, [targetVideoIds, parentLookupMap]);
+  const data = useMemo<Array<RendererVideo>>(
+    () => (groups.length === 1 ? [...groups[0]].sort(byPlayerName) : []),
+    [groups],
+  );
 
   const table = useTable({
     columns,
@@ -139,25 +177,6 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     state: { rowSelection },
     onRowSelectionChange: setRowSelection,
   });
-
-  // Default to the first row being selected whenever the dialog opens or the
-  // target videos change. Done during render rather than in an effect so the
-  // user is free to uncheck every row afterwards. Keyed on the target IDs by
-  // value rather than on data, which gets a new identity on any unrelated
-  // video state update and would otherwise wipe the user's selection.
-  const [selectionKey, setSelectionKey] = useState<{
-    targetVideoIds: Array<string>;
-    open: boolean;
-  }>();
-
-  if (
-    !selectionKey ||
-    selectionKey.open !== open ||
-    !isEqual(selectionKey.targetVideoIds, targetVideoIds)
-  ) {
-    setSelectionKey({ targetVideoIds, open });
-    setRowSelection(data.length > 0 ? { [data[0].uniqueId]: true } : {});
-  }
 
   const renderTable = () => (
     <DialogVideoTable
@@ -220,45 +239,38 @@ const DeleteDialog = (props: DeleteDialogProps) => {
           </div>
         )}
         {locked.length > 0 && (
-          <div className="flex items-start gap-2 rounded-sm border border-error-border bg-[hsla(0,70%,35%,0.15)] px-3 py-2 text-sm text-error-text">
-            <LockKeyhole size={16} className="shrink-0 mt-[2px]" />
-            <p>
-              {getLocalePhrase(language, Phrase.DeleteSelectionContainsLocked)}
-            </p>
-          </div>
+          <DialogNotice variant="warning" icon={<LockKeyhole size={16} />}>
+            {getLocalePhrase(language, Phrase.DeleteSelectionContainsLocked)}
+          </DialogNotice>
         )}
       </>
     );
   };
 
-  const getVideosToDelete = () => {
-    const multipleParentRowsSelected = targetVideoIds.length > 1;
+  const getVideosToDelete = () =>
+    showTable
+      ? table.getSelectedRowModel().rows.map((row) => row.original)
+      : remaining;
 
-    const toDelete = multipleParentRowsSelected
-      ? targetVideoIds.flatMap((uniqueId) =>
-          getVideoGroup(uniqueId, parentLookupMap),
-        )
-      : table.getSelectedRowModel().rows.map((row) => row.original);
-
-    return toDelete;
-  };
-
-  const doDelete = () => {
+  const doDelete = async () => {
+    const started = session;
     const toDelete = getVideosToDelete();
+    setFailed(false);
 
-    const toDeleteDisk = toDelete.filter((rv) => !rv.cloud);
-    const toDeleteCloud = toDelete.filter((rv) => rv.cloud);
-
-    ipc.sendMessage('deleteVideosDisk', toDeleteDisk);
-    ipc.sendMessage('deleteVideosCloud', toDeleteCloud);
-
-    setVideoState((prev) => {
-      return [...prev].filter((rv) => {
-        return !toDelete.find((v) => v.uniqueId === rv.uniqueId);
-      });
+    // Report a failure in the dialog while it's open, with a toast otherwise.
+    const succeeded = await run({ type: 'delete' }, toDelete, {
+      notify: () => activeSession.current !== started,
     });
 
-    onOpenChange(false);
+    // Leave a dialog alone that has since been closed or reopened, which may
+    // be a different dialog by now.
+    if (!succeeded || activeSession.current !== started) return;
+
+    if (succeeded.length === toDelete.length) {
+      onOpenChange(false);
+    } else {
+      setFailed(true);
+    }
   };
 
   // Don't really expect this to happen as we don't allow the delete dialog to
@@ -266,11 +278,17 @@ const DeleteDialog = (props: DeleteDialogProps) => {
   // opens the delete dialog and then an uploaded video is added while open.
   const { del } = cloudStatus;
   const noPermission = !del && getVideosToDelete().some((v) => v.cloud);
-  const disabled = getVideosToDelete().length < 1 || noPermission;
-  const showTable = targetVideoIds.length === 1;
+  const pending = isPending(remaining);
+  const disabled = getVideosToDelete().length < 1 || noPermission || pending;
+
+  // Keep the dialog open while deleting so its result can be shown.
+  const handleOpenChange = (value: boolean) => {
+    if (!value && pending) return;
+    onOpenChange(value);
+  };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="max-w-[498px]">
         <DialogHeader>
@@ -285,24 +303,32 @@ const DeleteDialog = (props: DeleteDialogProps) => {
         </DialogHeader>
         {showTable && renderTable()}
         {getWarningMessage()}
+        {failed && <VideoActionError language={language} action="delete" />}
         <DialogFooter>
           {showTable && data.length > 1 && (
             <Button
               variant="ghost"
               className="sm:mr-auto"
+              disabled={pending}
               onClick={() => table.toggleAllRowsSelected()}
             >
               {getLocalePhrase(language, Phrase.ToggleAll)}
             </Button>
           )}
           <DialogClose asChild>
-            <Button variant="ghost">
+            <Button variant="ghost" disabled={pending}>
               {getLocalePhrase(language, Phrase.Close)}
             </Button>
           </DialogClose>
           <Button variant="destructive" onClick={doDelete} disabled={disabled}>
-            {getLocalePhrase(language, Phrase.DeleteButtonTooltip)} (
-            {getVideosToDelete().length})
+            {pending ? (
+              <CircularProgress color="inherit" size={18} />
+            ) : (
+              <>
+                {getLocalePhrase(language, Phrase.DeleteButtonTooltip)} (
+                {getVideosToDelete().length})
+              </>
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

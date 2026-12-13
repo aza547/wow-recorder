@@ -1,5 +1,12 @@
 import { CloudStatus, RendererVideo } from 'main/types';
-import { Dispatch, SetStateAction, useEffect, useMemo, useRef } from 'react';
+import {
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Dialog,
   DialogClose,
@@ -12,7 +19,9 @@ import {
 import { Button } from './components/Button/Button';
 import { Language, Phrase } from 'localisation/phrases';
 import { ColumnDef, stockFeatures, useTable } from '@tanstack/react-table';
-import { getVideoGroup, lockVideos, stopPropagation } from './rendererutils';
+import { getVideoGroup, stopPropagation } from './rendererutils';
+import useVideoActions from './useVideoActions';
+import CircularProgress from '@mui/material/CircularProgress';
 import { getLocalePhrase } from 'localisation/translations';
 import {
   populateLockLabelCell,
@@ -22,6 +31,7 @@ import {
 import DialogVideoTable from './components/Tables/DialogVideoTable';
 import { Tooltip } from './components/Tooltip/Tooltip';
 import { LockKeyhole, LockOpen } from 'lucide-react';
+import VideoActionError from './components/VideoActionError';
 
 interface IProps {
   open: boolean;
@@ -43,6 +53,42 @@ export default function LockDialog(props: IProps) {
     language,
     cloudStatus,
   } = props;
+  const { run, isPending } = useVideoActions(setVideoState, language);
+
+  // Failures are shown in the dialog while it's open, and cleared each time
+  // it opens.
+  const [failed, setFailed] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  const openRef = useRef(open);
+
+  // Counts dialog sessions, so a result that arrives after the dialog was
+  // closed or reopened (perhaps for another video) isn't shown in it.
+  const sessionRef = useRef(0);
+
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setFailed(false);
+  }
+
+  useEffect(() => {
+    openRef.current = open;
+    sessionRef.current += 1;
+  }, [open]);
+
+  const lock = async (videos: RendererVideo[], value: boolean) => {
+    setFailed(false);
+    const started = sessionRef.current;
+    const isSameSession = () =>
+      openRef.current && sessionRef.current === started;
+
+    const succeeded = await run({ type: 'protect', value }, videos, {
+      notify: () => !isSameSession(),
+    });
+
+    if (succeeded && succeeded.length !== videos.length && isSameSession()) {
+      setFailed(true);
+    }
+  };
 
   const previousOpen = useRef(open);
   const previousParentId = useRef(targetVideoId);
@@ -68,18 +114,25 @@ export default function LockDialog(props: IProps) {
 
     // Same rules as the lock button in the main table.
     const noPermission = (!write && cloud) || (!del && cloud && isProtected);
+    const pending = isPending([video]);
 
     const button = (
       <Button
         variant="ghost"
         size="xs"
-        disabled={noPermission}
+        disabled={noPermission || pending}
         onClick={(event) => {
           stopPropagation(event);
-          lockVideos([video], !isProtected, setVideoState);
+          lock([video], !isProtected);
         }}
       >
-        {isProtected ? <LockOpen size={18} /> : <LockKeyhole size={18} />}
+        {pending ? (
+          <CircularProgress color="inherit" size={18} />
+        ) : isProtected ? (
+          <LockOpen size={18} />
+        ) : (
+          <LockKeyhole size={18} />
+        )}
       </Button>
     );
 
@@ -166,13 +219,19 @@ export default function LockDialog(props: IProps) {
     const button = (
       <Button
         className="gap-2"
-        disabled={!permission}
+        disabled={!permission || isPending(data)}
         onClick={(event) => {
           stopPropagation(event);
-          lockVideos(data, actionIsLock, setVideoState);
+          lock(data, actionIsLock);
         }}
       >
-        {actionIsLock ? <LockKeyhole size={16} /> : <LockOpen size={16} />}
+        {isPending(data) ? (
+          <CircularProgress color="inherit" size={16} />
+        ) : actionIsLock ? (
+          <LockKeyhole size={16} />
+        ) : (
+          <LockOpen size={16} />
+        )}
         {label}
       </Button>
     );
@@ -198,6 +257,7 @@ export default function LockDialog(props: IProps) {
           </DialogDescription>
         </DialogHeader>
         {renderTable()}
+        {failed && <VideoActionError language={language} action="protect" />}
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="ghost">

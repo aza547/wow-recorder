@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Restyle bulk modification dialogs (Tag, Lock, Delete) to be more natural.
 ### Added
 ### Fixed
+- [Issue 875](https://github.com/aza547/wow-recorder/issues/875) - Confirm recording lock, tag and delete actions before updating their state, and report failures.
 
 ## [7.16.1] - 2026-12-12
 ### Added
