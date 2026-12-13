@@ -95,9 +95,9 @@ ERA_TESTS = [
 ]
 
 PTR_TESTS = [
-    # Log data is the same on PTR, unless it changes, but we can't predict that. 
+    # Log data is the same on PTR, unless it changes, but we can't predict that.
     # This just exercises the PTR log path and PTR log handler with the same data as retail.
-    retail.rated_2v2, 
+    retail.rated_2v2,
 ]
 
 FOREVER_TESTS = [
@@ -146,31 +146,31 @@ def get_latest_metadata():
 def check_output_file(expected, index):
     """
     Check an output video file name contains a substring.
-    
+
     :param expected: The expected substring to find.
     :param index: The index of the MP4 file to check, -1 for latest.
     """
     files = glob(f"{STORAGE_PATH}/*.mp4")
-    
+
     if not files:
         print(f"FAILED: No MP4 files found in {STORAGE_PATH}")
         sys.exit(1)
 
     files.sort(key=os.path.getctime)
     actual = files[index]
-    
+
     if expected in actual:
         print(f"  MP4 existed as expected: {actual}")
     else:
         print(f"FAILED: MP4 at index {index} did not contain {expected}, was {actual}")
-        sys.exit(1) 
-    
+        sys.exit(1)
+
 
 def check_output(output):
     """
     Checks that the most recent MP4 file in the STORAGE_PATH includes a substring.
 
-    :param output: The expected substring(s) to find. Can be a string or a list 
+    :param output: The expected substring(s) to find. Can be a string or a list
                    of strings. If it's a list, the first entry is the latest, the
                    second is the second latest, and so on.
     """
@@ -240,10 +240,10 @@ def get_test_log(flavour):
 
     if flavour == "classic":
         return f"{CLASSIC_LOG_PATH}/{logName}"
-    
+
     if flavour == "era":
         return f"{ERA_LOG_PATH}/{logName}"
-    
+
     if flavour == "ptr":
         return f"{PTR_LOG_PATH}/{logName}"
 
@@ -367,7 +367,7 @@ def run_all():
     run_classic()
     run_era()
     run_ptr()
-    # run_forever()
+    run_forever()
 
 
 def run_single(flavour, test_name):

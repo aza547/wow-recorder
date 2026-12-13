@@ -96,13 +96,6 @@ export default function ShortcutLegendDialog(props: IProps) {
           {renderColumn(Phrase.ShortcutsBasic, basicShortcuts)}
           {renderColumn(Phrase.ShortcutsAdvanced, advancedShortcuts)}
         </div>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="ghost">
-              {getLocalePhrase(language, Phrase.Close)}
-            </Button>
-          </DialogClose>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
