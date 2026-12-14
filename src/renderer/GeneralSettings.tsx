@@ -2,7 +2,7 @@ import * as React from 'react';
 import { configSchema } from 'config/configSchema';
 import { AppState, RecStatus } from 'main/types';
 import { useEffect, useRef, useState } from 'react';
-import { HardDrive, Info } from 'lucide-react';
+import { FolderOpen, HardDrive, Info } from 'lucide-react';
 import { getLocalePhrase } from 'localisation/translations';
 import { setConfigValues, useSettings } from './useSettings';
 import { pathSelect } from './rendererutils';
@@ -10,6 +10,7 @@ import { Input } from './components/Input/Input';
 import Label from './components/Label/Label';
 import Switch from './components/Switch/Switch';
 import { Tooltip } from './components/Tooltip/Tooltip';
+import { Button } from './components/Button/Button';
 import Progress from './components/Progress/Progress';
 import TextBanner from './components/TextBanner/TextBanner';
 import { Phrase } from 'localisation/phrases';
@@ -128,14 +129,28 @@ const GeneralSettings: React.FC<IProps> = (props: IProps) => {
             <Info size={20} className="inline-flex ml-2" />
           </Tooltip>
         </Label>
-        <Input
-          name="storagePath"
-          value={config.storagePath}
-          onClick={setStoragePath}
-          required
-          disabled={isComponentDisabled()}
-          readOnly
-        />
+        <div className="flex">
+          <Input
+            name="storagePath"
+            value={config.storagePath}
+            onClick={setStoragePath}
+            required
+            disabled={isComponentDisabled()}
+            readOnly
+          />
+          <Tooltip
+            content={getLocalePhrase(language, Phrase.OpenFolderButtonTooltip)}
+            side="top"
+          >
+            <Button
+              variant="ghost"
+              disabled={!config.storagePath}
+              onClick={() => ipc.openSystemExplorer(config.storagePath)}
+            >
+              <FolderOpen size={20} />
+            </Button>
+          </Tooltip>
+        </div>
         {config.storagePath === '' && (
           <span className="text-error text-sm">
             {getLocalePhrase(language, Phrase.MustNotBeEmpty)}

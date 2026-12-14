@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Restyle bulk modification dialogs (Tag, Lock, Delete) to be more natural.
 ### Added
+- Add an open folder button next to the Disk Storage Folder setting.
 ### Fixed
 - [Issue 875](https://github.com/aza547/wow-recorder/issues/875) - Confirm recording lock, tag and delete actions before updating their state, and report failures.
 
