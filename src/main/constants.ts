@@ -170,7 +170,6 @@ const retailArenas: NumberKeyToStringValueMapType = {
   2547: 'Enigma Crucible',
   2563: 'Nokhudon',
   2759: 'Cage of Carnage',
-  2923: 'Voidscar Arena', // https://github.com/BigWigsMods/BigWigs/blob/master/Loader.lua#L638
 };
 
 /**
