@@ -1,7 +1,6 @@
 import Combatant from '../main/Combatant';
 
 import {
-  currentRetailEncounters,
   dungeonEncounters,
   dungeonsByMapId,
   dungeonTimersByMapId,
@@ -27,6 +26,7 @@ import { VideoCategory } from '../types/VideoCategory';
 import { isUnitSelf } from './logutils';
 import ConfigService from 'config/ConfigService';
 import RaidEncounter from 'activitys/RaidEncounter';
+import CurrentEncounters from 'main/CurrentEncounters';
 import { refreshInstantReplayState } from 'main/util';
 
 /**
@@ -37,6 +37,7 @@ export default class RetailLogHandler extends LogHandler {
 
   constructor(logPath: string) {
     super(logPath, 10);
+    CurrentEncounters.getInstance().startRefreshTimer();
 
     /* eslint-disable prettier/prettier */
     this.combatLogWatcher
@@ -303,7 +304,7 @@ export default class RetailLogHandler extends LogHandler {
       if (
         !this.isPtr &&
         currentRaidOnly &&
-        !currentRetailEncounters.includes(encounterID)
+        !CurrentEncounters.getInstance().isCurrent(encounterID)
       ) {
         console.warn('[RetailLogHandler] Not a current encounter');
         return;
