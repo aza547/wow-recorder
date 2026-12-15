@@ -261,7 +261,7 @@ export default function TagDialog(props: IProps) {
     const selected = table.getSelectedRowModel().rows;
     let tooltip = getLocalePhrase(language, Phrase.TagButtonTooltip);
     const pending = isPending(selected.map((row) => row.original));
-    let disabled = pending;
+    let disabled = false;
 
     if (selected.length !== 1) {
       disabled = true;
@@ -282,6 +282,9 @@ export default function TagDialog(props: IProps) {
           spellCheck={false}
           value={innerTag}
           disabled={disabled}
+          // Read-only rather than disabled while saving, as disabling the
+          // textarea drops its focus.
+          readOnly={pending}
           onChange={(e) => {
             if (debounceRef.current) {
               clearInterval(debounceRef.current);
