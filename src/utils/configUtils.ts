@@ -11,10 +11,8 @@ import {
 } from 'main/types';
 import path from 'path';
 import ConfigService from '../config/ConfigService';
-import {
-  categoryRecordingSettings,
-  currentRetailEncounters,
-} from '../main/constants';
+import { categoryRecordingSettings } from '../main/constants';
+import CurrentEncounters from '../main/CurrentEncounters';
 import { VideoCategory } from '../types/VideoCategory';
 import { ESupportedEncoders } from '../main/obsEnums';
 import { Language, Phrase } from 'localisation/phrases';
@@ -108,7 +106,7 @@ const shouldUpload = (cfg: ConfigService, metadata: Metadata) => {
     if (
       encounterID !== undefined &&
       uploadCurrentRaidOnly &&
-      !currentRetailEncounters.includes(encounterID)
+      !CurrentEncounters.getInstance().isCurrent(encounterID)
     ) {
       console.warn('[configUtils] Wont upload, not a current encounter');
       return;

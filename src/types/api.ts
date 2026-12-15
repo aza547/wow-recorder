@@ -30,6 +30,12 @@ export const KeystoneTimerResponse = z.object({
 
 export type TKeystoneTimerResponse = z.infer<typeof KeystoneTimerResponse>;
 
+export const CurrentRetailEncountersResponse = z.array(z.number().int());
+
+export type TCurrentRetailEncountersResponse = z.infer<
+  typeof CurrentRetailEncountersResponse
+>;
+
 export const Guild = z.object({
   guildName: z.string(),
   bucketName: z.string(),

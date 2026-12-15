@@ -170,7 +170,6 @@ const retailArenas: NumberKeyToStringValueMapType = {
   2547: 'Enigma Crucible',
   2563: 'Nokhudon',
   2759: 'Cage of Carnage',
-  2923: 'Voidscar Arena', // https://github.com/BigWigsMods/BigWigs/blob/master/Loader.lua#L638
 };
 
 /**
@@ -357,6 +356,9 @@ const raidEncountersById: NumberKeyToStringValueMapType = {
  *
  * Typically will do a bit of overlap on a new tier so that we can cover PTR,
  * and retail at the same time. Eventually the older tiers should be removed.
+ *
+ * Useful source (DungeonEncounterID column):
+ *  https://wago.tools/db2/JournalEncounter?filter%5BName_lang%5D=Ula%27tek&page=1
  */
 const currentRetailEncounters = [
   // Midnight - The Venomous Abyss
@@ -368,6 +370,16 @@ const currentRetailEncounters = [
   3421, // The Twin Fangs
   3429, // The Coiled Altar
   3492, // Ula'tek
+
+  // Midnight - The Worldcore
+  3540, // Azhemoth
+  3541, // Keth'rezar
+  3542, // Forgewatcher Eccutus
+  3543, // Vixilath
+  3544, // The Oracle
+  3545, // Gemellus Prime
+  3546, // Echo of Archaedas
+  3547, // Xal'atath
 
   // Midnight - The Tidebound Grotto
   3379, // Nymrissa Wavecaller
@@ -544,6 +556,11 @@ const dungeonsByZoneId: NumberKeyToStringValueMapType = {
   2993: 'Altar of Fangs',
   1877: 'Temple of Sethraliss',
   1762: "Kings' Rest",
+
+  // Midnight S3.
+  // Taken from https://wago.tools/db2/Map?filter%5BMapName_lang%5D=Thraegar%27s%20Stand&page=1
+  3062: "Thraegar's Stand",
+  725: 'The Stonecore',
 };
 
 /**
@@ -636,6 +653,10 @@ const dungeonsByMapId: NumberKeyToStringValueMapType = {
   588: 'Altar of Fangs',
   250: 'Temple of Sethraliss',
   249: "Kings' Rest",
+
+  // Midnight S3 -taken from WoWhead, searching for "set keystone map: X".
+  593: "Thraegar's Stand",
+  541: 'The Stonecore',
 };
 
 /**
@@ -741,6 +762,11 @@ const dungeonTimersByMapId: { [id: number]: number[] } = {
   588: [30 * 60, 30 * 60 * 0.8, 30 * 60 * 0.6], // Altar of Fangs
   250: [32 * 60, 32 * 60 * 0.8, 32 * 60 * 0.6], // Temple of Sethraliss
   249: [33 * 60, 33 * 60 * 0.8, 33 * 60 * 0.6], // Kings' Rest
+
+  // Midnight S3
+  // Placeholder timers until we have real data.
+  593: [30 * 60, 30 * 60 * 0.8, 30 * 60 * 0.6], // Thraegar's Stand
+  541: [30 * 60, 30 * 60 * 0.8, 30 * 60 * 0.6], // The Stonecore
 };
 
 // Useful database for grabbing this stuff:
@@ -1136,6 +1162,17 @@ const dungeonEncounters: NumberKeyToStringValueMapType = {
   2142: 'Mchimba the Embalmer',
   2140: 'The Council of Tribes',
   2143: 'Dazar, The First King',
+
+  // Thraegar's Stand
+  3553: 'Deepskar Foremen ',
+  3554: 'Monokk',
+  3555: 'Stenvarg',
+
+  // The Stonecore
+  1056: 'Corborus',
+  1059: 'Slabhide',
+  1058: 'Ozruk',
+  1057: 'High Priestess Azil',
 };
 
 const instanceNamesByZoneId: NumberKeyToStringValueMapType = {

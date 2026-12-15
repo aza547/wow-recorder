@@ -14,9 +14,11 @@ import { z } from 'zod';
 import {
   Affiliation,
   ChatMessageWithId,
+  CurrentRetailEncountersResponse,
   KeystoneTimerResponse,
   PublicGuildInfo,
   TAffiliation,
+  TCurrentRetailEncountersResponse,
   TKeystoneTimerResponse,
 } from 'types/api';
 import WebSocket, { RawData } from 'ws';
@@ -1584,6 +1586,24 @@ export default class CloudClient implements StorageClient {
     console.info(
       '[CloudClient] Successfully got keystone timers for',
       mapId,
+      parsed,
+    );
+
+    return parsed;
+  }
+
+  public async getCurrentRetailEncounters(): Promise<TCurrentRetailEncountersResponse> {
+    console.info('[CloudClient] Get current retail encounters');
+    const url = `${CloudClient.api}/encounters/retail/current`;
+
+    const rsp = await axios.get(url, {
+      validateStatus: (s) => this.validateResponseStatus(s),
+    });
+
+    const parsed = CurrentRetailEncountersResponse.parse(rsp.data);
+
+    console.info(
+      '[CloudClient] Successfully got current retail encounters',
       parsed,
     );
 
