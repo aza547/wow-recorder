@@ -8,41 +8,124 @@ on:
     branches: ['main']
   pull_request:
     branches: ['main']
+  workflow_dispatch: # Allows manual triggering from github UI
 
 jobs:
   build:
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout noobs
+        uses: actions/checkout@v6
+        with:
+          repository: sepdotgg/noobs
+          ref: linux-pr-wip
+          path: noobs
+
+      - name: Checkout wow-recorder
+        uses: actions/checkout@v6
+        with:
+          path: wow-recorder
 
       - name: Setup Node JS
         uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: 'npm'
+          cache-dependency-path: wow-recorder/package-lock.json
+
+      - name: Build noobs
+        working-directory: noobs
+        run: |
+          npm install
+          npm run build
 
       - name: Install deps
+        working-directory: wow-recorder
         run: npm ci
 
       - name: Build
+        working-directory: wow-recorder
         run: npm run build
 
       # electron-builder attempts to sign whenever a certificateSubjectName is
       # configured, and fails if the cert isn't present. Strip it for CI so
       # the installer is built unsigned.
       - name: Disable code signing
+        working-directory: wow-recorder
         run: npm pkg delete build.win.signtoolOptions
 
       - name: Package (unsigned)
+        working-directory: wow-recorder
         run: npx electron-builder build --publish never
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
           name: WarcraftRecorder-Setup-unsigned
-          path: release/build/*.exe
+          path: wow-recorder/release/build/*.exe
           if-no-files-found: error
+
+      - name: Get public download link
+        run: |
+          echo "Public download link:"
+          echo "https://nightly.link/${{ github.repository }}/actions/runs/${{ github.run_id }}/WarcraftRecorder-Setup-unsigned.zip"
+
+  build-linux:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout noobs
+        uses: actions/checkout@v6
+        with:
+          repository: sepdotgg/noobs
+          ref: linux-pr-wip
+          path: noobs
+
+      - name: Checkout wow-recorder
+        uses: actions/checkout@v6
+        with:
+          path: wow-recorder
+
+      - name: Setup Node JS
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: wow-recorder/package-lock.json
+
+      - name: Build noobs
+        working-directory: noobs
+        run: |
+          npm install
+          npm run build
+
+      - name: Install deps
+        working-directory: wow-recorder
+        run: npm ci
+
+      - name: Build
+        working-directory: wow-recorder
+        run: npm run build
+
+      - name: Package
+        working-directory: wow-recorder
+        run: npx electron-builder build --publish never
+
+      - name: Upload AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: |
+            wow-recorder/release/build/*.AppImage
+            wow-recorder/release/build/latest-linux.yml
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Get public download link
+        run: |
+          echo "Public download link:"
+          echo "https://nightly.link/${{ github.repository }}/actions/runs/${{ github.run_id }}/linux-appimage.zip"
 
   # test:
   #   runs-on: windows-latest
