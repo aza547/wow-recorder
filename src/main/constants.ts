@@ -356,6 +356,9 @@ const raidEncountersById: NumberKeyToStringValueMapType = {
  *
  * Typically will do a bit of overlap on a new tier so that we can cover PTR,
  * and retail at the same time. Eventually the older tiers should be removed.
+ *
+ * Useful source (DungeonEncounterID column):
+ *  https://wago.tools/db2/JournalEncounter?filter%5BName_lang%5D=Ula%27tek&page=1
  */
 const currentRetailEncounters = [
   // Midnight - The Venomous Abyss
@@ -367,6 +370,16 @@ const currentRetailEncounters = [
   3421, // The Twin Fangs
   3429, // The Coiled Altar
   3492, // Ula'tek
+
+  // Midnight - The Worldcore
+  3540, // Azhemoth
+  3541, // Keth'rezar
+  3542, // Forgewatcher Eccutus
+  3543, // Vixilath
+  3544, // The Oracle
+  3545, // Gemellus Prime
+  3546, // Echo of Archaedas
+  3547, // Xal'atath
 
   // Midnight - The Tidebound Grotto
   3379, // Nymrissa Wavecaller
