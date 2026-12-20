@@ -427,31 +427,8 @@ const KillVideoTimeline = (props: KillVideoTimelineProps) => {
             <Redo2 size={16} />
           </Button>
         </Tooltip>
-        <div className="flex items-center gap-6 ml-4">{settings}</div>
-        <div className="flex-1" />
-        <Tooltip content={getLocalePhrase(language, Phrase.KillVideoZoomOut)}>
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={() => zoomBy(1 / 1.5)}
-            disabled={zoom <= 1}
-          >
-            <ZoomOut size={16} />
-          </Button>
-        </Tooltip>
-        <span className="w-10 text-center text-[11px] font-mono text-foreground-lighter">
-          {zoom.toFixed(1)}x
-        </span>
-        <Tooltip content={getLocalePhrase(language, Phrase.KillVideoZoomIn)}>
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={() => zoomBy(1.5)}
-            disabled={zoom >= maxZoom}
-          >
-            <ZoomIn size={16} />
-          </Button>
-        </Tooltip>
+        <div className="w-px h-5 bg-white/10 mx-3" />
+        <div className="flex items-center gap-6">{settings}</div>
       </div>
 
       <div className="flex w-full rounded-md border border-white/10 bg-background-dark-gradient-from overflow-hidden">
@@ -459,7 +436,40 @@ const KillVideoTimeline = (props: KillVideoTimelineProps) => {
           className="flex-shrink-0 flex flex-col border-r border-white/10 bg-background-dark-gradient-to/30"
           style={{ width: headerWidth }}
         >
-          <div style={{ height: rulerHeight }} />
+          {/* The zoom, in the corner beside the ruler. */}
+          <div
+            className="flex items-center justify-end"
+            style={{ height: rulerHeight }}
+          >
+            <Tooltip
+              content={getLocalePhrase(language, Phrase.KillVideoZoomOut)}
+            >
+              <Button
+                variant="ghost"
+                size="xs"
+                // Short enough for the ruler's height.
+                className="h-6 px-1"
+                onClick={() => zoomBy(1 / 1.5)}
+                disabled={zoom <= 1}
+              >
+                <ZoomOut size={16} />
+              </Button>
+            </Tooltip>
+            <Tooltip
+              content={getLocalePhrase(language, Phrase.KillVideoZoomIn)}
+            >
+              <Button
+                variant="ghost"
+                size="xs"
+                // Short enough for the ruler's height.
+                className="h-6 px-1"
+                onClick={() => zoomBy(1.5)}
+                disabled={zoom >= maxZoom}
+              >
+                <ZoomIn size={16} />
+              </Button>
+            </Tooltip>
+          </div>
           <TrackHeader
             icon={<Clapperboard size={14} />}
             label={getLocalePhrase(language, Phrase.KillVideoViewpointsTrack)}
