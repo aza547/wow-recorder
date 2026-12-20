@@ -29,6 +29,7 @@ import {
   ErrorReport,
   CloudSignedMetadata,
   KillVideoSegment,
+  KillVideoMusicClip,
   ActivityStatus,
   InstantReplayData,
 } from './types';
@@ -51,7 +52,6 @@ import { ZipArchive } from 'archiver';
 import ChallengeModeDungeon from 'activitys/ChallengeModeDungeon';
 import Activity from 'activitys/Activity';
 import SoloShuffle from 'activitys/SoloShuffle';
-import semver from 'semver';
 
 /**
  * When packaged, we need to fix some paths
@@ -672,6 +672,7 @@ const buildClipMetadata = (
 const buildKillVideoMetadata = (
   initial: Metadata,
   segments: KillVideoSegment[],
+  music: KillVideoMusicClip[],
 ) => {
   const final = { ...initial };
   final.duration = segments[segments.length - 1].stop;
@@ -695,6 +696,10 @@ const buildKillVideoMetadata = (
   //   05:29 - Catza (Restoration)
   //   06:35 - Meraned (Beast Mastery)
   //   07:41 - Rubiscodrage (Devastation)
+  //
+  //   Music:
+  //   00:00 - Song One
+  //   03:12 - Song Two
 
   if (initial.start) {
     // All modern videos have this. It is possible legacy videos might not.
@@ -718,6 +723,18 @@ const buildKillVideoMetadata = (
     final.tag += '\n';
     final.tag += `${secToMmSs(segment.start)} - ${playerName} (${spec})`;
   });
+
+  if (music.length > 0) {
+    // Handy for crediting the songs when uploading somewhere.
+    final.tag += '\n\nMusic:';
+
+    [...music]
+      .sort((a, b) => a.start - b.start)
+      .forEach((clip) => {
+        const name = path.basename(clip.path, path.extname(clip.path));
+        final.tag += `\n${secToMmSs(clip.start)} - ${name}`;
+      });
+  }
 
   final.player = {
     _GUID: 'WCR MultiPov GUID',
@@ -1312,8 +1329,13 @@ const refreshInstantReplayState = (activity: Activity) => {
   send('updateInstantReplayState', current);
 };
 
-const getAudioTrackCount = (video: RendererVideo): number => {
-  return video.appVersion && semver.gt(video.appVersion, '7.11.1') ? 6 : 1;
+/**
+ * Strip the query string from any HTTP URLs in some text. Cloud videos are
+ * served from signed URLs, and the signature is a credential that we don't
+ * want written to the logs.
+ */
+const redactSignedUrls = (text: string) => {
+  return text.replace(/(https?:\/\/[^\s?'"]+)\?[^\s'"]*/g, '$1?<redacted>');
 };
 
 const getMostRecentCombatLogModifiedTime = async (
@@ -1390,7 +1412,7 @@ export {
   pushActivityStatus,
   resetInstantReplayState,
   refreshInstantReplayState,
-  getAudioTrackCount,
   getMostRecentCombatLogModifiedTime,
   startWatchingConfigWtf,
+  redactSignedUrls,
 };

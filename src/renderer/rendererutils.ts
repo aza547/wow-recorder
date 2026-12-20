@@ -1233,6 +1233,24 @@ const getVideoGroup = (
   return parent ? [parent, ...parent.multiPov] : [];
 };
 
+/**
+ * Get the viewpoints of a video group that the kill video creator can use.
+ * A viewpoint may be both on disk and in the cloud, in which case we want it
+ * once, preferring the disk copy as it's faster to read.
+ */
+const getKillVideoSources = (
+  group: Array<RendererVideo>,
+): Array<RendererVideo> => {
+  const seen = new Set<string>();
+
+  return [...group].sort(povDiskFirstNameSort).filter((rv) => {
+    const key = rv.player?._name || rv.videoName;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 const getVideoGroupIds = (
   uniqueId: string | null | undefined,
   parentLookupMap: Map<string, RendererVideo>,
@@ -1314,4 +1332,5 @@ export {
   getVideoParent,
   getVideoGroup,
   getVideoGroupIds,
+  getKillVideoSources,
 };

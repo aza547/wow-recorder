@@ -2,6 +2,7 @@ import ElectronStore from 'electron-store';
 import { Channels } from 'main/preload';
 import {
   AudioSourceType,
+  KillVideoAudio,
   KillVideoSegment,
   RendererVideo,
   SceneItem,
@@ -94,7 +95,12 @@ declare global {
           fps: number,
           sources: KillVideoSegment[],
           audioSegmentIndex: number,
+          audio: KillVideoAudio,
         ): void;
+
+        getAudioPeaks(videoPath: string): Promise<number[] | null>;
+
+        getPathForFile(file: File): string;
 
         clipVideo(video: RendererVideo, offset: number, duration: number): void;
         getHardwareAcceleration(): boolean;

@@ -20,13 +20,6 @@ import {
   useState,
 } from 'react';
 import { Backdrop, Box, CircularProgress, Slider } from '@mui/material';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import PauseIcon from '@mui/icons-material/Pause';
-import VolumeUpIcon from '@mui/icons-material/VolumeUp';
-import VolumeDownIcon from '@mui/icons-material/VolumeDown';
-import VolumeOffIcon from '@mui/icons-material/VolumeOff';
-import VolumeMuteIcon from '@mui/icons-material/VolumeMute';
-import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import MovieIcon from '@mui/icons-material/Movie';
 import ClearIcon from '@mui/icons-material/Clear';
 import DoneIcon from '@mui/icons-material/Done';
@@ -60,6 +53,17 @@ import CloudIcon from '@mui/icons-material/Cloud';
 import SaveIcon from '@mui/icons-material/Save';
 import CloudOffIcon from '@mui/icons-material/CloudOff';
 import Separator from './components/Separator/Separator';
+import {
+  ControlBar,
+  FullscreenButton,
+  nextPlaybackRate,
+  PlaybackRateButton,
+  PlayPauseButton,
+  ProgressText,
+  sliderBaseSx,
+  VolumeButton,
+  VolumeSlider,
+} from './components/PlayerControls/PlayerControls';
 import ShortcutLegendDialog from './ShortcutLegendDialog';
 import { toast } from './components/Toast/useToast';
 import { Phrase } from 'localisation/phrases';
@@ -77,31 +81,7 @@ interface IProps {
 }
 
 const ipc = window.electron.ipcRenderer;
-const playbackRates = [0.25, 0.5, 1, 2];
 const style = { backgroundColor: 'black' };
-
-const sliderBaseSx = {
-  '& .MuiSlider-thumb': {
-    color: 'white',
-    width: '10px',
-    height: '10px',
-    '&:hover': {
-      color: '#bb4220',
-      boxShadow: 'none',
-    },
-  },
-  '& .MuiSlider-track': {
-    color: '#bb4220',
-    height: '4px',
-  },
-  '& .MuiSlider-rail': {
-    color: '#bb4220',
-    height: '4px',
-  },
-  '& .MuiSlider-active': {
-    color: '#bb4220',
-  },
-};
 
 export interface VideoPlayerRef {
   // Exposes external seeking of the video player.
@@ -592,21 +572,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
    * option.
    */
   const handleRateChange = (forward = true) => {
-    const index = playbackRates.indexOf(playbackRate);
-
-    if (forward) {
-      if (index === playbackRates.length - 1) {
-        setPlaybackRate(playbackRates[0]);
-      } else {
-        setPlaybackRate(playbackRates[index + 1]);
-      }
-    } else {
-      if (index === 0) {
-        setPlaybackRate(playbackRates[playbackRates.length - 1]);
-      } else {
-        setPlaybackRate(playbackRates[index - 1]);
-      }
-    }
+    setPlaybackRate(nextPlaybackRate(playbackRate, forward));
   };
 
   /**
@@ -836,14 +802,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
    * Returns the play/pause button for the video controls.
    */
   const renderPlayPause = () => {
-    return (
-      <Button variant="ghost" size="xs" onClick={togglePlaying}>
-        {playing && <PauseIcon sx={{ color: 'white', fontSize: '22px' }} />}
-        {!playing && (
-          <PlayArrowIcon sx={{ color: 'white', fontSize: '22px' }} />
-        )}
-      </Button>
-    );
+    return <PlayPauseButton playing={playing} onClick={togglePlaying} />;
   };
 
   /**
@@ -854,52 +813,22 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Return an appropriate volume icon for the muted and volume state.
-   */
-  const getAppropriateVolumeIcon = () => {
-    if (muted) {
-      return <VolumeOffIcon sx={{ color: 'white', fontSize: '22px' }} />;
-    }
-
-    if (volume === 0) {
-      return <VolumeMuteIcon sx={{ color: 'white', fontSize: '22px' }} />;
-    }
-
-    if (volume < 0.5) {
-      return <VolumeDownIcon sx={{ color: 'white', fontSize: '22px' }} />;
-    }
-
-    return <VolumeUpIcon sx={{ color: 'white', fontSize: '22px' }} />;
-  };
-
-  /**
    * Returns the volume button for the video controls.
    */
   const renderVolumeButton = () => {
-    return (
-      <Button variant="ghost" size="xs" onClick={toggleMuted}>
-        {getAppropriateVolumeIcon()}
-      </Button>
-    );
+    return <VolumeButton volume={volume} muted={muted} onClick={toggleMuted} />;
   };
 
   /**
    * Returns the progress text indicator for the video controls.
    */
   const renderProgressText = () => {
-    const elapsed = secToMmSs(progress);
-    let max = secToMmSs(duration);
-
-    if (refreshingInstantReplay) {
-      max = '--:--';
-    }
-
     return (
-      <div className="mx-1 flex">
-        <span className="whitespace-nowrap text-foreground-lighter text-[11px] font-semibold font-mono">
-          {elapsed} / {max}
-        </span>
-      </div>
+      <ProgressText
+        progress={progress}
+        duration={duration}
+        unknownDuration={refreshingInstantReplay}
+      />
     );
   };
 
@@ -907,19 +836,12 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
    * Returns the playback rate button for the video controls.
    */
   const renderPlaybackRateButton = () => {
-    const playbackRateText = `${playbackRate}x`;
-
     return (
-      <Tooltip content={getLocalePhrase(language, Phrase.PlaybackSpeedTooltip)}>
-        <Button
-          variant="ghost"
-          size="xs"
-          onClick={() => handleRateChange(true)}
-          className="whitespace-nowrap text-foreground-lighter text-[11px] font-semibold font-mono"
-        >
-          {playbackRateText}
-        </Button>
-      </Tooltip>
+      <PlaybackRateButton
+        rate={playbackRate}
+        onClick={() => handleRateChange(true)}
+        language={language}
+      />
     );
   };
 
@@ -1298,23 +1220,15 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
    * Returns the fullscreen button for the video controls.
    */
   const renderFullscreenButton = () => {
-    return (
-      <Tooltip content={getLocalePhrase(language, Phrase.FullScreenTooltip)}>
-        <Button variant="ghost" size="xs" onClick={toggleFullscreen}>
-          <FullscreenIcon sx={{ color: 'white' }} />
-        </Button>
-      </Tooltip>
-    );
+    return <FullscreenButton onClick={toggleFullscreen} language={language} />;
   };
 
   /**
    * Handle a change event from the volume slider.
    */
-  const handleVolumeChange = (_event: Event, value: number | number[]) => {
-    if (typeof value === 'number') {
-      setMuted(false);
-      setVolume(value / 100);
-    }
+  const handleVolumeChange = (value: number) => {
+    setMuted(false);
+    setVolume(value);
   };
 
   /**
@@ -1322,15 +1236,10 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
    */
   const renderVolumeSlider = () => {
     return (
-      <Slider
-        sx={{ m: 1, width: '75px', ...sliderBaseSx }}
-        value={muted ? 0 : volume * 100}
+      <VolumeSlider
+        volume={volume}
+        muted={muted}
         onChange={handleVolumeChange}
-        valueLabelFormat={Math.round}
-        valueLabelDisplay="auto"
-        onKeyDown={(e) => {
-          e.preventDefault();
-        }}
       />
     );
   };
@@ -1377,7 +1286,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
    */
   const renderControls = () => {
     return (
-      <div className="w-full h-10 flex flex-row justify-center items-center bg-background-dark-gradient-to border border-background-dark-gradient-to px-1 py-2 rounded-br-sm">
+      <ControlBar>
         {renderPlayPause()}
         {renderVolumeButton()}
         {renderVolumeSlider()}
@@ -1415,7 +1324,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
         {!clipMode && renderFullscreenButton()}
         {clipMode && renderClipFinishedButton()}
         {clipMode && renderClipCancelButton()}
-      </div>
+      </ControlBar>
     );
   };
 
@@ -1425,6 +1334,18 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
    * such events, so instead we do this.
    */
   const handleKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    // A dialog over the player, like the kill video creator, has its own
+    // use for the keyboard. Dialogs don't always take focus, so check for
+    // one being open rather than where the key went. Our own shortcut
+    // legend is handled below.
+    const dialogOpen = document.querySelector(
+      '[role="dialog"][data-state="open"]',
+    );
+
+    if (dialogOpen && !shortcutDialogOpen) {
+      return;
+    }
+
     if (e.key === '?') {
       const target = e.target as HTMLElement | null;
 

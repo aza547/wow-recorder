@@ -1,4 +1,5 @@
-import { FSWatcher } from 'fs';
+import { existsSync, FSWatcher } from 'fs';
+import path from 'path';
 import { app, ipcMain, powerMonitor } from 'electron';
 import { uIOhook, UiohookKeyboardEvent } from 'uiohook-napi';
 import EraLogHandler from '../parsing/EraLogHandler';
@@ -16,6 +17,7 @@ import {
   resetActivityStatus,
   getMostRecentCombatLogModifiedTime,
   startWatchingConfigWtf,
+  redactSignedUrls,
 } from './util';
 import { VideoCategory } from '../types/VideoCategory';
 import Poller from '../utils/Poller';
@@ -33,6 +35,7 @@ import {
   KillVideoQueueItem,
   RendererVideo,
   KillVideoSegment,
+  KillVideoAudio,
   CombatLogPathStatus,
   Flavour,
 } from './types';
@@ -44,11 +47,13 @@ import {
   validateBaseConfig,
 } from '../utils/configUtils';
 import { ERecordingState } from './obsEnums';
+import { killVideoMusicExtensions } from './constants';
 import {
   runClassicRecordingTest,
   runRetailRecordingTest,
 } from '../utils/testButtonUtils';
 import VideoProcessQueue from './VideoProcessQueue';
+import { getAudioPeaks } from './audioPeaks';
 import LogHandler from 'parsing/LogHandler';
 import { PTTKeyPressEvent } from 'types/KeyTypesUIOHook';
 import { send } from './main';
@@ -864,6 +869,7 @@ export default class Manager {
         fps: number,
         segments: KillVideoSegment[],
         audioSegmentIndex: number,
+        audio: KillVideoAudio,
       ) => {
         console.info(
           '[Manager] Creating kill video with settings:',
@@ -879,12 +885,32 @@ export default class Manager {
           '[Manager] Have segments for kill video',
           segments.map((seg) => ({
             videoName: seg.video.videoName,
-            videoSource: seg.video.videoSource,
+            videoSource: redactSignedUrls(seg.video.videoSource),
             cloud: seg.video.cloud,
             start: seg.start,
             stop: seg.stop,
           })),
         );
+
+        const music = audio.music.filter((clip) => {
+          const ext = path.extname(clip.path).toLowerCase();
+
+          const valid =
+            killVideoMusicExtensions.includes(ext) &&
+            existsSync(clip.path) &&
+            clip.songStop > clip.songStart;
+
+          if (!valid) {
+            console.warn('[Manager] Ignoring invalid kill video music', clip);
+          }
+
+          return valid;
+        });
+
+        console.info('[Manager] Have audio settings for kill video', {
+          ...audio,
+          music,
+        });
 
         const item: KillVideoQueueItem = {
           uuid: crypto.randomUUID(),
@@ -893,10 +919,16 @@ export default class Manager {
           fps,
           segments,
           audioSegmentIndex,
+          audio: { ...audio, music },
         };
 
         VideoProcessQueue.getInstance().queueCreateKillVideo(item);
       },
+    );
+
+    // The kill video creator draws the waveform of each viewpoint's audio.
+    ipcMain.handle('getAudioPeaks', (_event, videoPath: string) =>
+      getAudioPeaks(videoPath),
     );
 
     // Listens for a manual recording being started via the button. The
