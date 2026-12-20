@@ -11,7 +11,6 @@ import React, {
 import {
   AudioLines,
   Clapperboard,
-  Info,
   Music,
   Redo2,
   Undo2,
@@ -22,26 +21,14 @@ import {
 } from 'lucide-react';
 import { getLocalePhrase } from 'localisation/translations';
 import { Language, Phrase } from 'localisation/phrases';
+import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { ScrollBar } from '../ScrollArea/ScrollArea';
 import { Button } from '../Button/Button';
 import Slider from '../Slider/Slider';
-import Switch from '../Switch/Switch';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../Select/Select';
 import { secToMmSs } from '../../rendererutils';
 import { useClockTime } from './clock';
-import {
-  EditorState,
-  getClipEnd,
-  getDuration,
-  getSegmentPlayers,
-  Selection,
-} from './editor';
+import { EditorState, getClipEnd, getDuration, Selection } from './editor';
 import { PreviewPlayer } from './usePreviewPlayer';
 import { startDrag } from './trackUtils';
 import ViewpointTrack from './ViewpointTrack';
@@ -68,16 +55,23 @@ interface KillVideoTimelineProps {
   setSelection: (selection: Selection) => void;
   fileDragOver: boolean;
   timeAtPointRef: MutableRefObject<TimeAtPoint | null>;
+  settings: ReactNode; // Shown in the toolbar, after undo and redo.
   language: Language;
 }
 
 const maxZoom = 10;
+
+// Space under the tracks for the horizontal scrollbar, which overlays.
+const scrollbarGap = 10;
+
+// The line between rows, on both the labels and the tracks.
+const rowBorder = 'border-t border-white/10';
 const headerWidth = 210;
 const rulerHeight = 28;
 
 const trackHeights = {
   viewpoints: 64,
-  game: 84,
+  game: 64,
   music: 64,
 };
 
@@ -101,7 +95,7 @@ const TrackHeader = (props: {
 
   return (
     <div
-      className="flex flex-col justify-center gap-1 px-3 border-t border-background-dark-gradient-to"
+      className={`flex flex-col justify-center gap-1 px-3 ${rowBorder}`}
       style={{ height }}
     >
       <div className="flex items-center gap-2 text-foreground-lighter">
@@ -166,8 +160,8 @@ const Playhead = (props: { player: PreviewPlayer; pps: number }) => {
 
   return (
     <div
-      className="absolute top-0 bottom-0 z-30 pointer-events-none"
-      style={{ left: time * pps }}
+      className="absolute top-0 z-30 pointer-events-none"
+      style={{ left: time * pps, bottom: scrollbarGap }}
     >
       <div className="absolute top-0 bottom-0 w-px -translate-x-1/2 bg-white shadow-[0_0_4px_rgba(0,0,0,0.8)]" />
       <div className="absolute top-0 -translate-x-1/2 w-3 h-3 bg-white [clip-path:polygon(0_0,100%_0,50%_100%)]" />
@@ -253,6 +247,7 @@ const KillVideoTimeline = (props: KillVideoTimelineProps) => {
     setSelection,
     fileDragOver,
     timeAtPointRef,
+    settings,
     language,
   } = props;
 
@@ -282,8 +277,13 @@ const KillVideoTimeline = (props: KillVideoTimelineProps) => {
     const scroller = scrollerRef.current;
     if (!scroller) return undefined;
 
-    const observer = new ResizeObserver(() => {
-      setViewportWidth(scroller.clientWidth);
+    // The true width can be fractional, while clientWidth rounds it, maybe
+    // up. Rounding down keeps zoom 1 from overflowing by a pixel and
+    // showing a scrollbar for nothing. The observed size is the layout
+    // size: unlike getBoundingClientRect, it isn't shrunk by the dialog's
+    // opening zoom animation, which wouldn't trigger a fresh measure.
+    const observer = new ResizeObserver(([entry]) => {
+      setViewportWidth(Math.floor(entry.contentRect.width));
     });
 
     observer.observe(scroller);
@@ -386,7 +386,6 @@ const KillVideoTimeline = (props: KillVideoTimelineProps) => {
     startDrag(e, (_dx, me) => seek(me.clientX));
   };
 
-  const players = getSegmentPlayers(state.segments);
   const trackProps = {
     state,
     pps,
@@ -412,46 +411,6 @@ const KillVideoTimeline = (props: KillVideoTimelineProps) => {
         onChange={(v) => preview((s) => ({ ...s, gameVolume: v }))}
         onCommit={commit}
       />
-      <div className="flex items-center gap-2 h-6">
-        <Switch
-          checked={state.singleAudio}
-          onCheckedChange={(checked) =>
-            apply((s) => ({ ...s, singleAudio: checked }))
-          }
-        />
-        {state.singleAudio ? (
-          <Select
-            value={state.singleAudioPlayer}
-            onValueChange={(value) =>
-              apply((s) => ({ ...s, singleAudioPlayer: value }))
-            }
-          >
-            <SelectTrigger className="h-6 px-2 py-0 text-xs flex-1 min-w-0">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {players.map((name) => (
-                <SelectItem key={name} value={name}>
-                  {name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        ) : (
-          <span className="text-[11px] text-foreground-lighter flex-1 truncate">
-            {getLocalePhrase(language, Phrase.KillVideoSingleAudioTrackLabel)}
-          </span>
-        )}
-        <Tooltip
-          content={getLocalePhrase(
-            language,
-            Phrase.KillVideoSingleAudioTrackTooltip,
-          )}
-          side="right"
-        >
-          <Info size={12} className="text-foreground-lighter flex-shrink-0" />
-        </Tooltip>
-      </div>
     </TrackHeader>
   );
 
@@ -468,9 +427,7 @@ const KillVideoTimeline = (props: KillVideoTimelineProps) => {
             <Redo2 size={16} />
           </Button>
         </Tooltip>
-        <span className="ml-2 text-[11px] text-foreground-lighter truncate">
-          {getLocalePhrase(language, Phrase.KillVideoTimelineHint)}
-        </span>
+        <div className="flex items-center gap-6 ml-4">{settings}</div>
         <div className="flex-1" />
         <Tooltip content={getLocalePhrase(language, Phrase.KillVideoZoomOut)}>
           <Button
@@ -497,9 +454,9 @@ const KillVideoTimeline = (props: KillVideoTimelineProps) => {
         </Tooltip>
       </div>
 
-      <div className="flex w-full rounded-md border border-background-dark-gradient-to bg-background-dark-gradient-from overflow-hidden">
+      <div className="flex w-full rounded-md border border-white/10 bg-background-dark-gradient-from overflow-hidden">
         <div
-          className="flex-shrink-0 flex flex-col border-r border-background-dark-gradient-to bg-background-dark-gradient-to/30"
+          className="flex-shrink-0 flex flex-col border-r border-white/10 bg-background-dark-gradient-to/30"
           style={{ width: headerWidth }}
         >
           <div style={{ height: rulerHeight }} />
@@ -526,55 +483,61 @@ const KillVideoTimeline = (props: KillVideoTimelineProps) => {
               onCommit={commit}
             />
           </TrackHeader>
+          <div className={rowBorder} style={{ height: scrollbarGap }} />
         </div>
 
-        <div
-          ref={scrollerRef}
-          className="relative flex-1 min-w-0 overflow-x-auto overflow-y-hidden"
-        >
-          <div
-            ref={contentRef}
-            className="relative"
-            style={{ width: contentWidth }}
-            // A press on empty track clears the selection.
-            onMouseDown={() => setSelection(null)}
+        {/* The app's scrollbar, rather than the browser's. */}
+        <ScrollAreaPrimitive.Root className="relative flex-1 min-w-0 overflow-hidden">
+          <ScrollAreaPrimitive.Viewport
+            ref={scrollerRef}
+            className="h-full w-full"
           >
-            <Ruler extent={extent} pps={pps} onScrub={handleScrub} />
+            <div
+              ref={contentRef}
+              // Clipped, so labels and handles at the very end can't make
+              // it scroll when it fits.
+              className="relative overflow-hidden"
+              style={{ width: contentWidth }}
+              // A press on empty track clears the selection.
+              onMouseDown={() => setSelection(null)}
+            >
+              <Ruler extent={extent} pps={pps} onScrub={handleScrub} />
 
-            <div
-              className="border-t border-background-dark-gradient-to"
-              style={{ height: trackHeights.viewpoints }}
-            >
-              <ViewpointTrack {...trackProps} />
-            </div>
-            <div
-              className="border-t border-background-dark-gradient-to"
-              style={{ height: trackHeights.game }}
-            >
-              <GameAudioTrack state={state} pps={pps} language={language} />
-            </div>
-            <div
-              className="border-t border-background-dark-gradient-to"
-              style={{ height: trackHeights.music }}
-            >
-              <MusicTrack
-                {...trackProps}
-                clock={player.clock}
-                fileDragOver={fileDragOver}
-              />
-            </div>
-
-            {extent > duration && (
-              // Past the end of the video: music here won't be heard.
               <div
-                className="absolute bottom-0 right-0 bg-black/50 border-l-2 border-dashed border-white/40 pointer-events-none z-20"
-                style={{ left: duration * pps, top: rulerHeight }}
-              />
-            )}
+                className={rowBorder}
+                style={{ height: trackHeights.viewpoints }}
+              >
+                <ViewpointTrack {...trackProps} />
+              </div>
+              <div className={rowBorder} style={{ height: trackHeights.game }}>
+                <GameAudioTrack state={state} pps={pps} language={language} />
+              </div>
+              <div className={rowBorder} style={{ height: trackHeights.music }}>
+                <MusicTrack
+                  {...trackProps}
+                  clock={player.clock}
+                  fileDragOver={fileDragOver}
+                />
+              </div>
+              <div className={rowBorder} style={{ height: scrollbarGap }} />
 
-            <Playhead player={player} pps={pps} />
-          </div>
-        </div>
+              {extent > duration && (
+                // Past the end of the video: music here won't be heard.
+                <div
+                  className="absolute right-0 bg-black/50 border-l-2 border-dashed border-white/40 pointer-events-none z-20"
+                  style={{
+                    left: duration * pps,
+                    top: rulerHeight,
+                    bottom: scrollbarGap,
+                  }}
+                />
+              )}
+
+              <Playhead player={player} pps={pps} />
+            </div>
+          </ScrollAreaPrimitive.Viewport>
+          <ScrollBar orientation="horizontal" />
+        </ScrollAreaPrimitive.Root>
       </div>
     </div>
   );

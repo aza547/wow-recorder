@@ -488,7 +488,6 @@ const SPANISH: Translations = {
   [Phrase.KillVideoRedo]: 'Rehacer (Ctrl+Mayús+Z)',
   [Phrase.KillVideoZoomIn]: 'Acercar (Ctrl+Rueda)',
   [Phrase.KillVideoZoomOut]: 'Alejar (Ctrl+Rueda)',
-  [Phrase.KillVideoTimelineHint]: 'Selecciona un clip y pulsa Supr para quitarlo. Ctrl+D duplica un punto de vista.',
   [Phrase.Reset]: 'Restablecer',
   [Phrase.Render]: 'Renderizar',
   [Phrase.Preparing]: 'Preparando',

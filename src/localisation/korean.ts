@@ -489,7 +489,6 @@ const KOREAN: Translations = {
   [Phrase.KillVideoRedo]: '다시 실행 (Ctrl+Shift+Z)',
   [Phrase.KillVideoZoomIn]: '확대 (Ctrl+스크롤)',
   [Phrase.KillVideoZoomOut]: '축소 (Ctrl+스크롤)',
-  [Phrase.KillVideoTimelineHint]: '클립을 선택하고 Delete 키를 눌러 제거하세요. Ctrl+D로 시점을 복제합니다.',
   [Phrase.Reset]: '초기화',
   [Phrase.Render]: '렌더링',
   [Phrase.Preparing]: '준비 중',

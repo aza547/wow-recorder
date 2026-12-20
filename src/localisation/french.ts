@@ -488,7 +488,6 @@ const FRENCH: Translations = {
   [Phrase.KillVideoRedo]: 'Rétablir (Ctrl+Maj+Z)',
   [Phrase.KillVideoZoomIn]: 'Zoom avant (Ctrl+Molette)',
   [Phrase.KillVideoZoomOut]: 'Zoom arrière (Ctrl+Molette)',
-  [Phrase.KillVideoTimelineHint]: 'Sélectionnez un clip et appuyez sur Suppr pour le retirer. Ctrl+D duplique un point de vue.',
   [Phrase.Reset]: 'Réinitialiser',
   [Phrase.Render]: 'Rendu',
   [Phrase.Preparing]: 'Préparation',

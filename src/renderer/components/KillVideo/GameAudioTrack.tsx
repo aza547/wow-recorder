@@ -1,8 +1,10 @@
 import { useCallback } from 'react';
+import { AudioWaveform, CloudOff } from 'lucide-react';
 import { RendererVideo } from 'main/types';
 import { killVideoSegmentFade } from 'main/constants';
 import { getLocalePhrase } from 'localisation/translations';
 import { Language, Phrase } from 'localisation/phrases';
+import { Tooltip } from '../Tooltip/Tooltip';
 import Waveform from './Waveform';
 import { useVideoWaveform } from './waveforms';
 import {
@@ -37,6 +39,7 @@ const AudioBlock = (props: {
   const { video, start, stop, fade, gain, muted, pps, language } = props;
   const waveform = useVideoWaveform(video);
   const color = getClassColor(video);
+  const width = (stop - start) * pps;
 
   const envelope = useCallback(
     (t: number) => fadeEnvelope(t - start, stop - start, killVideoSegmentFade),
@@ -59,28 +62,40 @@ const AudioBlock = (props: {
   } else if (waveform.status === 'loading') {
     content = <div className="w-full h-full animate-pulse bg-white/5" />;
   } else {
-    const phrase =
-      waveform.status === 'cloud'
-        ? Phrase.KillVideoWaveformCloud
-        : Phrase.KillVideoWaveformError;
+    const cloud = waveform.status === 'cloud';
 
+    const text = getLocalePhrase(
+      language,
+      cloud ? Phrase.KillVideoWaveformCloud : Phrase.KillVideoWaveformError,
+    );
+
+    const Icon = cloud ? CloudOff : AudioWaveform;
+
+    // A soft hatch in the player's colour says "nothing to show here"
+    // without looking like a flat, silent waveform. The message only shows
+    // when there's room, it's always on hover.
     content = (
-      <div className="flex items-center h-full px-2">
+      <Tooltip content={text} interactiveTrigger>
         <div
-          className="absolute inset-x-0 top-1/2 h-px"
-          style={{ backgroundColor: color }}
-        />
-        <span className="relative text-[10px] text-foreground-lighter bg-background-dark-gradient-to/80 px-1 rounded truncate">
-          {getLocalePhrase(language, phrase)}
-        </span>
-      </div>
+          className="flex items-center justify-center gap-1.5 w-full h-full px-2"
+          style={{
+            color: `${color}cc`,
+            backgroundImage: `repeating-linear-gradient(135deg, ${color}1f 0 6px, transparent 6px 12px)`,
+          }}
+        >
+          <Icon size={14} className="flex-shrink-0" />
+          {width > 240 && (
+            <span className="text-[11px] font-medium truncate">{text}</span>
+          )}
+        </div>
+      </Tooltip>
     );
   }
 
   return (
     <div
       className="absolute top-1 bottom-1 px-px"
-      style={{ left: start * pps, width: (stop - start) * pps }}
+      style={{ left: start * pps, width }}
     >
       <div
         className={[

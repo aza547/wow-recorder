@@ -39,7 +39,8 @@ const KillVideoDialog = (props: IProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-[min(92vw,1600px)] w-[92vw] max-h-[94vh] overflow-y-auto"
+        // A fixed height, so the editor fits it and never needs to scroll.
+        className="flex flex-col max-w-[min(74vw,1280px)] w-[74vw] h-[92vh] overflow-hidden"
         onDragOver={preventFileDrop}
         onDrop={preventFileDrop}
       >

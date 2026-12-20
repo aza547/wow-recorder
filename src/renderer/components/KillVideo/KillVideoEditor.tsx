@@ -1,6 +1,6 @@
 import { RendererVideo } from 'main/types';
 import { getLocalePhrase } from 'localisation/translations';
-import { DialogClose, DialogFooter } from '../Dialog/Dialog';
+import { DialogClose } from '../Dialog/Dialog';
 import { Button } from '../Button/Button';
 import { Language, Phrase } from 'localisation/phrases';
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -12,6 +12,9 @@ import {
   SelectValue,
 } from '../Select/Select';
 import Label from '../Label/Label';
+import Switch from '../Switch/Switch';
+import { Tooltip } from '../Tooltip/Tooltip';
+import { Info } from 'lucide-react';
 import { obsResolutions } from 'main/constants';
 import { toast } from '../Toast/useToast';
 import {
@@ -20,6 +23,7 @@ import {
   EditorState,
   getClipLength,
   getInitialState,
+  getSegmentPlayers,
   getSingleAudioIndex,
   MusicClip,
   placeNewClip,
@@ -276,108 +280,149 @@ const KillVideoEditor = (props: IProps) => {
     player.seek(0);
   };
 
+  /**
+   * A render setting in the timeline toolbar: its label, then its value
+   * beside it.
+   */
+  const renderSetting = (label: string, control: React.ReactNode) => (
+    <div className="flex items-center gap-2">
+      <Label className="whitespace-nowrap mb-0">{label}</Label>
+      {control}
+    </div>
+  );
+
   const getFpsSelect = () => {
     // Our select component only accepts strings annoyingly.
     const options = ['10', '20', '30', '60'];
 
-    return (
-      <div className="flex flex-col">
-        <Label className="flex items-center">
-          {getLocalePhrase(language, Phrase.FPSLabel)}
-        </Label>
-        <Select
-          value={state.fps}
-          onValueChange={(fps) => apply((s) => ({ ...s, fps }))}
-        >
-          <SelectTrigger className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((option) => (
-              <SelectItem key={option} value={option}>
-                {option}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+    return renderSetting(
+      getLocalePhrase(language, Phrase.FPSLabel),
+      <Select
+        value={state.fps}
+        onValueChange={(fps) => apply((s) => ({ ...s, fps }))}
+      >
+        <SelectTrigger className="w-20 h-9">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option} value={option}>
+              {option}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>,
     );
   };
 
   const getResolutionSelect = () => {
     const options = Object.keys(obsResolutions);
 
-    return (
-      <div className="flex flex-col">
-        <Label className="flex items-center">
-          {getLocalePhrase(language, Phrase.CanvasResolutionLabel)}
-        </Label>
-        <Select
-          value={state.resolution}
-          onValueChange={(value) =>
-            apply((s) => ({ ...s, resolution: value as Resolution }))
-          }
-        >
-          <SelectTrigger className="w-full">
-            <SelectValue
-              placeholder={getLocalePhrase(language, Phrase.SelectResolution)}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((option) => (
-              <SelectItem key={option} value={option}>
-                {option}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+    return renderSetting(
+      getLocalePhrase(language, Phrase.CanvasResolutionLabel),
+      <Select
+        value={state.resolution}
+        onValueChange={(value) =>
+          apply((s) => ({ ...s, resolution: value as Resolution }))
+        }
+      >
+        <SelectTrigger className="w-36 h-9">
+          <SelectValue
+            placeholder={getLocalePhrase(language, Phrase.SelectResolution)}
+          />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option} value={option}>
+              {option}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>,
     );
   };
 
+  const getSingleAudioSetting = () => {
+    const players = getSegmentPlayers(state.segments);
+
+    return renderSetting(
+      getLocalePhrase(language, Phrase.KillVideoSingleAudioTrackLabel),
+      <>
+        <Switch
+          checked={state.singleAudio}
+          onCheckedChange={(checked) =>
+            apply((s) => ({ ...s, singleAudio: checked }))
+          }
+        />
+        {state.singleAudio && (
+          <Select
+            value={state.singleAudioPlayer}
+            onValueChange={(value) =>
+              apply((s) => ({ ...s, singleAudioPlayer: value }))
+            }
+          >
+            <SelectTrigger className="w-40 h-9">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {players.map((name) => (
+                <SelectItem key={name} value={name}>
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        <Tooltip
+          content={getLocalePhrase(
+            language,
+            Phrase.KillVideoSingleAudioTrackTooltip,
+          )}
+        >
+          <Info size={14} className="text-foreground-lighter flex-shrink-0" />
+        </Tooltip>
+      </>,
+    );
+  };
+
+  // Laid out to fit the dialog without scrolling: the preview takes what
+  // height is left after the timeline and buttons.
   return (
     <div
-      className="flex flex-col gap-4 min-w-0"
+      className="flex flex-col gap-3 flex-1 min-h-0 min-w-0"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      {state.segments.length > 0 && (
-        <>
-          <div className="flex gap-4 h-[42vh] min-h-[260px]">
-            <div className="flex-1 min-w-0">
-              <KillVideoPreview
-                state={state}
-                player={player}
-                language={language}
-              />
-            </div>
-            <div className="flex flex-col gap-4 w-48 flex-shrink-0">
-              {getFpsSelect()}
-              {getResolutionSelect()}
-            </div>
-          </div>
+      <div className="flex-1 min-h-0">
+        <KillVideoPreview state={state} player={player} language={language} />
+      </div>
 
-          <KillVideoTimeline
-            state={state}
-            apply={apply}
-            preview={history.preview}
-            commit={history.commit}
-            undo={undo}
-            redo={redo}
-            canUndo={history.canUndo}
-            canRedo={history.canRedo}
-            player={player}
-            selection={selection}
-            setSelection={setSelection}
-            fileDragOver={fileDragOver}
-            timeAtPointRef={timeAtPointRef}
-            language={language}
-          />
-        </>
-      )}
+      <KillVideoTimeline
+        state={state}
+        apply={apply}
+        preview={history.preview}
+        commit={history.commit}
+        undo={undo}
+        redo={redo}
+        canUndo={history.canUndo}
+        canRedo={history.canRedo}
+        player={player}
+        selection={selection}
+        setSelection={setSelection}
+        fileDragOver={fileDragOver}
+        timeAtPointRef={timeAtPointRef}
+        settings={
+          <>
+            {getFpsSelect()}
+            {getResolutionSelect()}
+            {getSingleAudioSetting()}
+          </>
+        }
+        language={language}
+      />
 
-      <DialogFooter>
+      <div className="flex items-center justify-end gap-2 flex-shrink-0">
         <DialogClose asChild>
           <Button variant="ghost">
             {getLocalePhrase(language, Phrase.CancelTooltip)}
@@ -395,7 +440,7 @@ const KillVideoEditor = (props: IProps) => {
             {getLocalePhrase(language, Phrase.Render)}
           </Button>
         </DialogClose>
-      </DialogFooter>
+      </div>
     </div>
   );
 };

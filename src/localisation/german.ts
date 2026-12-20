@@ -489,7 +489,6 @@ const GERMAN: Translations = {
   [Phrase.KillVideoRedo]: 'Wiederholen (Strg+Umschalt+Z)',
   [Phrase.KillVideoZoomIn]: 'Vergrößern (Strg+Mausrad)',
   [Phrase.KillVideoZoomOut]: 'Verkleinern (Strg+Mausrad)',
-  [Phrase.KillVideoTimelineHint]: 'Clip auswählen und Entf drücken, um ihn zu entfernen. Strg+D dupliziert eine Perspektive.',
   [Phrase.Reset]: 'Zurücksetzen',
   [Phrase.Render]: 'Rendern',
   [Phrase.Preparing]: 'Vorbereitung',

@@ -489,7 +489,6 @@ const ENGLISH: Translations = {
   [Phrase.KillVideoRedo]: 'Redo (Ctrl+Shift+Z)',
   [Phrase.KillVideoZoomIn]: 'Zoom in (Ctrl+Scroll)',
   [Phrase.KillVideoZoomOut]: 'Zoom out (Ctrl+Scroll)',
-  [Phrase.KillVideoTimelineHint]: 'Select a clip and press Delete to remove it. Ctrl+D duplicates a viewpoint.',
   [Phrase.Reset]: 'Reset',
   [Phrase.Render]: 'Render',
   [Phrase.Preparing]: 'Preparing',

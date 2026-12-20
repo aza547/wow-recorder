@@ -488,7 +488,6 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.KillVideoRedo]: 'Refazer (Ctrl+Shift+Z)',
   [Phrase.KillVideoZoomIn]: 'Aumentar zoom (Ctrl+Rolagem)',
   [Phrase.KillVideoZoomOut]: 'Diminuir zoom (Ctrl+Rolagem)',
-  [Phrase.KillVideoTimelineHint]: 'Selecione um clipe e pressione Delete para removê-lo. Ctrl+D duplica um ponto de vista.',
   [Phrase.Reset]: 'Redefinir',
   [Phrase.Render]: 'Renderizar',
   [Phrase.Preparing]: 'Preparando',

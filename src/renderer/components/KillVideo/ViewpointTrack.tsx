@@ -167,35 +167,34 @@ const ViewpointTrack = (props: ViewpointTrackProps) => {
                 e.stopPropagation();
                 setSelection({ kind: 'segment', id: seg.id });
               }}
+              // Styled like a raid frame in the viewpoint selection: solid
+              // class colour, black edge, spec icon in the corner, name in
+              // the middle.
               className={[
-                'group relative h-full rounded-md overflow-hidden cursor-grab select-none',
-                'border-2 transition-opacity',
-                selected ? 'border-white' : 'border-transparent',
+                'group relative h-full rounded-sm overflow-hidden cursor-grab select-none',
+                'border border-black transition-opacity',
+                selected ? 'outline outline-2 outline-[#bb4420] z-10' : '',
                 dragIdx === idx ? 'opacity-40' : 'opacity-100',
               ].join(' ')}
-              style={{
-                background: `linear-gradient(180deg, ${color} 0%, ${color}bb 100%)`,
-              }}
+              style={{ backgroundColor: color }}
             >
-              <div className="flex items-center gap-1.5 h-full px-2 text-black pointer-events-none min-w-0">
-                <img
-                  src={getSpecIcon(seg.video)}
-                  alt=""
-                  className="w-6 h-6 rounded border border-black/60 object-cover flex-shrink-0"
-                />
-                {width > 90 && (
-                  <div className="flex flex-col min-w-0 leading-tight">
-                    <span className="text-[12px] font-bold truncate">
-                      {name}
-                    </span>
-                    <span className="text-[10px] font-mono">
-                      {secToMmSs(seg.stop - seg.start)}
-                    </span>
-                  </div>
-                )}
-              </div>
+              <img
+                src={getSpecIcon(seg.video)}
+                alt=""
+                className="absolute top-[2px] left-[2px] w-[15px] h-[15px] rounded-[15%] border border-black object-cover pointer-events-none"
+              />
+              {width > 50 && (
+                <div className="flex flex-col items-center justify-center h-full px-5 font-sans text-black pointer-events-none min-w-0 leading-tight">
+                  <span className="max-w-full text-[11px] font-bold truncate">
+                    {name}
+                  </span>
+                  <span className="text-[10px] font-bold opacity-70">
+                    {secToMmSs(seg.stop - seg.start)}
+                  </span>
+                </div>
+              )}
 
-              <div className="absolute top-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="absolute top-[2px] right-[2px] flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <CornerButton
                   tooltip={getLocalePhrase(
                     language,

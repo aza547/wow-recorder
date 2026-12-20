@@ -489,7 +489,6 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.KillVideoRedo]: '重做 (Ctrl+Shift+Z)',
   [Phrase.KillVideoZoomIn]: '放大 (Ctrl+滚轮)',
   [Phrase.KillVideoZoomOut]: '缩小 (Ctrl+滚轮)',
-  [Phrase.KillVideoTimelineHint]: '选中片段后按 Delete 键移除。Ctrl+D 复制视角。',
   [Phrase.Reset]: '重置',
   [Phrase.Render]: '渲染',
   [Phrase.Preparing]: '准备中',

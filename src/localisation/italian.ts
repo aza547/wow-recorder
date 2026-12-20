@@ -488,7 +488,6 @@ const ITALIAN: Translations = {
   [Phrase.KillVideoRedo]: 'Ripeti (Ctrl+Maiusc+Z)',
   [Phrase.KillVideoZoomIn]: 'Ingrandisci (Ctrl+Rotellina)',
   [Phrase.KillVideoZoomOut]: 'Riduci (Ctrl+Rotellina)',
-  [Phrase.KillVideoTimelineHint]: 'Seleziona una clip e premi Canc per rimuoverla. Ctrl+D duplica un punto di vista.',
   [Phrase.Reset]: 'Ripristina',
   [Phrase.Render]: 'Esegui rendering',
   [Phrase.Preparing]: 'Preparazione',

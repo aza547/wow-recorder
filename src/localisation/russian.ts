@@ -488,7 +488,6 @@ const RUSSIAN: Translations = {
   [Phrase.KillVideoRedo]: 'Повторить (Ctrl+Shift+Z)',
   [Phrase.KillVideoZoomIn]: 'Приблизить (Ctrl+колесо)',
   [Phrase.KillVideoZoomOut]: 'Отдалить (Ctrl+колесо)',
-  [Phrase.KillVideoTimelineHint]: 'Выберите клип и нажмите Delete, чтобы удалить его. Ctrl+D дублирует ракурс.',
   [Phrase.Reset]: 'Сбросить',
   [Phrase.Render]: 'Рендер',
   [Phrase.Preparing]: 'Подготовка',

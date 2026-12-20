@@ -488,7 +488,6 @@ enum Phrase {
   KillVideoRedo,
   KillVideoZoomIn,
   KillVideoZoomOut,
-  KillVideoTimelineHint,
   Preparing,
   CodecDescriptionH264,
   CodecDescriptionH265,
