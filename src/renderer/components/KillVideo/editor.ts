@@ -7,6 +7,7 @@ import {
 import {
   killVideoMusicClipFade,
   killVideoMusicEndFade,
+  killVideoMusicVolumeScale,
   killVideoSegmentFade,
   obsResolutions,
 } from 'main/constants';
@@ -83,7 +84,7 @@ export const getInitialState = (sources: RendererVideo[]): EditorState => {
     singleAudioPlayer: sources[0]?.player?._name || '',
     gameVolume: 1,
     gameMuted: false,
-    musicVolume: 0.5,
+    musicVolume: 0.2,
     musicMuted: false,
     fps: '60',
     resolution: '1920x1080',
@@ -220,8 +221,12 @@ export const getAudioSource = (
 export const getGameGain = (state: EditorState) =>
   state.gameMuted ? 0 : state.gameVolume;
 
+/**
+ * The music's gain: the slider, scaled down to sit under the game audio.
+ * Used for the preview and the render alike.
+ */
 export const getMusicGain = (state: EditorState) =>
-  state.musicMuted ? 0 : state.musicVolume;
+  state.musicMuted ? 0 : state.musicVolume * killVideoMusicVolumeScale;
 
 /**
  * Linear fade in and out at the ends of a span of the given length.

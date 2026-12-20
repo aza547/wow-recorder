@@ -14,6 +14,7 @@ import {
   Music,
   Redo2,
   Undo2,
+  Volume1,
   Volume2,
   VolumeX,
   ZoomIn,
@@ -25,7 +26,9 @@ import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { ScrollBar } from '../ScrollArea/ScrollArea';
 import { Button } from '../Button/Button';
-import Slider from '../Slider/Slider';
+import MuiSlider from '@mui/material/Slider';
+import { sliderBaseSx } from '../PlayerControls/PlayerControls';
+import { Popover, PopoverContent, PopoverTrigger } from '../Popover/Popover';
 import { secToMmSs } from '../../rendererutils';
 import { useClockTime } from './clock';
 import { EditorState, getClipEnd, getDuration, Selection } from './editor';
@@ -66,7 +69,7 @@ const scrollbarGap = 10;
 
 // The line between rows, on both the labels and the tracks.
 const rowBorder = 'border-t border-white/10';
-const headerWidth = 210;
+const headerWidth = 120;
 const rulerHeight = 28;
 
 const trackHeights = {
@@ -78,78 +81,94 @@ const trackHeights = {
 // Tick intervals to choose from, in seconds.
 const tickIntervals = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
 
+interface TrackVolumeProps {
+  value: number; // 0 to 1.
+  muted: boolean;
+  onChange: (value: number) => void;
+  onCommit: () => void; // A finished drag, one undo step.
+  onToggleMute: () => void;
+}
+
 /**
- * The label of a track, on the left of the timeline.
+ * A track's volume: an icon showing the level, which opens a popover with
+ * the slider and a mute button.
+ */
+const TrackVolume = (props: TrackVolumeProps) => {
+  const { value, muted, onChange, onCommit, onToggleMute } = props;
+  const percent = Math.round(value * 100);
+  const silent = muted || percent === 0;
+
+  let icon = <Volume2 size={18} />;
+  if (silent) icon = <VolumeX size={18} />;
+  else if (value < 0.5) icon = <Volume1 size={18} />;
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className={[
+            'p-1 rounded hover:bg-white/10',
+            silent ? 'text-red-400' : 'text-foreground-lighter',
+          ].join(' ')}
+        >
+          {icon}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        side="right"
+        align="center"
+        className="w-auto min-w-0 px-2 py-1 border-white/15 shadow-lg shadow-black/60"
+      >
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={onToggleMute}
+            className={[
+              'p-1 rounded hover:bg-white/10',
+              muted ? 'text-red-400' : 'text-foreground-lighter',
+            ].join(' ')}
+          >
+            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+          </button>
+          {/* Styled like the preview's own volume slider. */}
+          <MuiSlider
+            sx={{ mx: 1, width: '80px', ...sliderBaseSx }}
+            value={muted ? 0 : percent}
+            disabled={muted}
+            onChange={(_event, v) => {
+              if (typeof v === 'number') onChange(v / 100);
+            }}
+            onChangeCommitted={onCommit}
+          />
+          <span className="w-8 text-right text-[10px] font-mono text-foreground-lighter">
+            {percent}%
+          </span>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
+/**
+ * The label on the left of a track, with its volume if it has one.
  */
 const TrackHeader = (props: {
   icon: ReactNode;
   label: string;
   height: number;
-  children?: ReactNode;
-  muted?: boolean;
-  onToggleMute?: () => void;
-  language: Language;
+  volume?: TrackVolumeProps;
 }) => {
-  const { icon, label, height, children, muted, onToggleMute, language } =
-    props;
+  const { icon, label, height, volume } = props;
 
   return (
     <div
-      className={`flex flex-col justify-center gap-1 px-3 ${rowBorder}`}
+      className={`flex items-center gap-2 px-3 text-foreground-lighter ${rowBorder}`}
       style={{ height }}
     >
-      <div className="flex items-center gap-2 text-foreground-lighter">
-        {icon}
-        <span className="text-xs font-semibold flex-1 truncate">{label}</span>
-        {onToggleMute && (
-          <Tooltip
-            content={getLocalePhrase(
-              language,
-              muted ? Phrase.KillVideoUnmuteTrack : Phrase.KillVideoMuteTrack,
-            )}
-          >
-            <button
-              type="button"
-              onClick={onToggleMute}
-              className={[
-                'p-1 rounded hover:bg-white/10',
-                muted ? 'text-red-400' : 'text-foreground-lighter',
-              ].join(' ')}
-            >
-              {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-            </button>
-          </Tooltip>
-        )}
-      </div>
-      {children}
-    </div>
-  );
-};
-
-/**
- * A volume control for a track header. Dragging it is one undo step.
- */
-const TrackVolume = (props: {
-  value: number;
-  onChange: (value: number) => void;
-  onCommit: () => void;
-}) => {
-  const { value, onChange, onCommit } = props;
-
-  return (
-    <div className="flex items-center gap-2">
-      <Slider
-        value={[Math.round(value * 100)]}
-        min={0}
-        max={100}
-        step={1}
-        withTooltip={false}
-        onValueChange={([v]) => onChange(v / 100)}
-        onValueCommit={onCommit}
-      />
-      <span className="w-8 text-right text-[10px] font-mono text-foreground-lighter">
-        {Math.round(value * 100)}%
-      </span>
+      {icon}
+      <span className="text-xs font-semibold flex-1 truncate">{label}</span>
+      {volume && <TrackVolume {...volume} />}
     </div>
   );
 };
@@ -402,16 +421,14 @@ const KillVideoTimeline = (props: KillVideoTimelineProps) => {
       icon={<AudioLines size={14} />}
       label={getLocalePhrase(language, Phrase.KillVideoGameAudioTrack)}
       height={trackHeights.game}
-      muted={state.gameMuted}
-      onToggleMute={() => apply((s) => ({ ...s, gameMuted: !s.gameMuted }))}
-      language={language}
-    >
-      <TrackVolume
-        value={state.gameVolume}
-        onChange={(v) => preview((s) => ({ ...s, gameVolume: v }))}
-        onCommit={commit}
-      />
-    </TrackHeader>
+      volume={{
+        value: state.gameVolume,
+        muted: state.gameMuted,
+        onChange: (v) => preview((s) => ({ ...s, gameVolume: v })),
+        onCommit: commit,
+        onToggleMute: () => apply((s) => ({ ...s, gameMuted: !s.gameMuted })),
+      }}
+    />
   );
 
   return (
@@ -474,25 +491,21 @@ const KillVideoTimeline = (props: KillVideoTimelineProps) => {
             icon={<Clapperboard size={14} />}
             label={getLocalePhrase(language, Phrase.KillVideoViewpointsTrack)}
             height={trackHeights.viewpoints}
-            language={language}
           />
           {gameHeader}
           <TrackHeader
             icon={<Music size={14} />}
             label={getLocalePhrase(language, Phrase.KillVideoMusicTrack)}
             height={trackHeights.music}
-            muted={state.musicMuted}
-            onToggleMute={() =>
-              apply((s) => ({ ...s, musicMuted: !s.musicMuted }))
-            }
-            language={language}
-          >
-            <TrackVolume
-              value={state.musicVolume}
-              onChange={(v) => preview((s) => ({ ...s, musicVolume: v }))}
-              onCommit={commit}
-            />
-          </TrackHeader>
+            volume={{
+              value: state.musicVolume,
+              muted: state.musicMuted,
+              onChange: (v) => preview((s) => ({ ...s, musicVolume: v })),
+              onCommit: commit,
+              onToggleMute: () =>
+                apply((s) => ({ ...s, musicMuted: !s.musicMuted })),
+            }}
+          />
           <div className={rowBorder} style={{ height: scrollbarGap }} />
         </div>
 

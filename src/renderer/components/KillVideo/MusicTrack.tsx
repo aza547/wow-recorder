@@ -39,6 +39,14 @@ type DragMode = 'move' | 'start' | 'end' | 'slip';
 
 const musicColor = '#bb4220';
 
+// Longest song name shown on a clip. The full name is in the description.
+const maxNameLength = 20;
+
+const shortenName = (name: string) =>
+  name.length > maxNameLength
+    ? `${name.slice(0, maxNameLength).trimEnd()}…`
+    : name;
+
 /**
  * One music clip: the trimmed part of a song, with its waveform.
  */
@@ -127,13 +135,15 @@ const MusicClipBlock = (props: {
             </div>
 
             {width > 60 && (
-              <div className="absolute top-0.5 left-1.5 right-8 flex items-center gap-1 text-white pointer-events-none min-w-0">
+              // One size and line height for the icon and both texts, so
+              // they sit on the same line.
+              <div className="absolute top-1 left-1.5 right-8 flex items-center gap-1.5 h-3.5 text-[11px] leading-none text-white pointer-events-none min-w-0">
                 <Music size={11} className="flex-shrink-0" />
-                <span className="text-[11px] font-semibold truncate drop-shadow">
-                  {clip.name}
+                <span className="font-semibold truncate drop-shadow">
+                  {shortenName(clip.name)}
                 </span>
                 {width > 160 && (
-                  <span className="text-[10px] font-mono text-white/70 whitespace-nowrap">
+                  <span className="ml-auto font-mono text-white/70 whitespace-nowrap drop-shadow">
                     {secToMmSs(clip.songStart)}–{secToMmSs(clip.songStop)}
                   </span>
                 )}
