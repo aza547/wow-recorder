@@ -698,8 +698,8 @@ const buildKillVideoMetadata = (
   //   07:41 - Rubiscodrage (Devastation)
   //
   //   Music:
-  //   00:00 - Song One
-  //   03:12 - Song Two
+  //   Song One
+  //   Song Two
 
   if (initial.start) {
     // All modern videos have this. It is possible legacy videos might not.
@@ -725,14 +725,15 @@ const buildKillVideoMetadata = (
   });
 
   if (music.length > 0) {
-    // Handy for crediting the songs when uploading somewhere.
+    // Handy for crediting the songs when uploading somewhere. No times:
+    // YouTube would read timestamped lines as a second set of chapters.
     final.tag += '\n\nMusic:';
 
     [...music]
       .sort((a, b) => a.start - b.start)
       .forEach((clip) => {
         const name = path.basename(clip.path, path.extname(clip.path));
-        final.tag += `\n${secToMmSs(clip.start)} - ${name}`;
+        final.tag += `\n${name}`;
       });
   }
 
