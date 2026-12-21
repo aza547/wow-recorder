@@ -171,7 +171,7 @@ const CloudSettings = (props: IProps) => {
             )}
             side="top"
           >
-            <Info size={20} className="inline-flex ml-2" />
+            <Info size={20} className="inline-flex ml-2 shrink-0" />
           </Tooltip>
         </Label>
         <div className="flex h-10 items-center">
@@ -801,14 +801,6 @@ const CloudSettings = (props: IProps) => {
         </div>
 
         <div className="flex flex-row gap-x-6">
-          {getSwitchForm(
-            'cloudUploadCalibrationChamber',
-            Phrase.UploadCalibrationChamberLabel,
-            true,
-          )}
-        </div>
-
-        <div className="flex flex-row gap-x-6">
           {getSwitchForm('cloudUploadDungeons', Phrase.UploadMythicPlusLabel)}
           {getMinKeystoneLevelField()}
         </div>
@@ -830,6 +822,10 @@ const CloudSettings = (props: IProps) => {
 
         <div className="flex flex-row gap-x-6">
           {getSwitchForm('manualRecordUpload', Phrase.ManualRecordUploadLabel)}
+          {getSwitchForm(
+            'cloudUploadCalibrationChamber',
+            Phrase.UploadCalibrationChamberLabel,
+          )}
           {getSwitchForm('cloudUploadClips', Phrase.UploadClipsLabel)}
         </div>
       </>
