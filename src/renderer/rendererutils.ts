@@ -768,9 +768,9 @@ const mapStringToEncoder = (enc: string): Encoder => {
   return { name, value, type };
 };
 
-const pathSelect = async (): Promise<string> => {
+const pathSelect = async (defaultPath?: string): Promise<string> => {
   const ipc = window.electron.ipcRenderer;
-  const path = await ipc.invoke('selectPath', []);
+  const path = await ipc.invoke('selectPath', [defaultPath]);
   return path;
 };
 

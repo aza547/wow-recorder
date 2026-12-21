@@ -96,7 +96,7 @@ const GeneralSettings: React.FC<IProps> = (props: IProps) => {
   };
 
   const setStoragePath = async () => {
-    const newPath = await pathSelect();
+    const newPath = await pathSelect(config.storagePath);
 
     if (newPath === '') {
       return;
@@ -165,7 +165,7 @@ const GeneralSettings: React.FC<IProps> = (props: IProps) => {
       return;
     }
 
-    const newPath = await pathSelect();
+    const newPath = await pathSelect(config.bufferStoragePath);
 
     if (newPath === '') {
       return;
