@@ -7,10 +7,10 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from './components/Dialog/Dialog';
-import { getKillVideoSources, getVideoGroup } from './rendererutils';
-import KillVideoEditor from './components/KillVideo/KillVideoEditor';
-import { Tooltip } from './components/Tooltip/Tooltip';
+} from '../Dialog/Dialog';
+import { getKillVideoSources, getVideoGroup } from '../../rendererutils';
+import KillVideoEditor from './KillVideoEditor';
+import { Tooltip } from '../Tooltip/Tooltip';
 import { Info } from 'lucide-react';
 
 interface IProps {

@@ -62,7 +62,7 @@ import VideoChat from './VideoChat';
 import ConfirmChatNamePrompt from './ConfirmChatNamePrompt';
 import LockDialog from './LockDialog';
 import TagDialog from './TagDialog';
-import KillVideoDialog from './KillVideoDialog';
+import KillVideoDialog from './components/KillVideo/KillVideoDialog';
 import useVideoActions from './useVideoActions';
 import CircularProgress from '@mui/material/CircularProgress';
 
