@@ -2,7 +2,10 @@ import VideoProcessQueue from '../main/VideoProcessQueue';
 import Combatant from '../main/Combatant';
 import CombatLogWatcher from './CombatLogWatcher';
 import ConfigService from '../config/ConfigService';
-import { instanceDifficulty } from '../main/constants';
+import {
+  calibrationChamberEncounters,
+  instanceDifficulty,
+} from '../main/constants';
 import Recorder from '../main/Recorder';
 import {
   Flavour,
@@ -213,8 +216,12 @@ export default abstract class LogHandler {
     }
 
     const result = Boolean(parseInt(line.arg(5), 10));
+    const encounterID = parseInt(line.arg(1), 10);
 
-    if (result) {
+    const isCalibrationChamber =
+      calibrationChamberEncounters.includes(encounterID);
+
+    if (result && !isCalibrationChamber) {
       const overrun = ConfigService.getInstance().get<number>('raidOverrun');
       LogHandler.activity.overrun = overrun;
     }
@@ -298,10 +305,17 @@ export default abstract class LogHandler {
   protected static async startActivity(activity: Activity) {
     const { category } = activity;
 
+    // Calibration chamber is controlled by its own setting, already checked
+    // before we get here, so ignore whether raids are enabled.
+    const isCalibrationChamber =
+      activity instanceof RaidEncounter &&
+      calibrationChamberEncounters.includes(activity.encounterID);
+
     // Can't invoke manual without it being enabled, other than save replay
     // buffer, which we explicitly want to allow.
     const allowed =
       category === VideoCategory.Manual ||
+      isCalibrationChamber ||
       allowRecordCategory(ConfigService.getInstance(), category);
 
     if (!allowed) {
@@ -409,7 +423,13 @@ export default abstract class LogHandler {
       const { duration } = metadata;
       const suffix = lastActivity.getFileName();
 
-      if (lastActivity.category === VideoCategory.Raids) {
+      const isRaidEncounter = lastActivity.category === VideoCategory.Raids;
+
+      const isCalibrationChamber =
+        metadata.encounterID &&
+        calibrationChamberEncounters.includes(metadata.encounterID);
+
+      if (isRaidEncounter && !isCalibrationChamber) {
         const minDuration = cfg.get<number>('minEncounterDuration');
         const notLongEnough = duration < minDuration;
 

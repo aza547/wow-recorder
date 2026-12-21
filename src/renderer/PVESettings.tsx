@@ -46,6 +46,7 @@ const PVESettings = (props: IProps) => {
       recordDungeons: config.recordDungeons,
       recordChallengeModes: config.recordChallengeModes,
       recordCurrentRaidEncountersOnly: config.recordCurrentRaidEncountersOnly,
+      recordCalibrationChamber: config.recordCalibrationChamber,
     };
 
     // Only set these if they are valid values. We allow -1 set in the
@@ -77,6 +78,7 @@ const PVESettings = (props: IProps) => {
     config.recordChallengeModes,
     config.recordRaids,
     config.recordCurrentRaidEncountersOnly,
+    config.recordCalibrationChamber,
   ]);
 
   const getSwitch = (
@@ -160,6 +162,45 @@ const PVESettings = (props: IProps) => {
             'recordCurrentRaidEncountersOnly',
             setRecordCurrentRaidEncountersOnly,
           )}
+        </div>
+      </div>
+    );
+  };
+
+  const setRecordCalibrationChamber = (checked: boolean) => {
+    setConfig((prevState) => {
+      return {
+        ...prevState,
+        recordCalibrationChamber: checked,
+      };
+    });
+  };
+
+  const getRecordCalibrationChamberRow = () => {
+    return (
+      <div className="flex flex-row gap-x-6">
+        <div className="flex flex-col">
+          <Label
+            htmlFor="recordCalibrationChamber"
+            className="flex items-center whitespace-nowrap"
+          >
+            {getLocalePhrase(
+              appState.language,
+              Phrase.RecordCalibrationChamberLabel,
+            )}
+            <Tooltip
+              content={getLocalePhrase(
+                appState.language,
+                configSchema.recordCalibrationChamber.description,
+              )}
+              side="top"
+            >
+              <Info size={20} className="inline-flex ml-2" />
+            </Tooltip>
+          </Label>
+          <div className="flex h-10 items-center">
+            {getSwitch('recordCalibrationChamber', setRecordCalibrationChamber)}
+          </div>
         </div>
       </div>
     );
@@ -514,6 +555,8 @@ const PVESettings = (props: IProps) => {
         {getRaidOverrunField()}
         {getMinRaidDifficultySelect()}
       </div>
+
+      {getRecordCalibrationChamberRow()}
 
       <div className="flex flex-col gap-y-2">
         <div className="flex flex-row gap-x-6">

@@ -1,8 +1,5 @@
 import CloudClient from 'storage/CloudClient';
-import {
-  calibrationChamberEncounters,
-  currentRetailEncounters,
-} from './constants';
+import { currentRetailEncounters } from './constants';
 
 /**
  * Caches the list of current retail raid encounter IDs, fetched from the WCR
@@ -13,10 +10,6 @@ import {
  * checking an encounter never waits on or triggers a network request. The
  * timer counts from when each client started rather than a fixed time of
  * day, so requests are spread out across clients.
- *
- * Calibration chamber encounters are always treated as current. They are
- * compiled into the client rather than fetched, as they are not expected to
- * change.
  */
 export default class CurrentEncounters {
   /**
@@ -44,10 +37,6 @@ export default class CurrentEncounters {
 
   private encounters = new Set<number>(currentRetailEncounters);
 
-  private static readonly calibrationChamber = new Set<number>(
-    calibrationChamberEncounters,
-  );
-
   /**
    * Whether the refresh timer has been started. Guards against starting it
    * twice, as the retail log handler is recreated on reconfigure.
@@ -68,13 +57,10 @@ export default class CurrentEncounters {
 
   /**
    * Check if an encounter is part of current retail content, using the cached
-   * list, or is a calibration chamber encounter.
+   * list.
    */
   public isCurrent(encounterID: number): boolean {
-    return (
-      this.encounters.has(encounterID) ||
-      CurrentEncounters.calibrationChamber.has(encounterID)
-    );
+    return this.encounters.has(encounterID);
   }
 
   /**

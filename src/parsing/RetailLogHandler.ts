@@ -7,6 +7,7 @@ import {
   instanceDifficulty,
   retailBattlegrounds,
   retailUniqueSpecSpells,
+  calibrationChamberEncounters,
 } from '../main/constants';
 
 import ArenaMatch from '../activitys/ArenaMatch';
@@ -297,6 +298,22 @@ export default class RetailLogHandler extends LogHandler {
     }
 
     if (!LogHandler.activity) {
+      const isCalibrationChamber =
+        calibrationChamberEncounters.includes(encounterID);
+
+      if (isCalibrationChamber) {
+        const recordCalibrationChamber =
+          ConfigService.getInstance().get<boolean>('recordCalibrationChamber');
+
+        if (!recordCalibrationChamber) {
+          console.info('[RetailLogHandler] Not recording calibration chamber');
+          return;
+        }
+
+        await super.handleEncounterStartLine(line, Flavour.Retail);
+        return;
+      }
+
       const currentRaidOnly = ConfigService.getInstance().get<boolean>(
         'recordCurrentRaidEncountersOnly',
       );

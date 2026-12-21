@@ -29,7 +29,10 @@ import {
 import { getKillVideoFilter, getKillVideoInputs } from './killVideoGraph';
 import CloudClient from '../storage/CloudClient';
 import CurrentEncounters from './CurrentEncounters';
-import { categoryRecordingSettings } from './constants';
+import {
+  calibrationChamberEncounters,
+  categoryRecordingSettings,
+} from './constants';
 import { VideoCategory } from '../types/VideoCategory';
 import { send } from './main';
 import ffmpeg from 'fluent-ffmpeg';
@@ -84,6 +87,23 @@ const shouldUpload = (cfg: ConfigService, metadata: Metadata) => {
     const uploadClips = cfg.get<boolean>('cloudUploadClips');
     console.info('[configUtils] Upload clip?', uploadClips);
     return uploadClips;
+  }
+
+  if (
+    category === VideoCategory.Raids &&
+    metadata.encounterID &&
+    calibrationChamberEncounters.includes(metadata.encounterID)
+  ) {
+    const uploadCalibrationChamber = cfg.get<boolean>(
+      'cloudUploadCalibrationChamber',
+    );
+
+    console.info(
+      '[configUtils] Upload calibration chamber?',
+      uploadCalibrationChamber,
+    );
+
+    return uploadCalibrationChamber;
   }
 
   const categoryConfig = categoryRecordingSettings[category];
