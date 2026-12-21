@@ -210,18 +210,24 @@ export const populateKillVideoCell = (
   return (
     <Box className="inline-flex">
       <Tooltip content={tooltip}>
-        <Button
-          variant="ghost"
-          size="xs"
-          disabled={disabled}
-          onClick={(event) => {
-            stopPropagation(event);
-            setKillVideoDialogVideoTargetId(video.uniqueId);
-            setDialog(DialogType.KILL);
-          }}
-        >
-          <Clapperboard size={18} />
-        </Button>
+        {/*
+          A disabled button gets no mouse events, so it could never show
+          why it's disabled. The wrapper takes the hover instead.
+        */}
+        <span className={disabled ? 'cursor-not-allowed' : undefined}>
+          <Button
+            variant="ghost"
+            size="xs"
+            disabled={disabled}
+            onClick={(event) => {
+              stopPropagation(event);
+              setKillVideoDialogVideoTargetId(video.uniqueId);
+              setDialog(DialogType.KILL);
+            }}
+          >
+            <Clapperboard size={18} />
+          </Button>
+        </span>
       </Tooltip>
     </Box>
   );
@@ -324,7 +330,7 @@ export const populateViewpointCell = (
   }
 
   if (playerName === 'WCR Multipov Name') {
-    playerName = 'Multiview';
+    playerName = 'Multi-viewpoint';
     playerClassColor = '#bb4420';
     specIcon = wcrIcon;
   }

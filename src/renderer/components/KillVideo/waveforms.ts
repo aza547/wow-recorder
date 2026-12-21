@@ -94,6 +94,11 @@ const getPeaks = (buffer: AudioBuffer) => {
 export const loadMusicFile = async (file: File): Promise<MusicClip | null> => {
   if (!isMusicFile(file)) return null;
 
+  // Files with no path on disk, like those dragged from a browser, can be
+  // previewed but not read by ffmpeg, so the render would silently drop them.
+  const filePath = ipc.getPathForFile(file);
+  if (!filePath) return null;
+
   const context = new AudioContext();
 
   try {
@@ -103,7 +108,7 @@ export const loadMusicFile = async (file: File): Promise<MusicClip | null> => {
 
     return {
       id: newId(),
-      path: ipc.getPathForFile(file),
+      path: filePath,
       name: file.name.slice(0, dot),
       url: URL.createObjectURL(file),
       songDuration: buffer.duration,

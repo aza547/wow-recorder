@@ -891,7 +891,7 @@ export default class VideoProcessQueue {
     const videoDate = video.start ?? video.mtime;
 
     let videoName = getOBSFormattedDate(new Date(videoDate));
-    videoName += ` - Multiview`;
+    videoName += ` - Multi-viewpoint`;
 
     // We checked earlier that segments isn't empty so not
     // worrying about checking for undefined here.

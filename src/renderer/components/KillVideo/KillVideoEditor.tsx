@@ -319,7 +319,7 @@ const KillVideoEditor = (props: IProps) => {
     const options = Object.keys(obsResolutions);
 
     return renderSetting(
-      getLocalePhrase(language, Phrase.CanvasResolutionLabel),
+      getLocalePhrase(language, Phrase.KillVideoResolutionLabel),
       <Select
         value={state.resolution}
         onValueChange={(value) =>

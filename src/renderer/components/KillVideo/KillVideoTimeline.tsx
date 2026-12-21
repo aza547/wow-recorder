@@ -26,8 +26,7 @@ import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { ScrollBar } from '../ScrollArea/ScrollArea';
 import { Button } from '../Button/Button';
-import MuiSlider from '@mui/material/Slider';
-import { sliderBaseSx } from '../PlayerControls/PlayerControls';
+import Slider from '../Slider/Slider';
 import { Popover, PopoverContent, PopoverTrigger } from '../Popover/Popover';
 import { secToMmSs } from '../../rendererutils';
 import { useClockTime } from './clock';
@@ -131,17 +130,21 @@ const TrackVolume = (props: TrackVolumeProps) => {
           >
             {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
           </button>
-          {/* Styled like the preview's own volume slider. */}
-          <MuiSlider
-            sx={{ mx: 1, width: '80px', ...sliderBaseSx }}
-            value={muted ? 0 : percent}
-            disabled={muted}
-            onChange={(_event, v) => {
-              if (typeof v === 'number') onChange(v / 100);
-            }}
-            onChangeCommitted={onCommit}
-          />
-          <span className="w-8 text-right text-[10px] font-mono text-foreground-lighter">
+          <div className="w-[72px] mx-2">
+            <Slider
+              value={[muted ? 0 : percent]}
+              min={0}
+              max={100}
+              step={1}
+              withTooltip={false}
+              disabled={muted}
+              // The popover is a card, the same colour as the default track.
+              trackClassName="bg-white/15"
+              onValueChange={([v]) => onChange(v / 100)}
+              onValueCommit={onCommit}
+            />
+          </div>
+          <span className="w-7 text-[10px] font-mono text-foreground-lighter">
             {percent}%
           </span>
         </div>

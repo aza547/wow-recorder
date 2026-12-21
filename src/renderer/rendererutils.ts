@@ -1202,7 +1202,7 @@ const findClipParent = (
   videos: RendererVideo[],
 ): RendererVideo | undefined => {
   if (clip.player?._GUID === 'WCR MultiPov GUID') {
-    // Multiview videos are clips and we might be able to handle them but I
+    // Multi-viewpoint videos are clips and we might be able to handle them but I
     // can't be bothered with the headache for now.
     return undefined;
   }

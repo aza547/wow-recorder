@@ -81,7 +81,8 @@ export const getInitialState = (sources: RendererVideo[]): EditorState => {
     })),
     music: [],
     singleAudio: false,
-    singleAudioPlayer: sources[0]?.player?._name || '',
+    // Keyed the same way as getSegmentPlayers, so it's always one of them.
+    singleAudioPlayer: sources[0]?.player?._name || sources[0]?.videoName || '',
     gameVolume: 1,
     gameMuted: false,
     musicVolume: 0.2,
@@ -176,6 +177,12 @@ export const moveBoundary = (
 
   const min = left.start + minSegmentDuration;
   const max = right.stop - minSegmentDuration;
+
+  // Both too short to have the minimum, as can happen splitting a short
+  // fight many ways. Moving the boundary would push it past the far end of
+  // one of them.
+  if (max < min) return segments;
+
   const boundary = Math.max(min, Math.min(time, max));
 
   const next = [...segments];

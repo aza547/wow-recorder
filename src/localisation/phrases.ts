@@ -480,6 +480,7 @@ enum Phrase {
   KillVideoViewpointsTrack,
   KillVideoGameAudioTrack,
   KillVideoMusicTrack,
+  KillVideoResolutionLabel,
   KillVideoWaveformCloud,
   KillVideoWaveformError,
   KillVideoUndo,
