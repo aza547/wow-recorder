@@ -108,75 +108,67 @@ const MusicClipBlock = (props: {
         className="absolute top-1 bottom-1 px-px"
         style={{ left: clip.start * pps, width }}
       >
-        <Tooltip
-          content={getLocalePhrase(language, Phrase.KillVideoMusicDragHint)}
-          // The clip takes presses itself, to drag.
-          interactiveTrigger
+        <div
+          className={[
+            'group relative h-full rounded-md overflow-hidden select-none border-2',
+            dragMode === 'move' ? 'cursor-grabbing' : 'cursor-grab',
+            selected ? 'border-white' : 'border-transparent',
+            muted ? 'opacity-30' : '',
+          ].join(' ')}
+          style={{ backgroundColor: `${musicColor}40` }}
+          onMouseDown={(e) => onDragStart(e, e.altKey ? 'slip' : 'move')}
         >
-          <div
-            className={[
-              'group relative h-full rounded-md overflow-hidden select-none border-2',
-              dragMode === 'move' ? 'cursor-grabbing' : 'cursor-grab',
-              selected ? 'border-white' : 'border-transparent',
-              muted ? 'opacity-30' : '',
-            ].join(' ')}
-            style={{ backgroundColor: `${musicColor}40` }}
-            onMouseDown={(e) => onDragStart(e, e.altKey ? 'slip' : 'move')}
-          >
-            <div className="absolute inset-0">
-              <Waveform
-                peaks={clip.peaks}
-                from={clip.songStart}
-                to={clip.songStop}
-                color={musicColor}
-                gain={muted ? 1 : gain}
-                envelope={envelope}
-              />
-            </div>
-
-            {width > 60 && (
-              // One size and line height for the icon and both texts, so
-              // they sit on the same line.
-              <div className="absolute top-1 left-1.5 right-8 flex items-center gap-1.5 h-3.5 text-[11px] leading-none text-white pointer-events-none min-w-0">
-                <Music size={11} className="flex-shrink-0" />
-                <span className="font-semibold truncate drop-shadow">
-                  {shortenName(clip.name)}
-                </span>
-                {width > 160 && (
-                  <span className="ml-auto font-mono text-white/70 whitespace-nowrap drop-shadow">
-                    {secToMmSs(clip.songStart)}–{secToMmSs(clip.songStop)}
-                  </span>
-                )}
-              </div>
-            )}
-
-            <Tooltip
-              content={getLocalePhrase(language, Phrase.KillVideoRemove)}
-            >
-              <button
-                type="button"
-                className="absolute top-1 right-1 p-0.5 rounded bg-black/50 text-white hover:bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity"
-                onMouseDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onRemove();
-                }}
-              >
-                <X size={12} />
-              </button>
-            </Tooltip>
-
-            {/* Trim handles */}
-            <div
-              className="absolute left-0 top-0 bottom-0 w-2 cursor-ew-resize hover:bg-white/30"
-              onMouseDown={(e) => onDragStart(e, 'start')}
-            />
-            <div
-              className="absolute right-0 top-0 bottom-0 w-2 cursor-ew-resize hover:bg-white/30"
-              onMouseDown={(e) => onDragStart(e, 'end')}
+          <div className="absolute inset-0">
+            <Waveform
+              peaks={clip.peaks}
+              from={clip.songStart}
+              to={clip.songStop}
+              color={musicColor}
+              gain={muted ? 1 : gain}
+              envelope={envelope}
             />
           </div>
-        </Tooltip>
+
+          {width > 60 && (
+            // One size and line height for the icon and both texts, so
+            // they sit on the same line.
+            <div className="absolute top-1 left-1.5 right-8 flex items-center gap-1.5 h-3.5 text-[11px] leading-none text-white pointer-events-none min-w-0">
+              <Music size={11} className="flex-shrink-0" />
+              <span className="font-semibold truncate drop-shadow">
+                {shortenName(clip.name)}
+              </span>
+              {width > 160 && (
+                <span className="ml-auto font-mono text-white/70 whitespace-nowrap drop-shadow">
+                  {secToMmSs(clip.songStart)}–{secToMmSs(clip.songStop)}
+                </span>
+              )}
+            </div>
+          )}
+
+          <Tooltip content={getLocalePhrase(language, Phrase.KillVideoRemove)}>
+            <button
+              type="button"
+              className="absolute top-1 right-1 p-0.5 rounded bg-black/50 text-white hover:bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity"
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onRemove();
+              }}
+            >
+              <X size={12} />
+            </button>
+          </Tooltip>
+
+          {/* Trim handles */}
+          <div
+            className="absolute left-0 top-0 bottom-0 w-2 cursor-ew-resize hover:bg-white/30"
+            onMouseDown={(e) => onDragStart(e, 'start')}
+          />
+          <div
+            className="absolute right-0 top-0 bottom-0 w-2 cursor-ew-resize hover:bg-white/30"
+            onMouseDown={(e) => onDragStart(e, 'end')}
+          />
+        </div>
       </div>
     </>
   );

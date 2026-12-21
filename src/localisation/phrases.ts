@@ -475,7 +475,6 @@ enum Phrase {
   KillVideoDuplicate,
   KillVideoDuplicateTooShort,
   KillVideoMusicDropHint,
-  KillVideoMusicDragHint,
   KillVideoMusicInvalid,
   KillVideoViewpointsTrack,
   KillVideoGameAudioTrack,
