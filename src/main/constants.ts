@@ -391,6 +391,31 @@ const currentRetailEncounters = [
   9999, // Saves having to update the test button data.
 ];
 
+const calibrationChamberEncounters = [
+  3741, // "1 Enemy, 2 Minutes"
+  3728, // "1 Enemy, 5 Minutes"
+
+  3746, // "2 Enemies, 2 Minutes, Spread"
+  3742, // "2 Enemies, 2 Minutes, Stacked"
+  3737, // "2 Enemies, 5 Minutes, Spread"
+  3729, // "2 Enemies, 5 Minutes, Stacked"
+
+  3747, // "3 Enemies, 2 Minutes, Spread"
+  3743, // "3 Enemies, 2 Minutes, Stacked"
+  3730, // "3 Enemies, 5 Minutes, Stacked"
+  3738, // "3 Enemies, 5 Minutes, Spread"
+
+  3748, // "5 Enemies, 2 Minutes, Spread"
+  3744, // "5 Enemies, 2 Minutes, Stacked"
+  3739, // "5 Enemies, 5 Minutes, Spread"
+  3731, // "5 Enemies, 5 Minutes, Stacked"
+
+  3732, // "8 Enemies, 5 Minutes, Stacked"
+  3740, // "8 Enemies, 5 Minutes, Spread"
+  3745, // "8 Enemies, 2 Minutes, Stacked"
+  3749, // "8 Enemies, 2 Minutes, Spread"
+];
+
 /**
  * List of raids and their encounters
  * This is used to figure out the raid name of a given encounter as that
@@ -2073,6 +2098,7 @@ export {
   WoWClassColor,
   scrollBarSx,
   currentRetailEncounters,
+  calibrationChamberEncounters,
   mopChallengeModes,
   mopChallengeModesTimers,
   wowInstallSearchPaths,
