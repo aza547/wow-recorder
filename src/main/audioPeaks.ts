@@ -4,9 +4,10 @@ import path from 'path';
 import { ffmpegPathAbs } from './VideoProcessQueue';
 import { killVideoPeaksPerSecond } from './constants';
 
-// Decoding audio still means reading the whole recording from disk, so don't
-// hammer it with one ffmpeg per viewpoint all at once.
-const maxConcurrent = 2;
+// Each waveform is its own ffmpeg process. They only decode the audio, so
+// running many at once is fine, but cap it in case a raid has lots of
+// viewpoints.
+const maxConcurrent = 10;
 let running = 0;
 const waiting: Array<() => void> = [];
 
@@ -54,9 +55,21 @@ export const getAudioPeaks = async (
   }
 
   await acquire();
+  console.info('[AudioPeaks] Loading waveform for', videoPath);
+  const started = Date.now();
 
   try {
-    return await decodePeaks(videoPath);
+    const peaks = await decodePeaks(videoPath);
+
+    if (peaks) {
+      console.info(
+        '[AudioPeaks] Loaded waveform for',
+        videoPath,
+        `in ${Date.now() - started}ms`,
+      );
+    }
+
+    return peaks;
   } finally {
     release();
   }
@@ -119,6 +132,13 @@ const decodePeaks = (videoPath: string): Promise<number[] | null> => {
     });
 
     proc.on('close', (code) => {
+      if (code !== 0 && /matches no streams/i.test(stderr)) {
+        // The recording has no audio track: a flat line, not a failure.
+        console.info('[AudioPeaks] No audio track in', videoPath);
+        resolve([]);
+        return;
+      }
+
       if (code !== 0) {
         console.error('[AudioPeaks] ffmpeg failed', videoPath, code, stderr);
         resolve(null);

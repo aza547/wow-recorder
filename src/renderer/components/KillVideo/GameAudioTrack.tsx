@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { AudioWaveform, CloudOff } from 'lucide-react';
+import { AudioWaveform, CloudOff, Loader2 } from 'lucide-react';
 import { RendererVideo } from 'main/types';
 import { killVideoSegmentFade } from 'main/constants';
 import { getLocalePhrase } from 'localisation/translations';
@@ -60,7 +60,16 @@ const AudioBlock = (props: {
       />
     );
   } else if (waveform.status === 'loading') {
-    content = <div className="w-full h-full animate-pulse bg-white/5" />;
+    // A pulse in the player's colour with a spinner, so it reads as on its
+    // way rather than silent.
+    content = (
+      <div
+        className="flex items-center justify-center w-full h-full animate-pulse"
+        style={{ color: `${color}cc`, backgroundColor: `${color}14` }}
+      >
+        <Loader2 size={16} className="animate-spin" />
+      </div>
+    );
   } else {
     const cloud = waveform.status === 'cloud';
 

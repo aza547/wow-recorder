@@ -63,11 +63,15 @@ const Waveform = (props: WaveformProps) => {
     context.clearRect(0, 0, width, height);
     context.fillStyle = color;
 
-    const span = to - from;
-    if (span <= 0 || peaks.length < 1) return;
-
     const middle = height / 2;
     const barWidth = Math.max(1, Math.round(scale));
+
+    // A flat line along the middle, so silence (or no audio at all) still
+    // shows as a waveform rather than nothing.
+    context.fillRect(0, middle - barWidth / 2, width, barWidth);
+
+    const span = to - from;
+    if (span <= 0 || peaks.length < 1) return;
 
     for (let x = 0; x < width; x += barWidth) {
       const t0 = from + (x / width) * span;
