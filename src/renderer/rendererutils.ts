@@ -1202,7 +1202,7 @@ const findClipParent = (
   videos: RendererVideo[],
 ): RendererVideo | undefined => {
   if (clip.player?._GUID === 'WCR MultiPov GUID') {
-    // Multiview videos are clips and we might be able to handle them but I
+    // Multi-viewpoint videos are clips and we might be able to handle them but I
     // can't be bothered with the headache for now.
     return undefined;
   }
@@ -1231,6 +1231,24 @@ const getVideoGroup = (
 ): Array<RendererVideo> => {
   const parent = getVideoParent(uniqueId, parentLookupMap);
   return parent ? [parent, ...parent.multiPov] : [];
+};
+
+/**
+ * Get the viewpoints of a video group that the kill video creator can use.
+ * A viewpoint may be both on disk and in the cloud, in which case we want it
+ * once, preferring the disk copy as it's faster to read.
+ */
+const getKillVideoSources = (
+  group: Array<RendererVideo>,
+): Array<RendererVideo> => {
+  const seen = new Set<string>();
+
+  return [...group].sort(povDiskFirstNameSort).filter((rv) => {
+    const key = rv.player?._name || rv.videoName;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 };
 
 const getVideoGroupIds = (
@@ -1314,4 +1332,5 @@ export {
   getVideoParent,
   getVideoGroup,
   getVideoGroupIds,
+  getKillVideoSources,
 };

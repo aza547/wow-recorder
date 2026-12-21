@@ -21,8 +21,9 @@ import {
   logAxiosError,
   buildKillVideoMetadata,
   getOBSFormattedDate,
-  getAudioTrackCount,
+  redactSignedUrls,
 } from './util';
+import { getKillVideoFilter, getKillVideoInputs } from './killVideoGraph';
 import CloudClient from '../storage/CloudClient';
 import { send } from './main';
 import ffmpeg from 'fluent-ffmpeg';
@@ -32,6 +33,7 @@ import Recorder from './Recorder';
 import { promises as fspromise } from 'fs';
 
 const atomicQueue = require('atomic-queue');
+
 const devMode = process.env.NODE_ENV === 'development';
 const isDebug = devMode || process.env.DEBUG_PROD === 'true';
 
@@ -44,6 +46,8 @@ let ffmpegPathAbs = path.resolve(__dirname, '../../', ffmpegPathRel);
 
 ffmpegPathAbs = fixPathWhenPackaged(ffmpegPathAbs);
 ffmpeg.setFfmpegPath(ffmpegPathAbs);
+
+export { ffmpegPathAbs };
 
 /**
  * A queue for cutting videos to size.
@@ -430,7 +434,9 @@ export default class VideoProcessQueue {
     const first = item.segments[0].video;
     const videoPath = VideoProcessQueue.prepareKillVideoPath(first);
     const audioMap = VideoProcessQueue.prepareKillVideoAudioMap();
-    const filter = VideoProcessQueue.prepareKillVideoComplexFilter(item);
+    const inputs = getKillVideoInputs(item);
+    const filter = getKillVideoFilter(item, inputs);
+    console.info('[VideoProcessQueue] Generated filter:', filter);
 
     const fn = ffmpeg()
       .complexFilter(filter)
@@ -446,12 +452,26 @@ export default class VideoProcessQueue {
       .outputOption('-xerror') // Die on error.
       .output(videoPath);
 
-    item.segments
-      .map((seg) => seg.video.videoSource)
-      .forEach((src) => {
-        console.info('[VideoProcessQueue] Adding source to ffmpeg:', src);
-        fn.input(src);
-      });
+    // The order inputs are added in is the input index the filter graph
+    // refers to them by: the videos, then the music.
+    inputs.videos.forEach((src) => {
+      console.info(
+        '[VideoProcessQueue] Adding source to ffmpeg:',
+        redactSignedUrls(src),
+      );
+
+      fn.input(src);
+
+      if (src.startsWith('https://')) {
+        // A cloud video, read straight from storage over HTTP.
+        fn.inputOptions(VideoProcessQueue.remoteInputOptions);
+      }
+    });
+
+    inputs.songs.forEach(({ song }) => {
+      console.info('[VideoProcessQueue] Adding song to ffmpeg:', song);
+      fn.input(song.path);
+    });
 
     try {
       console.time(`[VideoProcessQueue] Create ${item.uuid} kill video`);
@@ -468,7 +488,11 @@ export default class VideoProcessQueue {
 
       // Ffmpeg is done. Write out the metadata for the newly generated clip.
       const baseMetadata = rendererVideoToMetadata({ ...first }); // Close as will mutate.
-      const metadata = buildKillVideoMetadata(baseMetadata, item.segments);
+      const metadata = buildKillVideoMetadata(
+        baseMetadata,
+        item.segments,
+        inputs.songs.map(({ song }) => song),
+      );
       await writeMetadataFile(videoPath, metadata);
 
       const readyToUpload = await CloudClient.getInstance().ready();
@@ -770,6 +794,18 @@ export default class VideoProcessQueue {
   }
 
   /**
+   * Input options for a video read over HTTP, to survive the connection
+   * dropping part way through a long encode.
+   */
+  private static remoteInputOptions = [
+    '-reconnect 1',
+    '-reconnect_on_network_error 1',
+    '-reconnect_on_http_error 5xx',
+    '-reconnect_delay_max 7',
+    '-rw_timeout 15000000',
+  ];
+
+  /**
    * An async wrapper around ffmpeg-fluent to avoid a bunch of horrible promise
    * wrapping indented code being repeated.
    *
@@ -783,7 +819,7 @@ export default class VideoProcessQueue {
   ): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       const handleErr = (err: unknown) => {
-        const msg = `[VideoProcessQueue] ${descr} failed! ${String(err)}`;
+        const msg = `[VideoProcessQueue] ${descr} failed! ${redactSignedUrls(String(err))}`;
         console.error(msg);
         reject(msg);
       };
@@ -794,11 +830,19 @@ export default class VideoProcessQueue {
       };
 
       const handleStart = (cmd: string) =>
-        console.info('[VideoProcessQueue] FFmpeg command:', cmd);
+        console.info(
+          '[VideoProcessQueue] FFmpeg command:',
+          redactSignedUrls(cmd),
+        );
 
       const handleStderr = (cmd: string) => {
         // This is very verbose, so just do it if we're in debug mode.
-        if (isDebug) console.info('[VideoProcessQueue] FFmpeg stderr:', cmd);
+        if (isDebug) {
+          console.info(
+            '[VideoProcessQueue] FFmpeg stderr:',
+            redactSignedUrls(cmd),
+          );
+        }
       };
 
       const onProgress = (progress: {
@@ -842,7 +886,7 @@ export default class VideoProcessQueue {
     const videoDate = video.start ?? video.mtime;
 
     let videoName = getOBSFormattedDate(new Date(videoDate));
-    videoName += ` - Multiview`;
+    videoName += ` - Multi-viewpoint`;
 
     // We checked earlier that segments isn't empty so not
     // worrying about checking for undefined here.
@@ -871,95 +915,5 @@ export default class VideoProcessQueue {
     const map = Array.from({ length: 6 }, (_, track) => `-map [a${track}]`);
     console.info('[VideoProcessQueue] Audio map filter:', map);
     return map;
-  }
-
-  /**
-   * Prepare and return an ffmpeg complex filter graph that does the
-   * appropriate trimming, scaling, padding and fading to render a kill
-   * video.
-   */
-  private static prepareKillVideoComplexFilter(item: KillVideoQueueItem) {
-    const outputAudioTracks = 6;
-    let filter = '';
-    const splicingAudio = item.audioSegmentIndex === -1;
-
-    item.segments.forEach((pov, idx) => {
-      const segmentDuration = pov.stop - pov.start;
-      const fadeDuration = 1;
-      const fadeOutStart = Math.max(0, segmentDuration - fadeDuration);
-
-      const scale = `${item.width}:-2`;
-      const pad = `${item.width}:${item.height}:(ow-iw)/2:(oh-ih)/2`;
-
-      const fadeIn = `t=in:st=0:d=${fadeDuration}`;
-      const fadeOut = `t=out:st=${fadeOutStart}:d=${fadeDuration}`;
-
-      const trim = `start=${pov.start}:end=${pov.stop}`;
-      const tracks = getAudioTrackCount(pov.video);
-
-      // Video
-      filter +=
-        `[${idx}:v]trim=${trim},setpts=PTS-STARTPTS,` +
-        `fps=${item.fps},scale=${scale},pad=${pad},` +
-        `fade=${fadeIn},fade=${fadeOut}[v${idx}];`;
-
-      // Audio
-      if (splicingAudio) {
-        // We're splicing audio between tracks. So we need to trim and apply
-        // fade transitions.
-        for (let track = 0; track < outputAudioTracks; track++) {
-          if (track < tracks) {
-            // Audio track is present in input segment, and we're splicing.
-            filter +=
-              `[${idx}:a:${track}]atrim=${trim},asetpts=PTS-STARTPTS,` +
-              `afade=${fadeIn},afade=${fadeOut}[a${idx}_${track}];`;
-          } else {
-            // Missing track on the input. Thats fine, just apply silence. This
-            // can happen with an older video before we always had 6 tracks.
-            filter +=
-              `anullsrc=r=48000:cl=stereo,atrim=duration=${segmentDuration},` +
-              `asetpts=PTS-STARTPTS[a${idx}_${track}];`;
-          }
-        }
-      }
-    });
-
-    if (splicingAudio) {
-      // Build the video concat filter for the single video stream we created
-      // above, with no audio. This has the spliced perspective video streams.
-      const videoInputs = item.segments.map((_, i) => `[v${i}]`).join('');
-      filter += `${videoInputs}concat=n=${item.segments.length}:v=1:a=0[v];`;
-
-      // Build the audio concat filter. We can rely on having 6 audio streams
-      // here because we added silence for any missing tracks above.
-      for (let track = 0; track < outputAudioTracks; track++) {
-        const audioInputs = item.segments
-          .map((_, i) => `[a${i}_${track}]`)
-          .join('');
-        filter += `${audioInputs}concat=n=${item.segments.length}:v=0:a=1[a${track}];`;
-      }
-    } else {
-      // Build the video concat filter for the single video stream we created
-      // above, with no audio. This has the spliced perspective video streams.
-      const videoInputs = item.segments.map((_, i) => `[v${i}]`).join('');
-      filter += `${videoInputs}concat=n=${item.segments.length}:v=1:a=0[v];`;
-
-      // Build the audio concat filter, which takes the audio from the
-      // specified segment as we are not splicing audio. Fill any missing
-      // tracks with silence.
-      const audioSourceSegment = item.segments[item.audioSegmentIndex];
-      const tracks = getAudioTrackCount(audioSourceSegment.video);
-
-      for (let track = 0; track < outputAudioTracks; track++) {
-        if (track < tracks) {
-          filter += `[${item.audioSegmentIndex}:a:${track}]asetpts=PTS-STARTPTS[a${track}];`;
-        } else {
-          filter += `anullsrc=sample_rate=48000:cl=stereo[a${track}];`;
-        }
-      }
-    }
-
-    console.info('[VideoProcessQueue] Generated filter:', filter);
-    return filter;
   }
 }

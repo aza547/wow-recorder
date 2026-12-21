@@ -20,6 +20,7 @@ import {
   povDiskFirstNameSort,
   getActivityName,
   isManualUtil,
+  getKillVideoSources,
 } from 'renderer/rendererutils';
 import { Box } from '@mui/material';
 import { affixImages, classImages, specImages } from 'renderer/images';
@@ -194,18 +195,12 @@ export const populateKillVideoCell = (
   setKillVideoDialogVideoTargetId: Dispatch<SetStateAction<string | null>>,
 ) => {
   const video = ctx.getValue() as RendererVideo;
-  const cloud = [video, ...video.multiPov].filter((rv) => rv.cloud);
-  const disk = [video, ...video.multiPov].filter((rv) => !rv.cloud);
-  const disabled = disk.length < 2;
+  const sources = getKillVideoSources([video, ...video.multiPov]);
+  const disabled = sources.length < 2;
 
   let tooltip = getLocalePhrase(language, Phrase.KillVideoCreatorTooltip);
 
-  if (disabled && cloud.length + disk.length > 1) {
-    tooltip = getLocalePhrase(
-      language,
-      Phrase.KillVideoCreatorTooltipNotEnoughLocal,
-    );
-  } else if (disabled) {
+  if (disabled) {
     tooltip = getLocalePhrase(
       language,
       Phrase.KillVideoCreatorTooltipNotEnoughPov,
@@ -215,18 +210,20 @@ export const populateKillVideoCell = (
   return (
     <Box className="inline-flex">
       <Tooltip content={tooltip}>
-        <Button
-          variant="ghost"
-          size="xs"
-          disabled={disabled}
-          onClick={(event) => {
-            stopPropagation(event);
-            setKillVideoDialogVideoTargetId(video.uniqueId);
-            setDialog(DialogType.KILL);
-          }}
-        >
-          <Clapperboard size={18} />
-        </Button>
+        <span className={disabled ? 'cursor-not-allowed' : undefined}>
+          <Button
+            variant="ghost"
+            size="xs"
+            disabled={disabled}
+            onClick={(event) => {
+              stopPropagation(event);
+              setKillVideoDialogVideoTargetId(video.uniqueId);
+              setDialog(DialogType.KILL);
+            }}
+          >
+            <Clapperboard size={18} />
+          </Button>
+        </span>
       </Tooltip>
     </Box>
   );
@@ -329,7 +326,7 @@ export const populateViewpointCell = (
   }
 
   if (playerName === 'WCR Multipov Name') {
-    playerName = 'Multiview';
+    playerName = 'Multi-viewpoint';
     playerClassColor = '#bb4420';
     specIcon = wcrIcon;
   }

@@ -2013,6 +2013,34 @@ const audioTrack5 = 1 << 4;
 const audioTrack6 = 1 << 5;
 const defaultAudioTrack = audioTrack1;
 
+// Audio file types that can be dropped into the kill video creator as music.
+// Limited to what Chromium can play, so the music can be previewed in the
+// dialog before ffmpeg mixes it in.
+const killVideoMusicExtensions = [
+  '.mp3',
+  '.wav',
+  '.ogg',
+  '.opus',
+  '.flac',
+  '.m4a',
+  '.aac',
+];
+
+// Kill video fades, in seconds. Shared so the preview in the kill video
+// dialog sounds like the render.
+const killVideoSegmentFade = 1; // In and out of each viewpoint.
+const killVideoSongFade = 1; // In and out of each song.
+const killVideoMusicEndFade = 3; // All the music, at the end of the video.
+
+// Music sits well under the game audio, so the volume slider's full range is
+// a tenth of the game's. That leaves the slider room at the quiet end, where
+// music is usually set.
+const killVideoMusicVolumeScale = 0.1;
+
+// Resolution of the waveforms in the kill video creator. Must divide 8000,
+// the sample rate we decode at.
+const killVideoPeaksPerSecond = 50;
+
 export {
   months,
   categoryTabSx,
@@ -2056,4 +2084,10 @@ export {
   audioTrack5,
   audioTrack6,
   defaultAudioTrack,
+  killVideoMusicExtensions,
+  killVideoSegmentFade,
+  killVideoSongFade,
+  killVideoMusicEndFade,
+  killVideoMusicVolumeScale,
+  killVideoPeaksPerSecond,
 };

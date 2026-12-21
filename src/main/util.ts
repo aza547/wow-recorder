@@ -29,6 +29,7 @@ import {
   ErrorReport,
   CloudSignedMetadata,
   KillVideoSegment,
+  KillVideoSong,
   ActivityStatus,
   InstantReplayData,
 } from './types';
@@ -51,7 +52,6 @@ import { ZipArchive } from 'archiver';
 import ChallengeModeDungeon from 'activitys/ChallengeModeDungeon';
 import Activity from 'activitys/Activity';
 import SoloShuffle from 'activitys/SoloShuffle';
-import semver from 'semver';
 
 /**
  * When packaged, we need to fix some paths
@@ -672,6 +672,7 @@ const buildClipMetadata = (
 const buildKillVideoMetadata = (
   initial: Metadata,
   segments: KillVideoSegment[],
+  songs: KillVideoSong[],
 ) => {
   const final = { ...initial };
   final.duration = segments[segments.length - 1].stop;
@@ -695,6 +696,10 @@ const buildKillVideoMetadata = (
   //   05:29 - Catza (Restoration)
   //   06:35 - Meraned (Beast Mastery)
   //   07:41 - Rubiscodrage (Devastation)
+  //
+  //   Music:
+  //   Song One
+  //   Song Two
 
   if (initial.start) {
     // All modern videos have this. It is possible legacy videos might not.
@@ -718,6 +723,19 @@ const buildKillVideoMetadata = (
     final.tag += '\n';
     final.tag += `${secToMmSs(segment.start)} - ${playerName} (${spec})`;
   });
+
+  if (songs.length > 0) {
+    // Handy for crediting the songs when uploading somewhere. No times:
+    // YouTube would read timestamped lines as a second set of chapters.
+    final.tag += '\n\nMusic:';
+
+    [...songs]
+      .sort((a, b) => a.start - b.start)
+      .forEach((song) => {
+        const name = path.basename(song.path, path.extname(song.path));
+        final.tag += `\n${name}`;
+      });
+  }
 
   final.player = {
     _GUID: 'WCR MultiPov GUID',
@@ -1312,8 +1330,8 @@ const refreshInstantReplayState = (activity: Activity) => {
   send('updateInstantReplayState', current);
 };
 
-const getAudioTrackCount = (video: RendererVideo): number => {
-  return video.appVersion && semver.gt(video.appVersion, '7.11.1') ? 6 : 1;
+const redactSignedUrls = (text: string) => {
+  return text.replace(/(https?:\/\/[^\s?'"]+)\?[^\s'"]*/g, '$1?<redacted>');
 };
 
 const getMostRecentCombatLogModifiedTime = async (
@@ -1390,7 +1408,7 @@ export {
   pushActivityStatus,
   resetInstantReplayState,
   refreshInstantReplayState,
-  getAudioTrackCount,
   getMostRecentCombatLogModifiedTime,
   startWatchingConfigWtf,
+  redactSignedUrls,
 };

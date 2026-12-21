@@ -1,6 +1,17 @@
-import { contextBridge, ipcRenderer, IpcRendererEvent } from 'electron';
+import {
+  contextBridge,
+  ipcRenderer,
+  IpcRendererEvent,
+  webUtils,
+} from 'electron';
 import { ObsProperty, SceneItemPosition, SourceDimensions } from 'noobs';
-import { AudioSourceType, RendererVideo, SceneItem } from './types';
+import {
+  AudioSourceType,
+  KillVideoAudio,
+  KillVideoSegment,
+  RendererVideo,
+  SceneItem,
+} from './types';
 import { TChatMessageWithId } from 'types/api';
 
 export type Channels =
@@ -246,17 +257,20 @@ contextBridge.exposeInMainWorld('electron', {
       width: number,
       height: number,
       fps: number,
-      sources: RendererVideo[],
-      audioSegmentIndex: number,
+      sources: KillVideoSegment[],
+      audio: KillVideoAudio,
     ) {
-      ipcRenderer.send(
-        'createKillVideo',
-        width,
-        height,
-        fps,
-        sources,
-        audioSegmentIndex,
-      );
+      ipcRenderer.send('createKillVideo', width, height, fps, sources, audio);
+    },
+
+    getAudioPeaks(videoPath: string): Promise<number[] | null> {
+      return ipcRenderer.invoke('getAudioPeaks', videoPath);
+    },
+
+    // Files dropped onto the page no longer carry a path property, this is
+    // how Electron exposes it now.
+    getPathForFile(file: File) {
+      return webUtils.getPathForFile(file);
     },
 
     clipVideo(video: RendererVideo, offset: number, duration: number) {
