@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Changed
 - Restyle bulk modification dialogs (Tag, Lock, Delete) to be more natural.
+- [Issue 895](https://github.com/aza547/wow-recorder/issues/895) - Add a separate filter for locked and unlocked recordings.
 ### Added
 - [Issue 950](https://github.com/aza547/wow-recorder/pull/950) - Adds support for Midnight Season 3.
 - [Issue 844](https://github.com/aza547/wow-recorder/issues/844) - Get current encounter list from the server to avoid dependency on client upgrade.
