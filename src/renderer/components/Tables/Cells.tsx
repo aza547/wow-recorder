@@ -37,7 +37,10 @@ import {
   MessageSquareMore,
 } from 'lucide-react';
 import { Dispatch, ReactNode, SetStateAction } from 'react';
-import { dungeonAffixesById } from 'main/constants';
+import {
+  calibrationChamberEncounters,
+  dungeonAffixesById,
+} from 'main/constants';
 import wcrIcon from '../../../../assets/icon/small-icon.png';
 import LockButton from './LockButton';
 import TagButton from './TagButton';
@@ -74,7 +77,18 @@ export const populateDurationCell = (
 export const populateEncounterNameCell = (
   info: CellContext<typeof stockFeatures, RendererVideo, unknown>,
 ) => {
-  const encounter = info.getValue() as string;
+  const { encounterID } = info.row.original;
+
+  // The calibration chamber encounter names describe the dummy setup, e.g.
+  // "5 Enemies, 5 Minutes, Stacked", which is super ugly.
+  const isCalibrationChamber =
+    encounterID !== undefined &&
+    calibrationChamberEncounters.includes(encounterID);
+
+  const encounter = isCalibrationChamber
+    ? 'Calibration Chamber'
+    : (info.getValue() as string);
+
   return <div className="truncate">{encounter}</div>;
 };
 
