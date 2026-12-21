@@ -448,7 +448,7 @@ const KillVideoTimeline = (props: KillVideoTimelineProps) => {
           </Button>
         </Tooltip>
         <div className="w-px h-5 bg-white/10 mx-3" />
-        <div className="flex items-center gap-6">{settings}</div>
+        <div className="flex items-center gap-1">{settings}</div>
       </div>
 
       <div className="flex w-full rounded-md border border-white/10 bg-background-dark-gradient-from overflow-hidden">

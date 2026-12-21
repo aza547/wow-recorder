@@ -64,10 +64,12 @@ const AudioBlock = (props: {
   } else {
     const cloud = waveform.status === 'cloud';
 
-    const text = getLocalePhrase(
-      language,
-      cloud ? Phrase.KillVideoWaveformCloud : Phrase.KillVideoWaveformError,
-    );
+    const text = getLocalePhrase(language, Phrase.KillVideoWaveformError);
+
+    // For a cloud video, the tooltip says why, and how to get one.
+    const tooltip = cloud
+      ? getLocalePhrase(language, Phrase.KillVideoWaveformCloud)
+      : text;
 
     const Icon = cloud ? CloudOff : AudioWaveform;
 
@@ -75,7 +77,7 @@ const AudioBlock = (props: {
     // without looking like a flat, silent waveform. The message only shows
     // when there's room, it's always on hover.
     content = (
-      <Tooltip content={text} interactiveTrigger>
+      <Tooltip content={tooltip} interactiveTrigger>
         <div
           className="flex items-center justify-center gap-1.5 w-full h-full px-2"
           style={{

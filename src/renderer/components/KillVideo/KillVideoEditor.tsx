@@ -11,10 +11,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../Select/Select';
-import Label from '../Label/Label';
-import Switch from '../Switch/Switch';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { Info } from 'lucide-react';
+import { cn } from '../utils';
+import { Gauge, Headphones, Monitor } from 'lucide-react';
 import { obsResolutions } from 'main/constants';
 import { toast } from '../Toast/useToast';
 import {
@@ -37,6 +36,7 @@ import { usePreviewPlayer } from './usePreviewPlayer';
 import { loadMusicFile } from './waveforms';
 import KillVideoPreview from './KillVideoPreview';
 import KillVideoTimeline, { TimeAtPoint } from './KillVideoTimeline';
+import { getClassColor, getSpecIcon } from './trackUtils';
 
 const ipc = window.electron.ipcRenderer;
 
@@ -44,6 +44,48 @@ interface IProps {
   sources: RendererVideo[];
   language: Language;
 }
+
+// A dropdown in the timeline toolbar, sized and styled like the ghost
+// buttons beside it.
+// The value isn't line clamped, as the trigger usually does: that makes it
+// a -webkit-box, which drops an icon in the value below the text's centre.
+const toolbarControl =
+  'h-8 w-auto gap-1.5 px-2 border-transparent bg-transparent text-xs ' +
+  'text-card-foreground hover:bg-card [&>span]:line-clamp-none';
+
+interface ToolbarSelectProps {
+  tooltip: string;
+  icon?: React.ReactNode; // Left out when the options carry their own.
+  value: string;
+  options: { value: string; label: React.ReactNode }[];
+  onChange: (value: string) => void;
+}
+
+/**
+ * A dropdown styled as a toolbar button, to sit with undo and redo: an icon
+ * and the current value, with what it is in a tooltip.
+ */
+const ToolbarSelect = (props: ToolbarSelectProps) => {
+  const { tooltip, icon, value, options, onChange } = props;
+
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <Tooltip content={tooltip} interactiveTrigger>
+        <SelectTrigger className={toolbarControl}>
+          {icon}
+          <SelectValue />
+        </SelectTrigger>
+      </Tooltip>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+};
 
 // Keys pressed in these are theirs, not shortcuts.
 const ownsKeys =
@@ -280,110 +322,98 @@ const KillVideoEditor = (props: IProps) => {
     player.seek(0);
   };
 
-  /**
-   * A render setting in the timeline toolbar: its label, then its value
-   * beside it.
-   */
-  const renderSetting = (label: string, control: React.ReactNode) => (
-    <div className="flex items-center gap-2">
-      <Label className="whitespace-nowrap mb-0">{label}</Label>
-      {control}
-    </div>
-  );
+  const resolutionOptions = Object.keys(obsResolutions).map((r) => ({
+    value: r,
+    label: r.replace('x', '×'),
+  }));
 
-  const getFpsSelect = () => {
-    // Our select component only accepts strings annoyingly.
-    const options = ['10', '20', '30', '60'];
+  // Our select component only accepts strings annoyingly.
+  const fpsOptions = ['10', '20', '30', '60'].map((f) => ({
+    value: f,
+    label: `${f} fps`,
+  }));
 
-    return renderSetting(
-      getLocalePhrase(language, Phrase.FPSLabel),
-      <Select
-        value={state.fps}
-        onValueChange={(fps) => apply((s) => ({ ...s, fps }))}
-      >
-        <SelectTrigger className="w-20 h-9">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option} value={option}>
-              {option}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>,
-    );
-  };
+  // Each player in their class colour, with their spec icon, as on the
+  // timeline. The trigger shows the chosen one the same way.
+  const playerOptions = getSegmentPlayers(state.segments).map((name) => {
+    const { video } = state.segments.find(
+      (seg) => (seg.video.player?._name || seg.video.videoName) === name,
+    )!;
 
-  const getResolutionSelect = () => {
-    const options = Object.keys(obsResolutions);
+    return {
+      value: name,
+      label: (
+        <span className="flex items-center gap-1.5">
+          <img
+            src={getSpecIcon(video)}
+            alt=""
+            className="w-5 h-5 rounded-sm border border-black object-cover"
+          />
+          <span
+            className="font-semibold"
+            style={{ color: getClassColor(video) }}
+          >
+            {name}
+          </span>
+        </span>
+      ),
+    };
+  });
 
-    return renderSetting(
-      getLocalePhrase(language, Phrase.KillVideoResolutionLabel),
-      <Select
+  const settings = (
+    <>
+      <ToolbarSelect
+        tooltip={getLocalePhrase(language, Phrase.KillVideoResolutionLabel)}
+        icon={<Monitor size={16} />}
         value={state.resolution}
-        onValueChange={(value) =>
+        options={resolutionOptions}
+        onChange={(value) =>
           apply((s) => ({ ...s, resolution: value as Resolution }))
         }
+      />
+      <ToolbarSelect
+        tooltip={getLocalePhrase(language, Phrase.FPSLabel)}
+        icon={<Gauge size={16} />}
+        value={state.fps}
+        options={fpsOptions}
+        onChange={(fps) => apply((s) => ({ ...s, fps }))}
+      />
+      <Tooltip
+        content={getLocalePhrase(
+          language,
+          Phrase.KillVideoSingleAudioTrackTooltip,
+        )}
       >
-        <SelectTrigger className="w-36 h-9">
-          <SelectValue
-            placeholder={getLocalePhrase(language, Phrase.SelectResolution)}
-          />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option} value={option}>
-              {option}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>,
-    );
-  };
-
-  const getSingleAudioSetting = () => {
-    const players = getSegmentPlayers(state.segments);
-
-    return renderSetting(
-      getLocalePhrase(language, Phrase.KillVideoSingleAudioTrackLabel),
-      <>
-        <Switch
-          checked={state.singleAudio}
-          onCheckedChange={(checked) =>
-            apply((s) => ({ ...s, singleAudio: checked }))
+        <Button
+          variant="ghost"
+          size="xs"
+          aria-pressed={state.singleAudio}
+          // Shown pressed while it's on.
+          className={cn(
+            'gap-1.5',
+            state.singleAudio && 'bg-card text-foreground-lighter',
+          )}
+          onClick={() => apply((s) => ({ ...s, singleAudio: !s.singleAudio }))}
+        >
+          <Headphones size={16} />
+          {getLocalePhrase(language, Phrase.KillVideoSingleAudioTrackLabel)}
+        </Button>
+      </Tooltip>
+      {state.singleAudio && (
+        <ToolbarSelect
+          tooltip={getLocalePhrase(
+            language,
+            Phrase.KillVideoSingleAudioTrackLabel,
+          )}
+          value={state.singleAudioPlayer}
+          options={playerOptions}
+          onChange={(value) =>
+            apply((s) => ({ ...s, singleAudioPlayer: value }))
           }
         />
-        {state.singleAudio && (
-          <Select
-            value={state.singleAudioPlayer}
-            onValueChange={(value) =>
-              apply((s) => ({ ...s, singleAudioPlayer: value }))
-            }
-          >
-            <SelectTrigger className="w-40 h-9">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {players.map((name) => (
-                <SelectItem key={name} value={name}>
-                  {name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-        <Tooltip
-          content={getLocalePhrase(
-            language,
-            Phrase.KillVideoSingleAudioTrackTooltip,
-          )}
-        >
-          <Info size={14} className="text-foreground-lighter flex-shrink-0" />
-        </Tooltip>
-      </>,
-    );
-  };
+      )}
+    </>
+  );
 
   // Laid out to fit the dialog without scrolling: the preview takes what
   // height is left after the timeline and buttons.
@@ -412,13 +442,7 @@ const KillVideoEditor = (props: IProps) => {
         setSelection={setSelection}
         fileDragOver={fileDragOver}
         timeAtPointRef={timeAtPointRef}
-        settings={
-          <>
-            {getFpsSelect()}
-            {getResolutionSelect()}
-            {getSingleAudioSetting()}
-          </>
-        }
+        settings={settings}
         language={language}
       />
 

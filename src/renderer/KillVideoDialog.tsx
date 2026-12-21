@@ -10,6 +10,8 @@ import {
 } from './components/Dialog/Dialog';
 import { getKillVideoSources, getVideoGroup } from './rendererutils';
 import KillVideoEditor from './components/KillVideo/KillVideoEditor';
+import { Tooltip } from './components/Tooltip/Tooltip';
+import { Info } from 'lucide-react';
 
 interface IProps {
   open: boolean;
@@ -45,12 +47,18 @@ const KillVideoDialog = (props: IProps) => {
         onDrop={preventFileDrop}
       >
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
             {getLocalePhrase(language, Phrase.KillVideoCreatorTitle)}
+            {/* What it does, kept out of the way rather than taking room. */}
+            <Tooltip
+              content={getLocalePhrase(language, Phrase.KillVideoDescription)}
+              side="bottom"
+              align="start"
+              maxWidth={380}
+            >
+              <Info size={16} className="text-foreground-lighter" />
+            </Tooltip>
           </DialogTitle>
-          <div className="text-sm text-foreground-lighter text-left">
-            {getLocalePhrase(language, Phrase.KillVideoDescription)}
-          </div>
         </DialogHeader>
         {sources.length > 1 && (
           <KillVideoEditor sources={sources} language={language} />
