@@ -258,18 +258,9 @@ contextBridge.exposeInMainWorld('electron', {
       height: number,
       fps: number,
       sources: KillVideoSegment[],
-      audioSegmentIndex: number,
       audio: KillVideoAudio,
     ) {
-      ipcRenderer.send(
-        'createKillVideo',
-        width,
-        height,
-        fps,
-        sources,
-        audioSegmentIndex,
-        audio,
-      );
+      ipcRenderer.send('createKillVideo', width, height, fps, sources, audio);
     },
 
     getAudioPeaks(videoPath: string): Promise<number[] | null> {

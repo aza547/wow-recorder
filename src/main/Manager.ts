@@ -1,4 +1,4 @@
-import { existsSync, FSWatcher } from 'fs';
+import { FSWatcher } from 'fs';
 import path from 'path';
 import { app, ipcMain, powerMonitor } from 'electron';
 import { uIOhook, UiohookKeyboardEvent } from 'uiohook-napi';
@@ -18,6 +18,7 @@ import {
   getMostRecentCombatLogModifiedTime,
   startWatchingConfigWtf,
   redactSignedUrls,
+  exists,
 } from './util';
 import { VideoCategory } from '../types/VideoCategory';
 import Poller from '../utils/Poller';
@@ -36,6 +37,7 @@ import {
   RendererVideo,
   KillVideoSegment,
   KillVideoAudio,
+  KillVideoSong,
   CombatLogPathStatus,
   Flavour,
 } from './types';
@@ -868,7 +870,6 @@ export default class Manager {
         height: number,
         fps: number,
         segments: KillVideoSegment[],
-        audioSegmentIndex: number,
         audio: KillVideoAudio,
       ) => {
         console.info(
@@ -892,24 +893,26 @@ export default class Manager {
           })),
         );
 
-        const music = audio.music.filter((clip) => {
-          const ext = path.extname(clip.path).toLowerCase();
+        const songs: KillVideoSong[] = [];
+
+        for (const song of audio.songs) {
+          const ext = path.extname(song.path).toLowerCase();
 
           const valid =
             killVideoMusicExtensions.includes(ext) &&
-            existsSync(clip.path) &&
-            clip.songStop > clip.songStart;
+            song.songStop > song.songStart &&
+            (await exists(song.path));
 
-          if (!valid) {
-            console.warn('[Manager] Ignoring invalid kill video music', clip);
+          if (valid) {
+            songs.push(song);
+          } else {
+            console.warn('[Manager] Ignoring invalid kill video song', song);
           }
-
-          return valid;
-        });
+        }
 
         console.info('[Manager] Have audio settings for kill video', {
           ...audio,
-          music,
+          songs,
         });
 
         const item: KillVideoQueueItem = {
@@ -918,8 +921,7 @@ export default class Manager {
           height,
           fps,
           segments,
-          audioSegmentIndex,
-          audio: { ...audio, music },
+          audio: { ...audio, songs },
         };
 
         VideoProcessQueue.getInstance().queueCreateKillVideo(item);

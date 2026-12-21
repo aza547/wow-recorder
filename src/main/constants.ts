@@ -1992,7 +1992,7 @@ const killVideoMusicExtensions = [
 // Kill video fades, in seconds. Shared so the preview in the kill video
 // dialog sounds like the render.
 const killVideoSegmentFade = 1; // In and out of each viewpoint.
-const killVideoMusicClipFade = 1; // In and out of each music clip.
+const killVideoSongFade = 1; // In and out of each song.
 const killVideoMusicEndFade = 3; // All the music, at the end of the video.
 
 // Music sits well under the game audio, so the volume slider's full range is
@@ -2049,7 +2049,7 @@ export {
   defaultAudioTrack,
   killVideoMusicExtensions,
   killVideoSegmentFade,
-  killVideoMusicClipFade,
+  killVideoSongFade,
   killVideoMusicEndFade,
   killVideoMusicVolumeScale,
   killVideoPeaksPerSecond,

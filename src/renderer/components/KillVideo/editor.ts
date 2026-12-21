@@ -1,11 +1,11 @@
 import {
   KillVideoAudio,
-  KillVideoMusicClip,
+  KillVideoSong,
   KillVideoSegment,
   RendererVideo,
 } from 'main/types';
 import {
-  killVideoMusicClipFade,
+  killVideoSongFade,
   killVideoMusicEndFade,
   killVideoMusicVolumeScale,
   killVideoSegmentFade,
@@ -28,7 +28,7 @@ export const minMusicClipDuration = 1;
  * A music clip as the editor tracks it: what the render needs, plus what we
  * need to draw and preview it.
  */
-export type MusicClip = KillVideoMusicClip & {
+export type MusicClip = KillVideoSong & {
   id: string;
   name: string; // File name without the extension.
   url: string; // Object URL of the dropped file, for the preview.
@@ -260,10 +260,10 @@ export const gameEnvelopeAt = (state: EditorState, t: number) => {
   );
 };
 
-export const getClipLength = (clip: KillVideoMusicClip) =>
+export const getClipLength = (clip: KillVideoSong) =>
   clip.songStop - clip.songStart;
 
-export const getClipEnd = (clip: KillVideoMusicClip) =>
+export const getClipEnd = (clip: KillVideoSong) =>
   clip.start + getClipLength(clip);
 
 /**
@@ -271,7 +271,7 @@ export const getClipEnd = (clip: KillVideoMusicClip) =>
  * fades, then the fade out of all the music at the end of the video.
  */
 export const musicEnvelopeAt = (
-  clip: KillVideoMusicClip,
+  clip: KillVideoSong,
   t: number,
   duration: number,
 ) => {
@@ -280,7 +280,7 @@ export const musicEnvelopeAt = (
   const clipFade = fadeEnvelope(
     t - clip.start,
     getClipLength(clip),
-    killVideoMusicClipFade,
+    killVideoSongFade,
   );
 
   const endFade = Math.min(killVideoMusicEndFade, duration / 2);
@@ -295,7 +295,7 @@ export const musicEnvelopeAt = (
 export const nearestFreeStart = (
   wanted: number,
   length: number,
-  others: KillVideoMusicClip[],
+  others: KillVideoSong[],
 ) => {
   const sorted = [...others].sort((a, b) => a.start - b.start);
   const gaps: Array<[number, number]> = [];
@@ -332,7 +332,7 @@ export const nearestFreeStart = (
 export const placeNewClip = (
   wanted: number,
   length: number,
-  others: KillVideoMusicClip[],
+  others: KillVideoSong[],
 ) => {
   let start = Math.max(0, wanted);
   let moved = true;
@@ -497,9 +497,10 @@ export const slipClip = (clip: MusicClip, delta: number): MusicClip => {
  * video are dropped there.
  */
 export const toKillVideoAudio = (state: EditorState): KillVideoAudio => ({
+  segmentIndex: getSingleAudioIndex(state),
   gameVolume: getGameGain(state),
   musicVolume: getMusicGain(state),
-  music: state.music.map(({ path, start, songStart, songStop }) => ({
+  songs: state.music.map(({ path, start, songStart, songStop }) => ({
     path,
     start,
     songStart,

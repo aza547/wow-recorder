@@ -94,7 +94,6 @@ declare global {
           height: number,
           fps: number,
           sources: KillVideoSegment[],
-          audioSegmentIndex: number,
           audio: KillVideoAudio,
         ): void;
 

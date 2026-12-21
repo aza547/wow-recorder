@@ -1,7 +1,7 @@
 import semver from 'semver';
-import { KillVideoMusicClip, KillVideoQueueItem, RendererVideo } from './types';
+import { KillVideoSong, KillVideoQueueItem, RendererVideo } from './types';
 import {
-  killVideoMusicClipFade,
+  killVideoSongFade,
   killVideoMusicEndFade,
   killVideoSegmentFade,
 } from './constants';
@@ -17,7 +17,7 @@ import {
 export type KillVideoInputs = {
   videos: string[]; // Each distinct video source, input index is position.
   segmentInputs: number[]; // The input index of each segment's video.
-  music: Array<{ clip: KillVideoMusicClip; input: number }>;
+  songs: Array<{ song: KillVideoSong; input: number }>;
 };
 
 export const getAudioTrackCount = (video: RendererVideo): number => {
@@ -50,11 +50,11 @@ export const getKillVideoInputs = (
 
   const duration = getKillVideoDuration(item);
 
-  const music = item.audio.music
-    .filter((clip) => clip.start < duration)
-    .map((clip, i) => ({ clip, input: videos.length + i }));
+  const songs = item.audio.songs
+    .filter((song) => song.start < duration)
+    .map((song, i) => ({ song, input: videos.length + i }));
 
-  return { videos, segmentInputs, music };
+  return { videos, segmentInputs, songs };
 };
 
 /**
@@ -68,7 +68,7 @@ export const getKillVideoFilter = (
 ) => {
   const outputAudioTracks = 6;
   let filter = '';
-  const splicingAudio = item.audioSegmentIndex === -1;
+  const splicingAudio = item.audio.segmentIndex === -1;
   const { segmentInputs } = inputs;
 
   // The game audio of the first track goes to an intermediate label, so
@@ -135,8 +135,8 @@ export const getKillVideoFilter = (
     // Build the audio concat filter, which takes the audio from the
     // specified segment as we are not splicing audio. Fill any missing
     // tracks with silence.
-    const audioSourceSegment = item.segments[item.audioSegmentIndex];
-    const audioInput = segmentInputs[item.audioSegmentIndex];
+    const audioSourceSegment = item.segments[item.audio.segmentIndex];
+    const audioInput = segmentInputs[item.audio.segmentIndex];
     const tracks = getAudioTrackCount(audioSourceSegment.video);
 
     for (let track = 0; track < outputAudioTracks; track++) {
@@ -150,31 +150,31 @@ export const getKillVideoFilter = (
 
   const { gameVolume, musicVolume } = item.audio;
 
-  if (inputs.music.length < 1) {
+  if (inputs.songs.length < 1) {
     filter += `[game0]volume=${gameVolume}[a0];`;
     return filter;
   }
 
-  // Each music clip is cut from its song, faded at both ends, and delayed
-  // to its place on the timeline.
-  inputs.music.forEach(({ clip, input }, i) => {
-    const length = clip.songStop - clip.songStart;
-    const fade = Math.min(killVideoMusicClipFade, length / 2);
-    const delay = Math.round(clip.start * 1000);
+  // Each song is trimmed, faded at both ends, and delayed to its place on
+  // the timeline.
+  inputs.songs.forEach(({ song, input }, i) => {
+    const length = song.songStop - song.songStart;
+    const fade = Math.min(killVideoSongFade, length / 2);
+    const delay = Math.round(song.start * 1000);
 
     filter +=
-      `[${input}:a]atrim=start=${clip.songStart}:end=${clip.songStop},` +
+      `[${input}:a]atrim=start=${song.songStart}:end=${song.songStop},` +
       `asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,` +
       `afade=t=in:st=0:d=${fade},afade=t=out:st=${length - fade}:d=${fade},` +
       `adelay=delays=${delay}:all=1[m${i}];`;
   });
 
-  const clips = inputs.music.map((_, i) => `[m${i}]`).join('');
+  const songs = inputs.songs.map((_, i) => `[m${i}]`).join('');
 
-  // The clips never overlap, so mixing them just lays them end to end
+  // The songs never overlap, so mixing them just lays them end to end
   // with silence in any gaps. No normalization, else each would be quieter
-  // the more clips there are.
-  filter += `${clips}amix=inputs=${inputs.music.length}:duration=longest:normalize=0,`;
+  // the more songs there are.
+  filter += `${songs}amix=inputs=${inputs.songs.length}:duration=longest:normalize=0,`;
 
   // Fade all the music out with the video, rather than cutting it off.
   const duration = getKillVideoDuration(item);

@@ -155,7 +155,6 @@ const KillVideoEditor = (props: IProps) => {
       height,
       parseInt(state.fps, 10),
       state.segments,
-      getSingleAudioIndex(state),
       toKillVideoAudio(state),
     );
   };

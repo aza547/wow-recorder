@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { Music, X } from 'lucide-react';
-import { killVideoMusicClipFade } from 'main/constants';
+import { killVideoSongFade } from 'main/constants';
 import { getLocalePhrase } from 'localisation/translations';
 import { Language, Phrase } from 'localisation/phrases';
 import { Tooltip } from '../Tooltip/Tooltip';
@@ -77,8 +77,7 @@ const MusicClipBlock = (props: {
   const width = length * pps;
 
   const envelope = useCallback(
-    (t: number) =>
-      fadeEnvelope(t - clip.songStart, length, killVideoMusicClipFade),
+    (t: number) => fadeEnvelope(t - clip.songStart, length, killVideoSongFade),
     [clip.songStart, length],
   );
 

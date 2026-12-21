@@ -210,10 +210,6 @@ export const populateKillVideoCell = (
   return (
     <Box className="inline-flex">
       <Tooltip content={tooltip}>
-        {/*
-          A disabled button gets no mouse events, so it could never show
-          why it's disabled. The wrapper takes the hover instead.
-        */}
         <span className={disabled ? 'cursor-not-allowed' : undefined}>
           <Button
             variant="ghost"

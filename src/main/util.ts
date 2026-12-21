@@ -29,7 +29,7 @@ import {
   ErrorReport,
   CloudSignedMetadata,
   KillVideoSegment,
-  KillVideoMusicClip,
+  KillVideoSong,
   ActivityStatus,
   InstantReplayData,
 } from './types';
@@ -672,7 +672,7 @@ const buildClipMetadata = (
 const buildKillVideoMetadata = (
   initial: Metadata,
   segments: KillVideoSegment[],
-  music: KillVideoMusicClip[],
+  songs: KillVideoSong[],
 ) => {
   const final = { ...initial };
   final.duration = segments[segments.length - 1].stop;
@@ -724,15 +724,15 @@ const buildKillVideoMetadata = (
     final.tag += `${secToMmSs(segment.start)} - ${playerName} (${spec})`;
   });
 
-  if (music.length > 0) {
+  if (songs.length > 0) {
     // Handy for crediting the songs when uploading somewhere. No times:
     // YouTube would read timestamped lines as a second set of chapters.
     final.tag += '\n\nMusic:';
 
-    [...music]
+    [...songs]
       .sort((a, b) => a.start - b.start)
-      .forEach((clip) => {
-        const name = path.basename(clip.path, path.extname(clip.path));
+      .forEach((song) => {
+        const name = path.basename(song.path, path.extname(song.path));
         final.tag += `\n${name}`;
       });
   }
@@ -1330,11 +1330,6 @@ const refreshInstantReplayState = (activity: Activity) => {
   send('updateInstantReplayState', current);
 };
 
-/**
- * Strip the query string from any HTTP URLs in some text. Cloud videos are
- * served from signed URLs, and the signature is a credential that we don't
- * want written to the logs.
- */
 const redactSignedUrls = (text: string) => {
   return text.replace(/(https?:\/\/[^\s?'"]+)\?[^\s'"]*/g, '$1?<redacted>');
 };

@@ -468,9 +468,9 @@ export default class VideoProcessQueue {
       }
     });
 
-    inputs.music.forEach(({ clip }) => {
-      console.info('[VideoProcessQueue] Adding music to ffmpeg:', clip);
-      fn.input(clip.path);
+    inputs.songs.forEach(({ song }) => {
+      console.info('[VideoProcessQueue] Adding song to ffmpeg:', song);
+      fn.input(song.path);
     });
 
     try {
@@ -491,7 +491,7 @@ export default class VideoProcessQueue {
       const metadata = buildKillVideoMetadata(
         baseMetadata,
         item.segments,
-        inputs.music.map(({ clip }) => clip),
+        inputs.songs.map(({ song }) => song),
       );
       await writeMetadataFile(videoPath, metadata);
 
@@ -799,14 +799,9 @@ export default class VideoProcessQueue {
    */
   private static remoteInputOptions = [
     '-reconnect 1',
-    // Also retries a connection that fails while it is being opened.
     '-reconnect_on_network_error 1',
-    // Not 4xx, which is what an expired signature gives.
     '-reconnect_on_http_error 5xx',
-    // In seconds. Retries back off 0, 1, 3, 7s, then give up.
     '-reconnect_delay_max 7',
-    // In microseconds. HTTP reads never time out otherwise, so a stalled
-    // connection would leave the cut hanging forever.
     '-rw_timeout 15000000',
   ];
 
