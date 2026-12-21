@@ -799,50 +799,10 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Returns the play/pause button for the video controls.
-   */
-  const renderPlayPause = () => {
-    return <PlayPauseButton playing={playing} onClick={togglePlaying} />;
-  };
-
-  /**
    * Toggles if the volume is muted.
    */
   const toggleMuted = () => {
     setMuted(!muted);
-  };
-
-  /**
-   * Returns the volume button for the video controls.
-   */
-  const renderVolumeButton = () => {
-    return <VolumeButton volume={volume} muted={muted} onClick={toggleMuted} />;
-  };
-
-  /**
-   * Returns the progress text indicator for the video controls.
-   */
-  const renderProgressText = () => {
-    return (
-      <ProgressText
-        progress={progress}
-        duration={duration}
-        unknownDuration={refreshingInstantReplay}
-      />
-    );
-  };
-
-  /**
-   * Returns the playback rate button for the video controls.
-   */
-  const renderPlaybackRateButton = () => {
-    return (
-      <PlaybackRateButton
-        rate={playbackRate}
-        onClick={() => handleRateChange(true)}
-        language={language}
-      />
-    );
   };
 
   /**
@@ -1217,31 +1177,11 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Returns the fullscreen button for the video controls.
-   */
-  const renderFullscreenButton = () => {
-    return <FullscreenButton onClick={toggleFullscreen} language={language} />;
-  };
-
-  /**
    * Handle a change event from the volume slider.
    */
   const handleVolumeChange = (value: number) => {
     setMuted(false);
     setVolume(value);
-  };
-
-  /**
-   * Returns the volume slider.
-   */
-  const renderVolumeSlider = () => {
-    return (
-      <VolumeSlider
-        volume={volume}
-        muted={muted}
-        onChange={handleVolumeChange}
-      />
-    );
   };
 
   /**
@@ -1287,11 +1227,19 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   const renderControls = () => {
     return (
       <ControlBar>
-        {renderPlayPause()}
-        {renderVolumeButton()}
-        {renderVolumeSlider()}
+        <PlayPauseButton playing={playing} onClick={togglePlaying} />
+        <VolumeButton volume={volume} muted={muted} onClick={toggleMuted} />
+        <VolumeSlider
+          volume={volume}
+          muted={muted}
+          onChange={handleVolumeChange}
+        />
         {renderProgressSlider()}
-        {renderProgressText()}
+        <ProgressText
+          progress={progress}
+          duration={duration}
+          unknownDuration={refreshingInstantReplay}
+        />
         {!multiPlayerMode && !clipMode && !instantReplay && (
           <Separator className="mx-2" orientation="vertical" />
         )}
@@ -1320,8 +1268,16 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
         {renderDrawingButton()}
         {renderClipButton()}
         {!clipMode && <Separator className="mx-2" orientation="vertical" />}
-        {!clipMode && renderPlaybackRateButton()}
-        {!clipMode && renderFullscreenButton()}
+        {!clipMode && (
+          <PlaybackRateButton
+            rate={playbackRate}
+            onClick={() => handleRateChange(true)}
+            language={language}
+          />
+        )}
+        {!clipMode && (
+          <FullscreenButton onClick={toggleFullscreen} language={language} />
+        )}
         {clipMode && renderClipFinishedButton()}
         {clipMode && renderClipCancelButton()}
       </ControlBar>

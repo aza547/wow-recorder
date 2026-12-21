@@ -87,10 +87,24 @@ const ToolbarSelect = (props: ToolbarSelectProps) => {
   );
 };
 
-// Keys pressed in these are theirs, not shortcuts.
+// Keys pressed in these are theirs, not shortcuts. Range inputs are left
+// out: they're the preview's sliders, which take focus when clicked but
+// leave their keys to the shortcuts, as in the main player.
 const ownsKeys =
-  'input, textarea, [contenteditable="true"], [role="combobox"], ' +
-  '[role="listbox"], [role="option"], [role="slider"], [role="menu"]';
+  'input:not([type="range"]), textarea, [contenteditable="true"], ' +
+  '[role="combobox"], [role="listbox"], [role="option"], [role="menu"]';
+
+// A slider, like a track's volume, only owns the keys that move it.
+const sliderKeys = [
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowUp',
+  'ArrowDown',
+  'Home',
+  'End',
+  'PageUp',
+  'PageDown',
+];
 
 /**
  * True if a drag event is carrying files from outside the app, rather than
@@ -241,6 +255,11 @@ const KillVideoEditor = (props: IProps) => {
   const handleKeyDown = useEffectEvent((e: KeyboardEvent) => {
     const target = e.target as HTMLElement | null;
     if (target?.closest?.(ownsKeys)) return;
+
+    if (target?.closest?.('[role="slider"]') && sliderKeys.includes(e.key)) {
+      return;
+    }
+
     const ctrl = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
 
