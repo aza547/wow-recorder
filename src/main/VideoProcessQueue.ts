@@ -302,16 +302,24 @@ export default class VideoProcessQueue {
     const settings = { concurrency: 1 };
     const queue = atomicQueue(worker, settings);
 
-    /* eslint-disable prettier/prettier */
     queue
-      .on('error', VideoProcessQueue.errorProcessingVideo)
-      .on('idle', () => {this.videoQueueEmpty()});
-         
-    queue.pool
-      .on('start', (data: VideoQueueItem) => { this.startedProcessingVideo(data) })
-      .on('finish', (_: unknown, data: VideoQueueItem) => { this.finishProcessingVideo(data) });
-    /* eslint-enable prettier/prettier */
+      .on('error', (err: unknown) => {
+        VideoProcessQueue.errorProcessingVideo(err);
+      })
+      .on('idle', () => {
+        this.videoQueueEmpty();
+      });
 
+    queue.pool
+      .on('start', (data: VideoQueueItem) => {
+        this.startedProcessingVideo(data);
+      })
+      .on(
+        'finish',
+        (saved: VideoCategory | undefined, data: VideoQueueItem) => {
+          this.finishProcessingVideo(data, saved);
+        },
+      );
     return queue;
   }
 
@@ -363,7 +371,7 @@ export default class VideoProcessQueue {
 
     queue.pool
       .on('start', (item: KillVideoQueueItem) => { this.startedProcessingKillVideo(item) })
-      .on('finish', (_: unknown, item: KillVideoQueueItem) => { this.finishProcessingKillVideo(item) });
+      .on('finish', (saved: VideoCategory | undefined, item: KillVideoQueueItem) => { this.finishProcessingKillVideo(item, saved) });
     /* eslint-enable prettier/prettier */
 
     return queue;
@@ -432,8 +440,10 @@ export default class VideoProcessQueue {
    */
   private async processVideoQueueItem(
     data: VideoQueueItem,
-    done: () => void,
+    done: (err: unknown, saved?: VideoCategory) => void,
   ): Promise<void> {
+    let saved: VideoCategory | undefined;
+
     try {
       const outputDir = this.cfg.get<string>('storagePath');
 
@@ -456,6 +466,8 @@ export default class VideoProcessQueue {
         const item: UploadQueueItem = { path: videoPath };
         this.queueUpload(item);
       }
+
+      saved = data.metadata.category;
     } catch (error) {
       console.error(
         '[VideoProcessQueue] Error processing video:',
@@ -463,7 +475,8 @@ export default class VideoProcessQueue {
       );
     }
 
-    done();
+    // The category, if saved, is handed to the pool's finish event.
+    done(undefined, saved);
   }
 
   /**
@@ -595,12 +608,12 @@ export default class VideoProcessQueue {
    */
   private async processKillVideoQueueItem(
     item: KillVideoQueueItem,
-    done: () => void,
+    done: (err: unknown, saved?: VideoCategory) => void,
   ): Promise<void> {
     if (item.segments.length < 2) {
       // Programmer error. Can't make kill videos of less than 2 segments.
       console.error('[VideoProcessQueue] Less than 2 segments');
-      done();
+      done(undefined);
       return;
     }
 
@@ -646,6 +659,8 @@ export default class VideoProcessQueue {
       fn.input(song.path);
     });
 
+    let saved: VideoCategory | undefined;
+
     try {
       console.time(`[VideoProcessQueue] Create ${item.uuid} kill video`);
 
@@ -667,6 +682,7 @@ export default class VideoProcessQueue {
         inputs.songs.map(({ song }) => song),
       );
       await writeMetadataFile(videoPath, metadata);
+      saved = metadata.category;
 
       const readyToUpload = await CloudClient.getInstance().ready();
       const upload = readyToUpload && shouldUpload(this.cfg, metadata);
@@ -676,7 +692,8 @@ export default class VideoProcessQueue {
         this.queueUpload(item);
       }
     } finally {
-      done();
+      // The category, if saved, is handed to the pool's finish event.
+      done(undefined, saved);
     }
   }
 
@@ -728,13 +745,21 @@ export default class VideoProcessQueue {
 
   /**
    * Log we are done, and update the saving status icon and refresh the
-   * frontend.
+   * frontend. If the video saved, tell the frontend which category it went
+   * to, after the refresh so the new count is already showing.
    */
-  private async finishProcessingVideo(item: VideoQueueItem) {
+  private async finishProcessingVideo(
+    item: VideoQueueItem,
+    saved: VideoCategory | undefined,
+  ) {
     console.info('[VideoProcessQueue] Finished processing video', item.source);
     send('updateSaveStatus', SaveStatus.NotSaving);
     DiskClient.getInstance().refreshStatus();
-    DiskClient.getInstance().refreshVideos();
+    await DiskClient.getInstance().refreshVideos();
+
+    if (saved) {
+      send('videoSaved', saved);
+    }
   }
 
   /**
@@ -752,9 +777,14 @@ export default class VideoProcessQueue {
   }
 
   /**
-   * Actions on finishing processing a kill video.
+   * Actions on finishing processing a kill video. If it saved, tell the
+   * frontend which category it went to, after the refresh so the new count
+   * is already showing.
    */
-  private finishProcessingKillVideo(item: KillVideoQueueItem) {
+  private async finishProcessingKillVideo(
+    item: KillVideoQueueItem,
+    saved: VideoCategory | undefined,
+  ) {
     console.info('[VideoProcessQueue] Finished processing kill video');
 
     this.inProgressKillVideos = this.inProgressKillVideos.filter(
@@ -768,7 +798,11 @@ export default class VideoProcessQueue {
 
     send('updateKillVideoStatus', status);
     DiskClient.getInstance().refreshStatus();
-    DiskClient.getInstance().refreshVideos();
+    await DiskClient.getInstance().refreshVideos();
+
+    if (saved) {
+      send('videoSaved', saved);
+    }
   }
 
   /**
