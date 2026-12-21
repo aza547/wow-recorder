@@ -8,6 +8,7 @@
  * did was bad, because the render process will show its "Red Screen of Death".
  */
 import {
+  calibrationChamberEncounters,
   dungeonEncounters,
   dungeonsByMapId,
   foreverClassIds,
@@ -344,13 +345,28 @@ const getDungeonName = (video: RendererVideo): string => {
 };
 
 /**
+ * Name of a raid encounter for display. The calibration chamber encounter
+ * names describe the dummy setup, e.g. "5 Enemies, 5 Minutes, Stacked",
+ * which is super ugly, so they all just get called Calibration Chamber.
+ */
+const getEncounterName = (video: RendererVideo) => {
+  const { encounterID, encounterName } = video;
+
+  const isCalibrationChamber =
+    encounterID !== undefined &&
+    calibrationChamberEncounters.includes(encounterID);
+
+  return isCalibrationChamber ? 'Calibration Chamber' : encounterName;
+};
+
+/**
  * Name of the activity shown in the clips table, e.g. the boss, dungeon or
  * zone. Manual recordings (and clips of them) have no combat log data to
  * name the activity from, so just call them "Manual".
  */
 const getActivityName = (video: RendererVideo, language: Language) => {
   if (isRaidUtil(video) && video.encounterName) {
-    return video.encounterName;
+    return getEncounterName(video);
   }
 
   if (isMythicPlusUtil(video) && video.mapID) {
@@ -1269,6 +1285,7 @@ export {
   getEncounterNameById,
   getDungeonName,
   getActivityName,
+  getEncounterName,
   isMythicPlusUtil,
   isRaidUtil,
   isBattlegroundUtil,
