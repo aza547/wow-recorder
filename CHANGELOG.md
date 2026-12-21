@@ -7,12 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Changed
 - Restyle bulk modification dialogs (Tag, Lock, Delete) to be more natural.
+- Redesign the kill video creator as a video editor, with a preview using the video player controls, a zoomable timeline, undo and redo, and audio waveforms.
 ### Added
 - [Issue 950](https://github.com/aza547/wow-recorder/pull/950) - Adds support for Midnight Season 3.
 - [Issue 844](https://github.com/aza547/wow-recorder/issues/844) - Get current encounter list from the server to avoid dependency on client upgrade.
 - [Issue 948](https://github.com/aza547/wow-recorder/issues/948) - Adds support for calibration chamber, with a setting to toggle recording it.
 - Add an open folder button next to the Disk Storage Folder setting.
 - Add an animation when a local action triggers a new video save to show which category it went to.
+- [Issue 804](https://github.com/aza547/wow-recorder/issues/804) - Allows music to be added to kill videos by dragging and dropping audio files onto the timeline, then trimming and arranging them.
+- [Issue 806](https://github.com/aza547/wow-recorder/issues/806) - Allow the same viewpoint to be used more than once in a kill video.
+- The kill video editor can now use cloud recordings as well as local ones.
+- Ability to adjust the volume of the game audio and music in kill videos.
 ### Fixed
 - [Issue 875](https://github.com/aza547/wow-recorder/issues/875) - Confirm recording lock, tag and delete actions before updating their state, and report failures.
 
