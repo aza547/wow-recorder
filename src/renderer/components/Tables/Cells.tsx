@@ -427,7 +427,15 @@ export const populatePlayerCell = (
   const { player } = video;
 
   if (!player || !player._specID) {
-    return <div>{getLocalePhrase(language, Phrase.Unknown)}</div>;
+    const label = isManualUtil(video)
+      ? Phrase.VideoCategoryManualLabel
+      : Phrase.Unknown;
+
+    return (
+      <div className="pl-2 text-sm truncate">
+        {getLocalePhrase(language, label)}
+      </div>
+    );
   }
 
   const playerClass = getPlayerClass(video);
