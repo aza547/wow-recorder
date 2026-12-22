@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Changed
+### Added
+### Fixed
+
+## [7.16.2] - 2026-12-22
+### Changed
 - Restyle bulk modification dialogs (Tag, Lock, Delete) to be more natural.
 - Redesign the kill video creator as a video editor, with a preview using the video player controls, a zoomable timeline, undo and redo, and audio waveforms.
 ### Added
