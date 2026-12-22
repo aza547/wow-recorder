@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ability to adjust the volume of the game audio and music in kill videos.
 ### Fixed
 - [Issue 875](https://github.com/aza547/wow-recorder/issues/875) - Confirm recording lock, tag and delete actions before updating their state, and report failures.
+- [Issue 954](https://github.com/aza547/wow-recorder/issues/954) - Show "Manual" rather than "Unknown" for manual recordings and their clips in the Tag, Lock and Delete dialogs.
 
 ## [7.16.1] - 2026-12-12
 ### Added
