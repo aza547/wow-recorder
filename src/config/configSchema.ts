@@ -83,6 +83,7 @@ export type ConfigurationSchema = {
   cloudUploadSoloShuffle: boolean;
   cloudUploadDungeons: boolean;
   cloudUploadRaids: boolean;
+  cloudUploadCalibrationChamber: boolean;
   cloudUploadBattlegrounds: boolean;
   cloudUploadRaidMinDifficulty: string;
   cloudUploadDungeonMinLevel: number;
@@ -91,6 +92,7 @@ export type ConfigurationSchema = {
   hideEmptyCategories: boolean;
   hardwareAcceleration: boolean;
   recordCurrentRaidEncountersOnly: boolean;
+  recordCalibrationChamber: boolean;
   uploadCurrentRaidEncountersOnly: boolean;
   forceSdr: boolean;
   videoSourceScale: number;
@@ -553,6 +555,11 @@ export const configSchema = {
     type: 'boolean',
     default: true,
   },
+  cloudUploadCalibrationChamber: {
+    description: Phrase.CloudUploadCalibrationChamberDescription,
+    type: 'boolean',
+    default: true,
+  },
   cloudUploadBattlegrounds: {
     description: Phrase.CloudUploadBattlegroundsDescription,
     type: 'boolean',
@@ -592,6 +599,11 @@ export const configSchema = {
     description: Phrase.RecordCurrentRaidsOnlyDescription,
     type: 'boolean',
     default: false,
+  },
+  recordCalibrationChamber: {
+    description: Phrase.RecordCalibrationChamberDescription,
+    type: 'boolean',
+    default: true,
   },
   uploadCurrentRaidEncountersOnly: {
     description: Phrase.UploadCurrentRaidsOnlyDescription,

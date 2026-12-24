@@ -100,7 +100,8 @@ export default class RaidEncounter extends Activity {
     const raid = raids.pop();
 
     if (!raid) {
-      console.warn("Encounter not found in known raids, can't get raid name");
+      // This is normal now we don't maintain a complete list of all raids.
+      // console.warn("Encounter not found in known raids, can't get raid name");
 
       const unknownRaid: RaidInstanceType = {
         zoneId: 0,

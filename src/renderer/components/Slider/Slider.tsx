@@ -8,8 +8,11 @@ const Slider = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root> & {
     withTooltip?: boolean;
+    // For a track that would otherwise vanish into its background, such as
+    // one on a card.
+    trackClassName?: string;
   }
->(({ className, value, withTooltip = true, ...props }, ref) => (
+>(({ className, value, withTooltip = true, trackClassName, ...props }, ref) => (
   <SliderPrimitive.Root
     ref={ref}
     className={cn(
@@ -19,7 +22,12 @@ const Slider = React.forwardRef<
     value={value}
     {...props}
   >
-    <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden rounded-full bg-card">
+    <SliderPrimitive.Track
+      className={cn(
+        'relative h-1 w-full grow overflow-hidden rounded-full bg-card',
+        trackClassName,
+      )}
+    >
       <SliderPrimitive.Range className="absolute h-full bg-primary" />
     </SliderPrimitive.Track>
     {withTooltip ? (

@@ -170,7 +170,6 @@ const retailArenas: NumberKeyToStringValueMapType = {
   2547: 'Enigma Crucible',
   2563: 'Nokhudon',
   2759: 'Cage of Carnage',
-  2923: 'Voidscar Arena', // https://github.com/BigWigsMods/BigWigs/blob/master/Loader.lua#L638
 };
 
 /**
@@ -357,6 +356,9 @@ const raidEncountersById: NumberKeyToStringValueMapType = {
  *
  * Typically will do a bit of overlap on a new tier so that we can cover PTR,
  * and retail at the same time. Eventually the older tiers should be removed.
+ *
+ * Useful source (DungeonEncounterID column):
+ *  https://wago.tools/db2/JournalEncounter?filter%5BName_lang%5D=Ula%27tek&page=1
  */
 const currentRetailEncounters = [
   // Midnight - The Venomous Abyss
@@ -369,6 +371,16 @@ const currentRetailEncounters = [
   3429, // The Coiled Altar
   3492, // Ula'tek
 
+  // Midnight - The Worldcore
+  3540, // Azhemoth
+  3541, // Keth'rezar
+  3542, // Forgewatcher Eccutus
+  3543, // Vixilath
+  3544, // The Oracle
+  3545, // Gemellus Prime
+  3546, // Echo of Archaedas
+  3547, // Xal'atath
+
   // Midnight - The Tidebound Grotto
   3379, // Nymrissa Wavecaller
 
@@ -377,6 +389,31 @@ const currentRetailEncounters = [
 
   // Test Encounter
   9999, // Saves having to update the test button data.
+];
+
+const calibrationChamberEncounters = [
+  3741, // "1 Enemy, 2 Minutes"
+  3728, // "1 Enemy, 5 Minutes"
+
+  3746, // "2 Enemies, 2 Minutes, Spread"
+  3742, // "2 Enemies, 2 Minutes, Stacked"
+  3737, // "2 Enemies, 5 Minutes, Spread"
+  3729, // "2 Enemies, 5 Minutes, Stacked"
+
+  3747, // "3 Enemies, 2 Minutes, Spread"
+  3743, // "3 Enemies, 2 Minutes, Stacked"
+  3730, // "3 Enemies, 5 Minutes, Stacked"
+  3738, // "3 Enemies, 5 Minutes, Spread"
+
+  3748, // "5 Enemies, 2 Minutes, Spread"
+  3744, // "5 Enemies, 2 Minutes, Stacked"
+  3739, // "5 Enemies, 5 Minutes, Spread"
+  3731, // "5 Enemies, 5 Minutes, Stacked"
+
+  3732, // "8 Enemies, 5 Minutes, Stacked"
+  3740, // "8 Enemies, 5 Minutes, Spread"
+  3745, // "8 Enemies, 2 Minutes, Stacked"
+  3749, // "8 Enemies, 2 Minutes, Spread"
 ];
 
 /**
@@ -544,6 +581,11 @@ const dungeonsByZoneId: NumberKeyToStringValueMapType = {
   2993: 'Altar of Fangs',
   1877: 'Temple of Sethraliss',
   1762: "Kings' Rest",
+
+  // Midnight S3.
+  // Taken from https://wago.tools/db2/Map?filter%5BMapName_lang%5D=Thraegar%27s%20Stand&page=1
+  3062: "Thraegar's Stand",
+  725: 'The Stonecore',
 };
 
 /**
@@ -636,6 +678,10 @@ const dungeonsByMapId: NumberKeyToStringValueMapType = {
   588: 'Altar of Fangs',
   250: 'Temple of Sethraliss',
   249: "Kings' Rest",
+
+  // Midnight S3 -taken from WoWhead, searching for "set keystone map: X".
+  593: "Thraegar's Stand",
+  541: 'The Stonecore',
 };
 
 /**
@@ -741,6 +787,11 @@ const dungeonTimersByMapId: { [id: number]: number[] } = {
   588: [30 * 60, 30 * 60 * 0.8, 30 * 60 * 0.6], // Altar of Fangs
   250: [32 * 60, 32 * 60 * 0.8, 32 * 60 * 0.6], // Temple of Sethraliss
   249: [33 * 60, 33 * 60 * 0.8, 33 * 60 * 0.6], // Kings' Rest
+
+  // Midnight S3
+  // Placeholder timers until we have real data.
+  593: [30 * 60, 30 * 60 * 0.8, 30 * 60 * 0.6], // Thraegar's Stand
+  541: [30 * 60, 30 * 60 * 0.8, 30 * 60 * 0.6], // The Stonecore
 };
 
 // Useful database for grabbing this stuff:
@@ -1136,6 +1187,17 @@ const dungeonEncounters: NumberKeyToStringValueMapType = {
   2142: 'Mchimba the Embalmer',
   2140: 'The Council of Tribes',
   2143: 'Dazar, The First King',
+
+  // Thraegar's Stand
+  3553: 'Deepskar Foremen ',
+  3554: 'Monokk',
+  3555: 'Stenvarg',
+
+  // The Stonecore
+  1056: 'Corborus',
+  1059: 'Slabhide',
+  1058: 'Ozruk',
+  1057: 'High Priestess Azil',
 };
 
 const instanceNamesByZoneId: NumberKeyToStringValueMapType = {
@@ -1976,6 +2038,34 @@ const audioTrack5 = 1 << 4;
 const audioTrack6 = 1 << 5;
 const defaultAudioTrack = audioTrack1;
 
+// Audio file types that can be dropped into the kill video creator as music.
+// Limited to what Chromium can play, so the music can be previewed in the
+// dialog before ffmpeg mixes it in.
+const killVideoMusicExtensions = [
+  '.mp3',
+  '.wav',
+  '.ogg',
+  '.opus',
+  '.flac',
+  '.m4a',
+  '.aac',
+];
+
+// Kill video fades, in seconds. Shared so the preview in the kill video
+// dialog sounds like the render.
+const killVideoSegmentFade = 1; // In and out of each viewpoint.
+const killVideoSongFade = 1; // In and out of each song.
+const killVideoMusicEndFade = 3; // All the music, at the end of the video.
+
+// Music sits well under the game audio, so the volume slider's full range is
+// a tenth of the game's. That leaves the slider room at the quiet end, where
+// music is usually set.
+const killVideoMusicVolumeScale = 0.1;
+
+// Resolution of the waveforms in the kill video creator. Must divide 8000,
+// the sample rate we decode at.
+const killVideoPeaksPerSecond = 50;
+
 export {
   months,
   categoryTabSx,
@@ -2008,6 +2098,7 @@ export {
   WoWClassColor,
   scrollBarSx,
   currentRetailEncounters,
+  calibrationChamberEncounters,
   mopChallengeModes,
   mopChallengeModesTimers,
   wowInstallSearchPaths,
@@ -2019,4 +2110,10 @@ export {
   audioTrack5,
   audioTrack6,
   defaultAudioTrack,
+  killVideoMusicExtensions,
+  killVideoSegmentFade,
+  killVideoSongFade,
+  killVideoMusicEndFade,
+  killVideoMusicVolumeScale,
+  killVideoPeaksPerSecond,
 };

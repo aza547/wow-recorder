@@ -1,12 +1,15 @@
 import path from 'path';
-import { getBaseConfig, shouldUpload } from '../utils/configUtils';
+import { getBaseConfig } from '../utils/configUtils';
 import DiskSizeMonitor from '../storage/DiskSizeMonitor';
 import ConfigService from '../config/ConfigService';
 import {
+  CharacterFilter,
   CloudMetadata,
   DiskStatus,
+  Flavour,
   KillVideoQueueItem,
   KillVideoStatus,
+  Metadata,
   RendererVideo,
   SaveStatus,
   UploadQueueItem,
@@ -21,18 +24,26 @@ import {
   logAxiosError,
   buildKillVideoMetadata,
   getOBSFormattedDate,
-  getAudioTrackCount,
+  redactSignedUrls,
 } from './util';
+import { getKillVideoFilter, getKillVideoInputs } from './killVideoGraph';
 import CloudClient from '../storage/CloudClient';
+import CurrentEncounters from './CurrentEncounters';
+import {
+  calibrationChamberEncounters,
+  categoryRecordingSettings,
+} from './constants';
+import { VideoCategory } from '../types/VideoCategory';
 import { send } from './main';
 import ffmpeg from 'fluent-ffmpeg';
 import axios from 'axios';
 import DiskClient from 'storage/DiskClient';
 import Recorder from './Recorder';
-import { isLinux } from './platform';
+import { isLinux, writeCaFile } from './platform';
 import { promises as fspromise } from 'fs';
 
 const atomicQueue = require('atomic-queue');
+
 const devMode = process.env.NODE_ENV === 'development';
 const isDebug = devMode || process.env.DEBUG_PROD === 'true';
 
@@ -47,6 +58,172 @@ let ffmpegPathAbs = path.resolve(__dirname, '../../', ffmpegPathRel);
 
 ffmpegPathAbs = fixPathWhenPackaged(ffmpegPathAbs);
 ffmpeg.setFfmpegPath(ffmpegPathAbs);
+
+export { ffmpegPathAbs };
+
+const shouldUpload = (cfg: ConfigService, metadata: Metadata) => {
+  const { category, flavour } = metadata;
+
+  const upload = cfg.get<boolean>('cloudUpload');
+
+  if (!upload) {
+    console.info('[configUtils] Cloud upload is disabled');
+    return false;
+  }
+
+  if (flavour === Flavour.Retail && !cfg.get<boolean>('cloudUploadRetail')) {
+    console.info('[configUtils] Retail upload is disabled');
+    return false;
+  }
+
+  if (flavour === Flavour.Classic && !cfg.get<boolean>('cloudUploadClassic')) {
+    console.info('[configUtils] Classic upload is disabled');
+    return false;
+  }
+
+  if (flavour === Flavour.Forever && !cfg.get<boolean>('cloudUploadForever')) {
+    console.info('[configUtils] Forever upload is disabled');
+    return false;
+  }
+
+  if (category === VideoCategory.Clips) {
+    const uploadClips = cfg.get<boolean>('cloudUploadClips');
+    console.info('[configUtils] Upload clip?', uploadClips);
+    return uploadClips;
+  }
+
+  if (
+    category === VideoCategory.Raids &&
+    metadata.encounterID &&
+    calibrationChamberEncounters.includes(metadata.encounterID)
+  ) {
+    const uploadCalibrationChamber = cfg.get<boolean>(
+      'cloudUploadCalibrationChamber',
+    );
+
+    console.info(
+      '[configUtils] Upload calibration chamber?',
+      uploadCalibrationChamber,
+    );
+
+    return uploadCalibrationChamber;
+  }
+
+  const categoryConfig = categoryRecordingSettings[category];
+
+  if (!categoryConfig) {
+    console.info('[configUtils] Unrecognised category', category);
+    return false;
+  }
+
+  const categoryAllowed = cfg.get<boolean>(categoryConfig.autoUploadKey);
+
+  if (!categoryAllowed) {
+    console.info('[configUtils] Configured to not upload:', category);
+    return false;
+  }
+
+  if (category === VideoCategory.Raids) {
+    const { difficulty, encounterID } = metadata;
+
+    const uploadCurrentRaidOnly =
+      flavour === Flavour.Retail &&
+      cfg.get<boolean>('uploadCurrentRaidEncountersOnly');
+
+    if (
+      encounterID !== undefined &&
+      uploadCurrentRaidOnly &&
+      !CurrentEncounters.getInstance().isCurrent(encounterID)
+    ) {
+      console.warn('[configUtils] Wont upload, not a current encounter');
+      return;
+    }
+
+    const orderedDifficulty = ['lfr', 'normal', 'heroic', 'mythic'];
+    const orderedDifficultyIDs = ['LFR', 'N', 'HC', 'M'];
+
+    const minDifficultyToUpload = cfg
+      .get<string>('cloudUploadRaidMinDifficulty')
+      .toLowerCase();
+
+    if (difficulty === undefined) {
+      console.info('[configUtils] Undefined difficulty, not blocking');
+      return true;
+    }
+
+    const configuredIndex = orderedDifficulty.indexOf(minDifficultyToUpload);
+    const actualIndex = orderedDifficultyIDs.indexOf(difficulty);
+
+    if (actualIndex < 0) {
+      console.info('[configUtils] Unrecognised difficulty, not blocking');
+      return true;
+    }
+
+    if (actualIndex < configuredIndex) {
+      console.info('[configUtils] Raid encounter below  upload threshold');
+      return false;
+    }
+  }
+
+  if (category === VideoCategory.MythicPlus) {
+    const minKeystoneLevel = cfg.get<number>('cloudUploadDungeonMinLevel');
+    const { keystoneLevel } = metadata;
+
+    if (keystoneLevel === undefined) {
+      console.info('[configUtils] Keystone level undefined, not blocking');
+      return true;
+    }
+
+    if (keystoneLevel < minKeystoneLevel) {
+      console.info('[configUtils] Keystone too low for upload');
+      return false;
+    }
+  }
+
+  const characterFilters = cfg.get<CharacterFilter[]>('characterUploadFilters');
+
+  if (characterFilters.length > 0) {
+    const { player } = metadata;
+
+    if (!player) {
+      console.info(
+        '[configUtils] Not uploading as character filter enabled but player undefined',
+      );
+      return false;
+    }
+
+    const { _name, _realm } = player;
+
+    if (!_name || !_realm) {
+      console.info(
+        '[configUtils] Not uploading as character filter enabled but player name or realm falsy',
+        _name,
+        _realm,
+      );
+      return false;
+    }
+
+    const matched = characterFilters.some((filter) => {
+      return (
+        filter.name.toLowerCase() === _name.toLowerCase() &&
+        filter.realm.toLowerCase() === _realm.toLowerCase()
+      );
+    });
+
+    if (!matched) {
+      console.info(
+        '[configUtils] Not uploading as',
+        _name,
+        _realm,
+        'did not match any of the configured character filters.',
+      );
+      return false;
+    }
+  }
+
+  console.info('[configUtils] Good to upload:', category);
+  return true;
+};
 
 /**
  * A queue for cutting videos to size.
@@ -128,16 +305,24 @@ export default class VideoProcessQueue {
     const settings = { concurrency: 1 };
     const queue = atomicQueue(worker, settings);
 
-    /* eslint-disable prettier/prettier */
     queue
-      .on('error', VideoProcessQueue.errorProcessingVideo)
-      .on('idle', () => {this.videoQueueEmpty()});
-         
-    queue.pool
-      .on('start', (data: VideoQueueItem) => { this.startedProcessingVideo(data) })
-      .on('finish', (_: unknown, data: VideoQueueItem) => { this.finishProcessingVideo(data) });
-    /* eslint-enable prettier/prettier */
+      .on('error', (err: unknown) => {
+        VideoProcessQueue.errorProcessingVideo(err);
+      })
+      .on('idle', () => {
+        this.videoQueueEmpty();
+      });
 
+    queue.pool
+      .on('start', (data: VideoQueueItem) => {
+        this.startedProcessingVideo(data);
+      })
+      .on(
+        'finish',
+        (saved: VideoCategory | undefined, data: VideoQueueItem) => {
+          this.finishProcessingVideo(data, saved);
+        },
+      );
     return queue;
   }
 
@@ -189,7 +374,7 @@ export default class VideoProcessQueue {
 
     queue.pool
       .on('start', (item: KillVideoQueueItem) => { this.startedProcessingKillVideo(item) })
-      .on('finish', (_: unknown, item: KillVideoQueueItem) => { this.finishProcessingKillVideo(item) });
+      .on('finish', (saved: VideoCategory | undefined, item: KillVideoQueueItem) => { this.finishProcessingKillVideo(item, saved) });
     /* eslint-enable prettier/prettier */
 
     return queue;
@@ -258,8 +443,10 @@ export default class VideoProcessQueue {
    */
   private async processVideoQueueItem(
     data: VideoQueueItem,
-    done: () => void,
+    done: (err: unknown, saved?: VideoCategory) => void,
   ): Promise<void> {
+    let saved: VideoCategory | undefined;
+
     try {
       const outputDir = this.cfg.get<string>('storagePath');
 
@@ -282,6 +469,8 @@ export default class VideoProcessQueue {
         const item: UploadQueueItem = { path: videoPath };
         this.queueUpload(item);
       }
+
+      saved = data.metadata.category;
     } catch (error) {
       console.error(
         '[VideoProcessQueue] Error processing video:',
@@ -289,7 +478,8 @@ export default class VideoProcessQueue {
       );
     }
 
-    done();
+    // The category, if saved, is handed to the pool's finish event.
+    done(undefined, saved);
   }
 
   /**
@@ -421,19 +611,21 @@ export default class VideoProcessQueue {
    */
   private async processKillVideoQueueItem(
     item: KillVideoQueueItem,
-    done: () => void,
+    done: (err: unknown, saved?: VideoCategory) => void,
   ): Promise<void> {
     if (item.segments.length < 2) {
       // Programmer error. Can't make kill videos of less than 2 segments.
       console.error('[VideoProcessQueue] Less than 2 segments');
-      done();
+      done(undefined);
       return;
     }
 
     const first = item.segments[0].video;
     const videoPath = VideoProcessQueue.prepareKillVideoPath(first);
     const audioMap = VideoProcessQueue.prepareKillVideoAudioMap();
-    const filter = VideoProcessQueue.prepareKillVideoComplexFilter(item);
+    const inputs = getKillVideoInputs(item);
+    const filter = getKillVideoFilter(item, inputs);
+    console.info('[VideoProcessQueue] Generated filter:', filter);
 
     const fn = ffmpeg()
       .complexFilter(filter)
@@ -449,12 +641,32 @@ export default class VideoProcessQueue {
       .outputOption('-xerror') // Die on error.
       .output(videoPath);
 
-    item.segments
-      .map((seg) => seg.video.videoSource)
-      .forEach((src) => {
-        console.info('[VideoProcessQueue] Adding source to ffmpeg:', src);
-        fn.input(src);
-      });
+    // The order inputs are added in is the input index the filter graph
+    // refers to them by: the videos, then the music.
+    inputs.videos.forEach((src) => {
+      console.info(
+        '[VideoProcessQueue] Adding source to ffmpeg:',
+        redactSignedUrls(src),
+      );
+
+      fn.input(src);
+
+      if (src.startsWith('https://')) {
+        // A cloud video, read straight from storage over HTTP.
+        fn.inputOptions(VideoProcessQueue.remoteInputOptions);
+
+        if (isLinux) {
+          fn.inputOptions('-ca_file', writeCaFile());
+        }
+      }
+    });
+
+    inputs.songs.forEach(({ song }) => {
+      console.info('[VideoProcessQueue] Adding song to ffmpeg:', song);
+      fn.input(song.path);
+    });
+
+    let saved: VideoCategory | undefined;
 
     try {
       console.time(`[VideoProcessQueue] Create ${item.uuid} kill video`);
@@ -471,8 +683,13 @@ export default class VideoProcessQueue {
 
       // Ffmpeg is done. Write out the metadata for the newly generated clip.
       const baseMetadata = rendererVideoToMetadata({ ...first }); // Close as will mutate.
-      const metadata = buildKillVideoMetadata(baseMetadata, item.segments);
+      const metadata = buildKillVideoMetadata(
+        baseMetadata,
+        item.segments,
+        inputs.songs.map(({ song }) => song),
+      );
       await writeMetadataFile(videoPath, metadata);
+      saved = metadata.category;
 
       const readyToUpload = await CloudClient.getInstance().ready();
       const upload = readyToUpload && shouldUpload(this.cfg, metadata);
@@ -482,7 +699,8 @@ export default class VideoProcessQueue {
         this.queueUpload(item);
       }
     } finally {
-      done();
+      // The category, if saved, is handed to the pool's finish event.
+      done(undefined, saved);
     }
   }
 
@@ -534,13 +752,21 @@ export default class VideoProcessQueue {
 
   /**
    * Log we are done, and update the saving status icon and refresh the
-   * frontend.
+   * frontend. If the video saved, tell the frontend which category it went
+   * to, after the refresh so the new count is already showing.
    */
-  private async finishProcessingVideo(item: VideoQueueItem) {
+  private async finishProcessingVideo(
+    item: VideoQueueItem,
+    saved: VideoCategory | undefined,
+  ) {
     console.info('[VideoProcessQueue] Finished processing video', item.source);
     send('updateSaveStatus', SaveStatus.NotSaving);
     DiskClient.getInstance().refreshStatus();
-    DiskClient.getInstance().refreshVideos();
+    await DiskClient.getInstance().refreshVideos();
+
+    if (saved) {
+      send('videoSaved', saved);
+    }
   }
 
   /**
@@ -558,9 +784,14 @@ export default class VideoProcessQueue {
   }
 
   /**
-   * Actions on finishing processing a kill video.
+   * Actions on finishing processing a kill video. If it saved, tell the
+   * frontend which category it went to, after the refresh so the new count
+   * is already showing.
    */
-  private finishProcessingKillVideo(item: KillVideoQueueItem) {
+  private async finishProcessingKillVideo(
+    item: KillVideoQueueItem,
+    saved: VideoCategory | undefined,
+  ) {
     console.info('[VideoProcessQueue] Finished processing kill video');
 
     this.inProgressKillVideos = this.inProgressKillVideos.filter(
@@ -574,7 +805,11 @@ export default class VideoProcessQueue {
 
     send('updateKillVideoStatus', status);
     DiskClient.getInstance().refreshStatus();
-    DiskClient.getInstance().refreshVideos();
+    await DiskClient.getInstance().refreshVideos();
+
+    if (saved) {
+      send('videoSaved', saved);
+    }
   }
 
   /**
@@ -773,6 +1008,18 @@ export default class VideoProcessQueue {
   }
 
   /**
+   * Input options for a video read over HTTP, to survive the connection
+   * dropping part way through a long encode.
+   */
+  private static remoteInputOptions = [
+    '-reconnect 1',
+    '-reconnect_on_network_error 1',
+    '-reconnect_on_http_error 5xx',
+    '-reconnect_delay_max 7',
+    '-rw_timeout 15000000',
+  ];
+
+  /**
    * An async wrapper around ffmpeg-fluent to avoid a bunch of horrible promise
    * wrapping indented code being repeated.
    *
@@ -786,7 +1033,7 @@ export default class VideoProcessQueue {
   ): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       const handleErr = (err: unknown) => {
-        const msg = `[VideoProcessQueue] ${descr} failed! ${String(err)}`;
+        const msg = `[VideoProcessQueue] ${descr} failed! ${redactSignedUrls(String(err))}`;
         console.error(msg);
         reject(msg);
       };
@@ -797,11 +1044,19 @@ export default class VideoProcessQueue {
       };
 
       const handleStart = (cmd: string) =>
-        console.info('[VideoProcessQueue] FFmpeg command:', cmd);
+        console.info(
+          '[VideoProcessQueue] FFmpeg command:',
+          redactSignedUrls(cmd),
+        );
 
       const handleStderr = (cmd: string) => {
         // This is very verbose, so just do it if we're in debug mode.
-        if (isDebug) console.info('[VideoProcessQueue] FFmpeg stderr:', cmd);
+        if (isDebug) {
+          console.info(
+            '[VideoProcessQueue] FFmpeg stderr:',
+            redactSignedUrls(cmd),
+          );
+        }
       };
 
       const onProgress = (progress: {
@@ -845,7 +1100,7 @@ export default class VideoProcessQueue {
     const videoDate = video.start ?? video.mtime;
 
     let videoName = getOBSFormattedDate(new Date(videoDate));
-    videoName += ` - Multiview`;
+    videoName += ` - Multi-viewpoint`;
 
     // We checked earlier that segments isn't empty so not
     // worrying about checking for undefined here.
@@ -874,95 +1129,5 @@ export default class VideoProcessQueue {
     const map = Array.from({ length: 6 }, (_, track) => `-map [a${track}]`);
     console.info('[VideoProcessQueue] Audio map filter:', map);
     return map;
-  }
-
-  /**
-   * Prepare and return an ffmpeg complex filter graph that does the
-   * appropriate trimming, scaling, padding and fading to render a kill
-   * video.
-   */
-  private static prepareKillVideoComplexFilter(item: KillVideoQueueItem) {
-    const outputAudioTracks = 6;
-    let filter = '';
-    const splicingAudio = item.audioSegmentIndex === -1;
-
-    item.segments.forEach((pov, idx) => {
-      const segmentDuration = pov.stop - pov.start;
-      const fadeDuration = 1;
-      const fadeOutStart = Math.max(0, segmentDuration - fadeDuration);
-
-      const scale = `${item.width}:-2`;
-      const pad = `${item.width}:${item.height}:(ow-iw)/2:(oh-ih)/2`;
-
-      const fadeIn = `t=in:st=0:d=${fadeDuration}`;
-      const fadeOut = `t=out:st=${fadeOutStart}:d=${fadeDuration}`;
-
-      const trim = `start=${pov.start}:end=${pov.stop}`;
-      const tracks = getAudioTrackCount(pov.video);
-
-      // Video
-      filter +=
-        `[${idx}:v]trim=${trim},setpts=PTS-STARTPTS,` +
-        `fps=${item.fps},scale=${scale},pad=${pad},` +
-        `fade=${fadeIn},fade=${fadeOut}[v${idx}];`;
-
-      // Audio
-      if (splicingAudio) {
-        // We're splicing audio between tracks. So we need to trim and apply
-        // fade transitions.
-        for (let track = 0; track < outputAudioTracks; track++) {
-          if (track < tracks) {
-            // Audio track is present in input segment, and we're splicing.
-            filter +=
-              `[${idx}:a:${track}]atrim=${trim},asetpts=PTS-STARTPTS,` +
-              `afade=${fadeIn},afade=${fadeOut}[a${idx}_${track}];`;
-          } else {
-            // Missing track on the input. Thats fine, just apply silence. This
-            // can happen with an older video before we always had 6 tracks.
-            filter +=
-              `anullsrc=r=48000:cl=stereo,atrim=duration=${segmentDuration},` +
-              `asetpts=PTS-STARTPTS[a${idx}_${track}];`;
-          }
-        }
-      }
-    });
-
-    if (splicingAudio) {
-      // Build the video concat filter for the single video stream we created
-      // above, with no audio. This has the spliced perspective video streams.
-      const videoInputs = item.segments.map((_, i) => `[v${i}]`).join('');
-      filter += `${videoInputs}concat=n=${item.segments.length}:v=1:a=0[v];`;
-
-      // Build the audio concat filter. We can rely on having 6 audio streams
-      // here because we added silence for any missing tracks above.
-      for (let track = 0; track < outputAudioTracks; track++) {
-        const audioInputs = item.segments
-          .map((_, i) => `[a${i}_${track}]`)
-          .join('');
-        filter += `${audioInputs}concat=n=${item.segments.length}:v=0:a=1[a${track}];`;
-      }
-    } else {
-      // Build the video concat filter for the single video stream we created
-      // above, with no audio. This has the spliced perspective video streams.
-      const videoInputs = item.segments.map((_, i) => `[v${i}]`).join('');
-      filter += `${videoInputs}concat=n=${item.segments.length}:v=1:a=0[v];`;
-
-      // Build the audio concat filter, which takes the audio from the
-      // specified segment as we are not splicing audio. Fill any missing
-      // tracks with silence.
-      const audioSourceSegment = item.segments[item.audioSegmentIndex];
-      const tracks = getAudioTrackCount(audioSourceSegment.video);
-
-      for (let track = 0; track < outputAudioTracks; track++) {
-        if (track < tracks) {
-          filter += `[${item.audioSegmentIndex}:a:${track}]asetpts=PTS-STARTPTS[a${track}];`;
-        } else {
-          filter += `anullsrc=sample_rate=48000:cl=stereo[a${track}];`;
-        }
-      }
-    }
-
-    console.info('[VideoProcessQueue] Generated filter:', filter);
-    return filter;
   }
 }

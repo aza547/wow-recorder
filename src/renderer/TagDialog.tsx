@@ -28,6 +28,8 @@ import {
   populateStorageLabelCell,
 } from './components/Tables/Cells';
 import DialogVideoTable from './components/Tables/DialogVideoTable';
+import VideoActionError from './components/VideoActionError';
+import useVideoActions from './useVideoActions';
 
 interface IProps {
   open: boolean;
@@ -39,8 +41,6 @@ interface IProps {
   cloudStatus: CloudStatus;
 }
 
-const ipc = window.electron.ipcRenderer;
-
 export default function TagDialog(props: IProps) {
   const {
     open,
@@ -51,10 +51,17 @@ export default function TagDialog(props: IProps) {
     targetVideoId,
     cloudStatus,
   } = props;
+  const { run, isPending } = useVideoActions(setVideoState, language);
 
   const { write } = cloudStatus;
   const [rowSelection, setRowSelection] = useState({});
   const [innerTag, setInnerTag] = useState<string>('');
+  const dirty = useRef(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  // Whether the text has been edited since the last failed save. Such an edit
+  // is saved on close rather than discarded.
+  const editedSinceFailure = useRef(false);
+  const openRef = useRef(open);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
   const debounceStartRef = useRef<number | null>(null);
   const debounceTimer = 2000;
@@ -76,21 +83,27 @@ export default function TagDialog(props: IProps) {
 
     previousParentId.current = targetVideoId;
     previousOpen.current = open;
+    openRef.current = open;
   }, [onOpenChange, open, parentLookupMap, targetVideoId]);
 
-  const saveTag = (video: RendererVideo, tag: string) => {
-    if (video.cloud) {
-      ipc.sendMessage('videoButtonCloud', ['tag', tag, [video]]);
-    } else {
-      ipc.sendMessage('videoButtonDisk', ['tag', tag, [video]]);
-    }
+  // Failures are shown in the dialog while it's open.
+  const notify = () => !openRef.current;
 
-    setVideoState((prev) =>
-      prev.map((rv) => (rv.uniqueId === video.uniqueId ? { ...rv, tag } : rv)),
-    );
+  const saveTag = async (video: RendererVideo, tag: string) => {
+    const succeeded = await run({ type: 'tag', value: tag }, [video], {
+      notify,
+    });
+
+    // Null means a save for this video is already in progress.
+    if (!succeeded) return false;
+    const saved = succeeded.includes(video.uniqueId);
+    setSaveFailed(!saved);
+    editedSinceFailure.current = false;
+    if (saved) dirty.current = false;
+    return saved;
   };
 
-  const clearAllTags = () => {
+  const clearAllTags = async () => {
     if (debounceRef.current) {
       clearInterval(debounceRef.current);
       debounceRef.current = null;
@@ -99,37 +112,41 @@ export default function TagDialog(props: IProps) {
     setDebounceProgress(null);
 
     const videos = table.getRowModel().rows.map((r) => r.original);
-    const ids = videos.map((v) => v.uniqueId);
-    const disk = videos.filter((v) => !v.cloud);
-    const cloud = videos.filter((v) => v.cloud);
-
-    ipc.sendMessage('videoButtonCloud', ['tag', '', cloud]);
-    ipc.sendMessage('videoButtonDisk', ['tag', '', disk]);
-
-    setInnerTag('');
-
-    setVideoState((prev) => {
-      return prev.map((rv) =>
-        ids.includes(rv.uniqueId) ? { ...rv, tag: '' } : rv,
-      );
+    const selectedId = table.getSelectedRowModel().rows[0]?.id;
+    const succeeded = await run({ type: 'tag', value: '' }, videos, {
+      notify,
     });
+
+    if (!succeeded) return;
+    setSaveFailed(succeeded.length !== videos.length);
+    editedSinceFailure.current = false;
+
+    if (succeeded.includes(selectedId)) {
+      setInnerTag('');
+      dirty.current = false;
+    }
   };
 
-  const handleOpenChange = (value: boolean) => {
+  // Save any edit to the selected video, resolving false if that failed.
+  const saveCurrentTag = async () => {
     if (debounceRef.current) {
       clearInterval(debounceRef.current);
       debounceRef.current = null;
-
-      const selected = table.getSelectedRowModel().rows;
-      const video = selected[0]?.original;
-
-      if (video) {
-        saveTag(video, innerTag);
-      }
     }
 
     setDebounceProgress(null);
-    onOpenChange(value);
+    const video = table.getSelectedRowModel().rows[0]?.original;
+    return !dirty.current || !video || saveTag(video, innerTag);
+  };
+
+  // Drop an edit that couldn't be saved, restoring the video's current tag.
+  const discardChanges = () => {
+    if (debounceRef.current) clearInterval(debounceRef.current);
+    debounceRef.current = null;
+    setDebounceProgress(null);
+    dirty.current = false;
+    setSaveFailed(false);
+    setInnerTag(table.getSelectedRowModel().rows[0]?.original.tag ?? '');
   };
 
   const columns: ColumnDef<typeof stockFeatures, RendererVideo, unknown>[] = [
@@ -174,6 +191,21 @@ export default function TagDialog(props: IProps) {
     return group;
   }, [parentLookupMap, targetVideoId]);
 
+  // Closing saves any edit first, and stays open with the edited text if that
+  // fails. Once a save has failed, closing again without further edits
+  // discards the edit instead.
+  const handleOpenChange = async (value: boolean) => {
+    if (isPending(data)) return;
+
+    if (!value && saveFailed && !editedSinceFailure.current) {
+      discardChanges();
+    } else if (!value && !(await saveCurrentTag())) {
+      return;
+    }
+
+    onOpenChange(value);
+  };
+
   const table = useTable({
     columns,
     data,
@@ -181,22 +213,7 @@ export default function TagDialog(props: IProps) {
     getRowId: (row) => row.uniqueId,
     enableRowSelection: true,
     state: { rowSelection },
-    onRowSelectionChange: (newSelection) => {
-      if (debounceRef.current) {
-        clearInterval(debounceRef.current);
-        debounceRef.current = null;
-
-        const selected = table.getSelectedRowModel().rows;
-        const video = selected[0]?.original;
-
-        if (video) {
-          saveTag(video, innerTag);
-        }
-      }
-
-      setDebounceProgress(null);
-      setRowSelection(newSelection);
-    },
+    onRowSelectionChange: setRowSelection,
   });
 
   useEffect(() => {
@@ -209,16 +226,23 @@ export default function TagDialog(props: IProps) {
     if (data.length > 0) {
       setRowSelection({ [data[0].uniqueId]: true });
       setInnerTag(data[0]?.tag ?? '');
+      dirty.current = false;
+      setSaveFailed(false);
     }
   }, [data, table]);
 
-  const onRowClick = (row: Row<typeof stockFeatures, RendererVideo>) => {
-    if (row.getIsSelected()) {
+  const onRowClick = async (row: Row<typeof stockFeatures, RendererVideo>) => {
+    if (row.getIsSelected() || isPending(data)) {
       return;
     }
 
-    // Go via the table so any pending tag edit on the previous row is saved.
-    table.setRowSelection({ [row.id]: true });
+    // Save any pending tag edit on the previous row before moving on. If that
+    // fails, stay on the previous row so the user can retry or discard.
+    if (!(await saveCurrentTag())) {
+      return;
+    }
+
+    setRowSelection({ [row.id]: true });
     setInnerTag(row.original.tag ?? '');
   };
 
@@ -236,6 +260,7 @@ export default function TagDialog(props: IProps) {
   const renderTextArea = () => {
     const selected = table.getSelectedRowModel().rows;
     let tooltip = getLocalePhrase(language, Phrase.TagButtonTooltip);
+    const pending = isPending(selected.map((row) => row.original));
     let disabled = false;
 
     if (selected.length !== 1) {
@@ -257,6 +282,9 @@ export default function TagDialog(props: IProps) {
           spellCheck={false}
           value={innerTag}
           disabled={disabled}
+          // Read-only rather than disabled while saving, as disabling the
+          // textarea drops its focus.
+          readOnly={pending}
           onChange={(e) => {
             if (debounceRef.current) {
               clearInterval(debounceRef.current);
@@ -265,6 +293,8 @@ export default function TagDialog(props: IProps) {
 
             const tag = e.target.value;
             setInnerTag(tag);
+            dirty.current = true;
+            editedSinceFailure.current = true;
             const video = table.getSelectedRowModel().rows[0]?.original;
 
             if (!video) {
@@ -303,12 +333,12 @@ export default function TagDialog(props: IProps) {
             e.stopPropagation();
           }}
         />
-        {debounceProgress !== null && (
+        {(pending || debounceProgress !== null) && (
           <div className="absolute right-2 top-2">
             <CircularProgress
-              variant="determinate"
+              variant={pending ? 'indeterminate' : 'determinate'}
               color="inherit"
-              value={Math.min(debounceProgress, 100)}
+              value={Math.min(debounceProgress ?? 0, 100)}
               size={16}
             />
           </div>
@@ -334,13 +364,17 @@ export default function TagDialog(props: IProps) {
         </DialogHeader>
         {renderTable()}
         {renderTextArea()}
+        {saveFailed && <VideoActionError language={language} action="tag" />}
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="ghost">
+            <Button variant="ghost" disabled={isPending(data)}>
               {getLocalePhrase(language, Phrase.Close)}
             </Button>
           </DialogClose>
-          <Button onClick={clearAllTags} disabled={includesAnyCloud && !write}>
+          <Button
+            onClick={clearAllTags}
+            disabled={(includesAnyCloud && !write) || isPending(data)}
+          >
             {getLocalePhrase(language, Phrase.ClearAll)}
           </Button>
         </DialogFooter>

@@ -341,13 +341,17 @@ ipcMain.on('window', (_event, args) => {
 /**
  * Opens a system explorer window to select a path.
  */
-ipcMain.handle('selectPath', async () => {
+ipcMain.handle('selectPath', async (_event, args: unknown[]) => {
   if (!window) {
     return '';
   }
 
+  const [defaultPath] = args;
+
   const result = await dialog.showOpenDialog(window, {
     properties: ['openDirectory'],
+    defaultPath:
+      typeof defaultPath === 'string' && defaultPath ? defaultPath : undefined,
   });
 
   if (result.canceled) {

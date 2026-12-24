@@ -8,6 +8,7 @@
  * did was bad, because the render process will show its "Red Screen of Death".
  */
 import {
+  calibrationChamberEncounters,
   dungeonEncounters,
   dungeonsByMapId,
   foreverClassIds,
@@ -51,7 +52,6 @@ import {
 import { ConfigurationSchema } from 'config/configSchema';
 import { getLocalePhrase, Language } from 'localisation/translations';
 import { Phrase } from 'localisation/phrases';
-import { Dispatch, SetStateAction } from 'react';
 
 const getVideoResult = (video: RendererVideo): boolean => {
   return video.result;
@@ -346,13 +346,28 @@ const getDungeonName = (video: RendererVideo): string => {
 };
 
 /**
+ * Name of a raid encounter for display. The calibration chamber encounter
+ * names describe the dummy setup, e.g. "5 Enemies, 5 Minutes, Stacked",
+ * which is super ugly, so they all just get called Calibration Chamber.
+ */
+const getEncounterName = (video: RendererVideo) => {
+  const { encounterID, encounterName } = video;
+
+  const isCalibrationChamber =
+    encounterID !== undefined &&
+    calibrationChamberEncounters.includes(encounterID);
+
+  return isCalibrationChamber ? 'Calibration Chamber' : encounterName;
+};
+
+/**
  * Name of the activity shown in the clips table, e.g. the boss, dungeon or
  * zone. Manual recordings (and clips of them) have no combat log data to
  * name the activity from, so just call them "Manual".
  */
 const getActivityName = (video: RendererVideo, language: Language) => {
   if (isRaidUtil(video) && video.encounterName) {
-    return video.encounterName;
+    return getEncounterName(video);
   }
 
   if (isMythicPlusUtil(video) && video.mapID) {
@@ -790,9 +805,9 @@ const mapStringToEncoder = (enc: string): Encoder => {
 const isHevcEncoder = (enc?: string): boolean =>
   enc === ESupportedEncoders.NVENC_H265 || enc === ESupportedEncoders.AMD_H265;
 
-const pathSelect = async (): Promise<string> => {
+const pathSelect = async (defaultPath?: string): Promise<string> => {
   const ipc = window.electron.ipcRenderer;
-  const path = await ipc.invoke('selectPath', []);
+  const path = await ipc.invoke('selectPath', [defaultPath]);
   return path;
 };
 
@@ -1231,7 +1246,7 @@ const findClipParent = (
   videos: RendererVideo[],
 ): RendererVideo | undefined => {
   if (clip.player?._GUID === 'WCR MultiPov GUID') {
-    // Multiview videos are clips and we might be able to handle them but I
+    // Multi-viewpoint videos are clips and we might be able to handle them but I
     // can't be bothered with the headache for now.
     return undefined;
   }
@@ -1262,6 +1277,24 @@ const getVideoGroup = (
   return parent ? [parent, ...parent.multiPov] : [];
 };
 
+/**
+ * Get the viewpoints of a video group that the kill video creator can use.
+ * A viewpoint may be both on disk and in the cloud, in which case we want it
+ * once, preferring the disk copy as it's faster to read.
+ */
+const getKillVideoSources = (
+  group: Array<RendererVideo>,
+): Array<RendererVideo> => {
+  const seen = new Set<string>();
+
+  return [...group].sort(povDiskFirstNameSort).filter((rv) => {
+    const key = rv.player?._name || rv.videoName;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 const getVideoGroupIds = (
   uniqueId: string | null | undefined,
   parentLookupMap: Map<string, RendererVideo>,
@@ -1269,27 +1302,6 @@ const getVideoGroupIds = (
   return getVideoGroup(uniqueId, parentLookupMap).map(
     (video) => video.uniqueId,
   );
-};
-
-const lockVideos = (
-  targets: Array<RendererVideo>,
-  lock: boolean,
-  setVideoState: Dispatch<SetStateAction<Array<RendererVideo>>>,
-) => {
-  const disk = targets.filter((v) => !v.cloud);
-  const cloud = targets.filter((v) => v.cloud);
-
-  const ipc = window.electron.ipcRenderer;
-  ipc.sendMessage('videoButtonDisk', ['protect', lock, disk]);
-  ipc.sendMessage('videoButtonCloud', ['protect', lock, cloud]);
-
-  setVideoState((prev) => {
-    return prev.map((rv) => {
-      return targets.some((target) => rv.uniqueId === target.uniqueId)
-        ? { ...rv, isProtected: lock }
-        : rv;
-    });
-  });
 };
 
 export {
@@ -1301,6 +1313,7 @@ export {
   getEncounterNameById,
   getDungeonName,
   getActivityName,
+  getEncounterName,
   isMythicPlusUtil,
   isRaidUtil,
   isBattlegroundUtil,
@@ -1365,5 +1378,5 @@ export {
   getVideoParent,
   getVideoGroup,
   getVideoGroupIds,
-  lockVideos,
+  getKillVideoSources,
 };

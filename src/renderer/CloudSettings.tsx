@@ -141,6 +141,7 @@ const CloudSettings = (props: IProps) => {
   const getSwitchForm = (
     preference: keyof ConfigurationSchema,
     label: Phrase,
+    fitLabel = false,
   ) => {
     const changeFn = (checked: boolean) => {
       setConfigValue(preference, checked);
@@ -153,8 +154,15 @@ const CloudSettings = (props: IProps) => {
     };
 
     return (
-      <div className="flex flex-col w-[140px]">
-        <Label htmlFor={preference} className="flex items-center">
+      <div className={fitLabel ? 'flex flex-col' : 'flex flex-col w-[140px]'}>
+        <Label
+          htmlFor={preference}
+          className={
+            fitLabel
+              ? 'flex items-center whitespace-nowrap'
+              : 'flex items-center'
+          }
+        >
           {getLocalePhrase(language, label)}
           <Tooltip
             content={getLocalePhrase(
@@ -163,7 +171,7 @@ const CloudSettings = (props: IProps) => {
             )}
             side="top"
           >
-            <Info size={20} className="inline-flex ml-2" />
+            <Info size={20} className="inline-flex ml-2 shrink-0" />
           </Tooltip>
         </Label>
         <div className="flex h-10 items-center">
@@ -814,6 +822,10 @@ const CloudSettings = (props: IProps) => {
 
         <div className="flex flex-row gap-x-6">
           {getSwitchForm('manualRecordUpload', Phrase.ManualRecordUploadLabel)}
+          {getSwitchForm(
+            'cloudUploadCalibrationChamber',
+            Phrase.UploadCalibrationChamberLabel,
+          )}
           {getSwitchForm('cloudUploadClips', Phrase.UploadClipsLabel)}
         </div>
       </>

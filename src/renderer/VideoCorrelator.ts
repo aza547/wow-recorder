@@ -37,7 +37,12 @@ export default class VideoCorrelator {
     }
 
     // We might be able to correlate this, so loop over each of the videos we
-    // already know about and look for a match.
+    // already know about and look for a match. If several match, take the
+    // one with the closest start time, so back to back pulls from multiple
+    // players line up correctly.
+    let bestMatch: RendererVideo | undefined;
+    let bestDiff = Infinity;
+
     for (let i = 0; i < videos.length; i++) {
       const videoToCompare = videos[i];
       const sameHash = videoToCompare.uniqueHash === video.uniqueHash;
@@ -88,18 +93,56 @@ export default class VideoCorrelator {
       const d2 = new Date(videoToCompare.start);
       const closeStartTime = areDatesWithinSeconds(d1, d2, 60);
 
-      if (sameHash && closeStartTime) {
-        // The video is a different POV of the same activity, link them and
-        // break, we will never have more than one "parent" video so if we've
-        // found it we're good to drop out and save some CPU cycles.
-        videoToCompare.multiPov.push(video);
-        return;
+      if (!closeStartTime) {
+        continue;
       }
+
+      if (VideoCorrelator.hasOtherVideoFromSamePlayer(video, videoToCompare)) {
+        // The hash doesn't change between pulls, so quick back to back
+        // pulls (e.g. calibration chamber) can land inside the time window.
+        // A player can't have two different videos of the same pull, so
+        // this must be a different pull.
+        continue;
+      }
+
+      const diff = Math.abs(d1.getTime() - d2.getTime());
+
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestMatch = videoToCompare;
+      }
+    }
+
+    if (bestMatch) {
+      // The video is a different POV of the same activity, link them. We
+      // will never have more than one "parent" video.
+      bestMatch.multiPov.push(video);
+      return;
     }
 
     // We didn't correlate this video with another so just add it like
     // it is a normal video, this is the fallback case.
     videos.push(video);
+  }
+
+  /**
+   * Check if the group headed by parent already contains a different video
+   * from the same player as video. The same video stored on both disk and
+   * in the cloud shares a name, so that doesn't count.
+   */
+  private static hasOtherVideoFromSamePlayer(
+    video: RendererVideo,
+    parent: RendererVideo,
+  ) {
+    const guid = video.player?._GUID;
+
+    if (!guid) {
+      return false;
+    }
+
+    return [parent, ...parent.multiPov].some(
+      (rv) => rv.player?._GUID === guid && rv.videoName !== video.videoName,
+    );
   }
 
   private static reverseChronologicalVideoSort(

@@ -1,13 +1,13 @@
 import Combatant from '../main/Combatant';
 
 import {
-  currentRetailEncounters,
   dungeonEncounters,
   dungeonsByMapId,
   dungeonTimersByMapId,
   instanceDifficulty,
   retailBattlegrounds,
   retailUniqueSpecSpells,
+  calibrationChamberEncounters,
 } from '../main/constants';
 
 import ArenaMatch from '../activitys/ArenaMatch';
@@ -27,6 +27,7 @@ import { VideoCategory } from '../types/VideoCategory';
 import { isUnitSelf } from './logutils';
 import ConfigService from 'config/ConfigService';
 import RaidEncounter from 'activitys/RaidEncounter';
+import CurrentEncounters from 'main/CurrentEncounters';
 import { refreshInstantReplayState } from 'main/util';
 
 /**
@@ -37,6 +38,7 @@ export default class RetailLogHandler extends LogHandler {
 
   constructor(logPath: string) {
     super(logPath, 10);
+    CurrentEncounters.getInstance().startRefreshTimer();
 
     /* eslint-disable prettier/prettier */
     this.combatLogWatcher
@@ -296,6 +298,22 @@ export default class RetailLogHandler extends LogHandler {
     }
 
     if (!LogHandler.activity) {
+      const isCalibrationChamber =
+        calibrationChamberEncounters.includes(encounterID);
+
+      if (isCalibrationChamber) {
+        const recordCalibrationChamber =
+          ConfigService.getInstance().get<boolean>('recordCalibrationChamber');
+
+        if (!recordCalibrationChamber) {
+          console.info('[RetailLogHandler] Not recording calibration chamber');
+          return;
+        }
+
+        await super.handleEncounterStartLine(line, Flavour.Retail);
+        return;
+      }
+
       const currentRaidOnly = ConfigService.getInstance().get<boolean>(
         'recordCurrentRaidEncountersOnly',
       );
@@ -303,7 +321,7 @@ export default class RetailLogHandler extends LogHandler {
       if (
         !this.isPtr &&
         currentRaidOnly &&
-        !currentRetailEncounters.includes(encounterID)
+        !CurrentEncounters.getInstance().isCurrent(encounterID)
       ) {
         console.warn('[RetailLogHandler] Not a current encounter');
         return;
