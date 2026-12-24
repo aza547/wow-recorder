@@ -1,10 +1,13 @@
-import { setConfigValue, useSettings } from './useSettings';
+import { ConfigurationSchema } from 'config/configSchema';
+import { Dispatch, SetStateAction } from 'react';
+import { setConfigValue } from './useSettings';
 import { Button } from './components/Button/Button';
 import { getLocalePhrase, Language } from 'localisation/translations';
 import { Phrase } from 'localisation/phrases';
 
 interface IProps {
   cloudAccountName: string;
+  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
   language: Language;
 }
 
@@ -13,8 +16,7 @@ interface IProps {
  * as before sending any messages that might self-dox them.
  */
 const ConfirmChatNamePrompt = (props: IProps) => {
-  const { cloudAccountName, language } = props;
-  const [, setConfig] = useSettings();
+  const { cloudAccountName, setConfig, language } = props;
 
   const onConfirmName = () => {
     setConfigValue('chatUserNameAgreed', cloudAccountName);

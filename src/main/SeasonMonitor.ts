@@ -54,7 +54,7 @@ export default class SeasonMonitor {
   private async check() {
     const cfg = ConfigService.getInstance();
     const season = await CloudClient.getInstance().getCurrentRetailSeason();
-    const previous = cfg.get<string>('latestSeason');
+    const previous = cfg.get<string>('latestSeasonKey');
 
     if (season.key === previous) {
       return;
@@ -63,7 +63,7 @@ export default class SeasonMonitor {
     if (!previous) {
       // First ever check, so we can't say that the season is new.
       console.info('[SeasonMonitor] Initialize season to', season.key);
-      cfg.set('latestSeason', season.key);
+      cfg.set('latestSeasonKey', season.key);
       return;
     }
 

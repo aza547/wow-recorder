@@ -97,19 +97,6 @@ if (!hardwareAccelerationAtStartup) {
   app.disableHardwareAcceleration();
 }
 
-// Source positions are saved by the main process as the user drags sources and
-// sliders in the frontend, so sending them back would only fight the user.
-const sourcePositionKeys = [
-  'chatOverlayXPosition',
-  'chatOverlayYPosition',
-  'chatOverlayScale',
-  'chatOverlayCropX',
-  'chatOverlayCropY',
-  'videoSourceXPosition',
-  'videoSourceYPosition',
-  'videoSourceScale',
-];
-
 ipcMain.handle('getHardwareAcceleration', () => {
   return hardwareAccelerationAtStartup;
 });
@@ -582,12 +569,6 @@ const send = (channel: string, ...args: unknown[]) => {
   if (!window || window.isDestroyed()) return; // Can happen on shutdown.
   window.webContents.send(channel, ...args);
 };
-
-// Keep the frontend's copy of the config up to date.
-cfg.on('changedByMain', (key: string, value: unknown) => {
-  if (sourcePositionKeys.includes(key)) return;
-  send('configChangedByMain', key, value);
-});
 
 const playSoundAlert = (alert: SoundAlerts) => {
   if (!window || window.isDestroyed()) return; // Can happen on shutdown.

@@ -7,9 +7,9 @@ import {
   SceneInteraction,
   SceneItem,
 } from 'main/types';
+import { ConfigurationSchema } from 'config/configSchema';
 import { getLocalePhrase } from 'localisation/translations';
 import { Phrase } from 'localisation/phrases';
-import { useSettings } from './useSettings';
 
 const ipc = window.electron.ipcRenderer;
 const showPreview = ipc.showPreview;
@@ -29,10 +29,10 @@ enum Snap {
 const RecorderPreview = (props: {
   appState: AppState;
   previewEnabled: boolean;
+  config: ConfigurationSchema;
   snapEnabled: boolean;
 }) => {
-  const { appState, previewEnabled, snapEnabled } = props;
-  const [config] = useSettings();
+  const { appState, previewEnabled, config, snapEnabled } = props;
   const { language } = appState;
 
   const initialRender = useRef(true);

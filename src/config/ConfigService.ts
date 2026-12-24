@@ -108,7 +108,7 @@ export default class ConfigService
             return;
           }
 
-          this.write(key, value);
+          this.set(key, value);
           this.emit('change', key, value);
           ConfigService.logConfigChanged({ [key]: value });
           return;
@@ -130,7 +130,7 @@ export default class ConfigService
           Object.keys(newConfigValues).forEach((key: any) => {
             const value = newConfigValues[key];
 
-            this.write(key, value);
+            this.set(key, value);
             this.emit('change', key, value);
           });
 
@@ -170,17 +170,7 @@ export default class ConfigService
     return value as T;
   }
 
-  /**
-   * Set a value from the main process. The frontend holds its own copy of the
-   * config, so emit an event that lets it know. That's not done for changes the
-   * frontend asked for, as an echo could undo what the user has done since.
-   */
   set(key: keyof ConfigurationSchema, value: any): void {
-    this.write(key, value);
-    this.emit('changedByMain', key, value);
-  }
-
-  private write(key: keyof ConfigurationSchema, value: unknown): void {
     if (!configSchema[key]) {
       throw Error(
         `[Config Service] Attempted to set invalid configuration key '${key}'`,

@@ -114,7 +114,7 @@ export type ConfigurationSchema = {
   validateNtfs: boolean;
   characterUploadFilters: CharacterFilter[];
   showAllGamesLogPathSettings: boolean;
-  latestSeason: string;
+  latestSeasonKey: string;
 };
 
 export type ConfigurationSchemaKey = keyof ConfigurationSchema;
@@ -709,7 +709,7 @@ export const configSchema = {
     type: 'boolean',
     default: false,
   },
-  latestSeason: {
+  latestSeasonKey: {
     description: Phrase.Unknown, // Not actually exposed.
     type: 'string',
     default: 'midnight-s2',

@@ -21,7 +21,7 @@ import { getLocalePhrase, Language } from 'localisation/translations';
 import Layout from './Layout';
 import RendererTitleBar from './RendererTitleBar';
 import './App.css';
-import { setConfigValue, SettingsProvider, useSettings } from './useSettings';
+import { setConfigValue, useSettings } from './useSettings';
 import {
   getCategoryFromConfig,
   videoMatch,
@@ -47,7 +47,7 @@ const ipc = window.electron.ipcRenderer;
 const queryClient = new QueryClient();
 
 const WarcraftRecorder = () => {
-  const [config] = useSettings();
+  const [config, setConfig] = useSettings();
   const [error, setError] = useState<string>('');
   const [micStatus, setMicStatus] = useState<MicStatus>(MicStatus.NONE);
   const [errorReports, setErrorReports] = useState<ErrorReport[]>([]);
@@ -305,7 +305,7 @@ const WarcraftRecorder = () => {
   const dismissNewSeason = () => {
     if (!newSeason.preview) {
       // Remember this season so we don't remind the user about it again.
-      setConfigValue('latestSeason', newSeason.season.key);
+      setConfigValue('latestSeasonKey', newSeason.season.key);
     }
 
     // Keep the season so it's still shown while the dialog animates out.
@@ -593,6 +593,7 @@ const WarcraftRecorder = () => {
                 micStatus={micStatus}
                 errorReports={errorReports}
                 savingStatus={savingStatus}
+                config={config}
                 updateAvailable={updateAvailable}
                 recorderCategory={activityStatus?.category}
                 activityStatus={activityStatus}
@@ -611,6 +612,8 @@ const WarcraftRecorder = () => {
                 setAppState={setAppState}
                 persistentProgressRef={persistentProgressRef}
                 playerHeightRef={playerHeightRef}
+                config={config}
+                setConfig={setConfig}
                 combatLoggingStatus={combatLoggingStatus}
                 // The preview draws over the window, so would cover the dialog.
                 previewEnabled={previewEnabled && !newSeason.open}
@@ -647,14 +650,7 @@ export default function App() {
   return (
     <Router>
       <Routes>
-        <Route
-          path="/"
-          element={
-            <SettingsProvider>
-              <WarcraftRecorder />
-            </SettingsProvider>
-          }
-        />
+        <Route path="/" element={<WarcraftRecorder />} />
       </Routes>
     </Router>
   );

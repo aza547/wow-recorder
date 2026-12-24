@@ -3,7 +3,7 @@ import React from 'react';
 import { Info } from 'lucide-react';
 import { getLocalePhrase } from 'localisation/translations';
 import { AppState } from 'main/types';
-import { getConfigValue, setConfigValues, useSettings } from './useSettings';
+import { setConfigValues, useSettings } from './useSettings';
 import Switch from './components/Switch/Switch';
 import Label from './components/Label/Label';
 import { Tooltip } from './components/Tooltip/Tooltip';
@@ -80,26 +80,6 @@ const PVESettings = (props: IProps) => {
     config.recordCurrentRaidEncountersOnly,
     config.recordCalibrationChamber,
   ]);
-
-  React.useEffect(() => {
-    // If the user leaves with a field unset, go back to the saved value.
-    const fields = [
-      'minEncounterDuration',
-      'raidOverrun',
-      'minKeystoneLevel',
-      'dungeonOverrun',
-    ] as const;
-
-    return () => {
-      setConfig((prev) => {
-        const unset = fields.filter((field) => prev[field] < 0);
-        if (unset.length < 1) return prev;
-
-        const saved = unset.map((field) => [field, getConfigValue(field)]);
-        return { ...prev, ...Object.fromEntries(saved) };
-      });
-    };
-  }, [setConfig]);
 
   const getSwitch = (
     preference: keyof ConfigurationSchema,

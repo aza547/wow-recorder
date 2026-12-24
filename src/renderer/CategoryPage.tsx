@@ -102,7 +102,7 @@ const CategoryPage = (props: IProps) => {
 
   const { write, del } = cloudStatus;
   const { run, isPending } = useVideoActions(setVideoState, language);
-  const [config] = useSettings();
+  const [config, setConfig] = useSettings();
   const [dialog, setDialog] = useState<DialogType>(DialogType.NONE);
 
   const setLockDialog = (open: boolean) =>
@@ -263,6 +263,7 @@ const CategoryPage = (props: IProps) => {
       return (
         <ConfirmChatNamePrompt
           cloudAccountName={config.cloudAccountName}
+          setConfig={setConfig}
           language={language}
         />
       );
@@ -447,6 +448,7 @@ const CategoryPage = (props: IProps) => {
             videos={videosToPlay}
             filteredState={filteredState}
             persistentProgressRef={persistentProgressRef}
+            config={config}
             appState={appState}
             setAppState={setAppState}
           />
@@ -681,7 +683,12 @@ const CategoryPage = (props: IProps) => {
             opts={multiPlayerOpts}
           />
           {!isClips && (
-            <VideoMarkerToggles category={category} appState={appState} />
+            <VideoMarkerToggles
+              category={category}
+              config={config}
+              setConfig={setConfig}
+              appState={appState}
+            />
           )}
 
           <div className="flex flex-grow gap-x-2">

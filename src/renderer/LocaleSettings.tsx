@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { configSchema, ConfigurationSchema } from 'config/configSchema';
 import { Info } from 'lucide-react';
+import { Dispatch, SetStateAction } from 'react';
 import { getLocalePhrase, Language } from 'localisation/translations';
 import { AppState } from 'main/types';
 import {
@@ -10,20 +11,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from './components/Select/Select';
-import { setConfigValues, useSettings } from './useSettings';
+import { setConfigValues } from './useSettings';
 import Label from './components/Label/Label';
 import { Tooltip } from './components/Tooltip/Tooltip';
 import Switch from './components/Switch/Switch';
 import { Phrase } from 'localisation/phrases';
 
 interface IProps {
+  config: ConfigurationSchema;
+  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
   appState: AppState;
   setAppState: React.Dispatch<React.SetStateAction<AppState>>;
 }
 
 const WindowsSettings = (props: IProps) => {
-  const { appState, setAppState } = props;
-  const [config, setConfig] = useSettings();
+  const { config, setConfig, appState, setAppState } = props;
   const initialRender = React.useRef(true);
 
   React.useEffect(() => {

@@ -8,11 +8,11 @@ import {
 } from 'react';
 import { AppState, Encoder, RecStatus } from 'main/types';
 import { obsResolutions } from 'main/constants';
-import { configSchema } from 'config/configSchema';
+import { configSchema, ConfigurationSchema } from 'config/configSchema';
 import { ESupportedEncoders, QualityPresets } from 'main/obsEnums';
 import { Info, Wand } from 'lucide-react';
 import { getLocalePhrase } from 'localisation/translations';
-import { setConfigValues, useSettings } from './useSettings';
+import { setConfigValues } from './useSettings';
 import {
   encoderFilter,
   isHighRes,
@@ -46,6 +46,8 @@ interface IProps {
   recorderStatus: RecStatus;
   appState: AppState;
   setPreviewEnabled: Dispatch<SetStateAction<boolean>>;
+  config: ConfigurationSchema;
+  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
 }
 
 /**
@@ -59,8 +61,8 @@ interface IProps {
  *   - Otherwise, let the user do whatever they want.
  */
 const VideoBaseControls: FC<IProps> = (props: IProps) => {
-  const { recorderStatus, appState, setPreviewEnabled } = props;
-  const [config, setConfig] = useSettings();
+  const { recorderStatus, appState, setPreviewEnabled, config, setConfig } =
+    props;
   const { language } = appState;
   const initialRender = useRef(true);
   const highRes = isHighRes(config.obsOutputResolution);

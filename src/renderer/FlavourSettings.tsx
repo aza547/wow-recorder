@@ -1,9 +1,9 @@
 import { ConfigurationSchema, configSchema } from 'config/configSchema';
-import React, { FC, useEffect, useRef } from 'react';
+import React, { Dispatch, FC, SetStateAction, useEffect, useRef } from 'react';
 import { AppState, CombatLoggingStatus, RecStatus } from 'main/types';
 import { FolderOpen, Info } from 'lucide-react';
 import { getLocalePhrase } from 'localisation/translations';
-import { setConfigValues, useSettings } from './useSettings';
+import { setConfigValues } from './useSettings';
 import { pathSelect } from './rendererutils';
 import Switch from './components/Switch/Switch';
 import Label from './components/Label/Label';
@@ -15,6 +15,8 @@ import { Button } from './components/Button/Button';
 
 interface IProps {
   recorderStatus: RecStatus;
+  config: ConfigurationSchema;
+  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
   appState: AppState;
   combatLoggingStatus: CombatLoggingStatus;
 }
@@ -22,8 +24,8 @@ interface IProps {
 const ipc = window.electron.ipcRenderer;
 
 const FlavourSettings: FC<IProps> = (props: IProps) => {
-  const { recorderStatus, appState, combatLoggingStatus } = props;
-  const [config, setConfig] = useSettings();
+  const { recorderStatus, config, setConfig, appState, combatLoggingStatus } =
+    props;
   const { language } = appState;
 
   const initialRender1 = useRef(true);

@@ -25,6 +25,7 @@ import ClearIcon from '@mui/icons-material/Clear';
 import DoneIcon from '@mui/icons-material/Done';
 import ReactPlayer from 'react-player';
 import screenfull from 'screenfull';
+import { ConfigurationSchema } from 'config/configSchema';
 import { getLocalePhrase } from 'localisation/translations';
 import DeathIcon from '../../assets/icon/death.png';
 import { ExcalidrawElement } from '@excalidraw/excalidraw/dist/types/excalidraw/element/types';
@@ -67,7 +68,6 @@ import ShortcutLegendDialog from './ShortcutLegendDialog';
 import { toast } from './components/Toast/useToast';
 import { Phrase } from 'localisation/phrases';
 import { VideoCategory } from 'types/VideoCategory';
-import { useSettings } from './useSettings';
 
 interface IProps {
   videos: RendererVideo[];
@@ -75,6 +75,7 @@ interface IProps {
   instantReplay: InstantReplayData | null;
   filteredState: Array<RendererVideo>;
   persistentProgressRef: RefObject<number>;
+  config: ConfigurationSchema;
   appState: AppState;
   setAppState: React.Dispatch<React.SetStateAction<AppState>>;
 }
@@ -92,13 +93,12 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   const {
     videos,
     persistentProgressRef,
+    config,
     appState,
     setAppState,
     filteredState,
     instantReplay,
   } = props;
-
-  const [config] = useSettings();
 
   const { playing, multiPlayerMode, language, selectedVideos, storageFilter } =
     appState;
