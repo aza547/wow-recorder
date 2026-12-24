@@ -36,10 +36,7 @@ export type TCurrentRetailEncountersResponse = z.infer<
   typeof CurrentRetailEncountersResponse
 >;
 
-export const CurrentRetailSeasonResponse = z.object({
-  key: z.string().min(1),
-  friendly: z.string().min(1),
-});
+export const CurrentRetailSeasonResponse = z.string();
 
 export type TCurrentRetailSeasonResponse = z.infer<
   typeof CurrentRetailSeasonResponse

@@ -12,11 +12,8 @@ import { TChatMessageWithId } from 'types/api';
 
 declare global {
   interface Window {
-    // Call from the console to preview the new season dialog.
-    openNewSeasonDialog?: (
-      friendly?: string,
-      updateAvailable?: boolean,
-    ) => void;
+    // Easy way to test the new season dialog from the dev console.
+    openNewSeasonDialog: (seasonName: string, updateAvailable: boolean) => void;
 
     electron: {
       store: ElectronStore;

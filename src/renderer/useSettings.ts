@@ -131,7 +131,7 @@ export const getSettings = (): ConfigurationSchema => {
     foreverLogPath: getConfigValue<string>('foreverLogPath'),
     showAllGamesLogPathSettings: getConfigValue<boolean>('showAllGamesLogPathSettings'),
     cloudUploadForever: getConfigValue<boolean>('cloudUploadForever'),
-    latestSeasonKey: getConfigValue<string>('latestSeasonKey'),
+    latestSeasonName: getConfigValue<string>('latestSeasonName'),
     /* eslint-enable prettier/prettier */
   };
 

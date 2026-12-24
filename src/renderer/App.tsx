@@ -1,5 +1,5 @@
 import { MemoryRouter as Router, Routes, Route } from 'react-router-dom';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ErrorReport,
   MicStatus,
@@ -42,7 +42,6 @@ import { playAudio } from './sounds';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import KillVideoProgress from './KillVideoProgress';
 import NewSeasonDialog from './NewSeasonDialog';
-import { TCurrentRetailSeasonResponse } from 'types/api';
 
 const ipc = window.electron.ipcRenderer;
 const queryClient = new QueryClient();
@@ -85,8 +84,7 @@ const WarcraftRecorder = () => {
   // Opens when a new season has started, until the user acknowledges it.
   const [newSeasonDialog, setNewSeasonDialog] = useState({
     open: false,
-    season: { key: '', friendly: '' },
-    preview: false, // Opened from the console.
+    seasonName: '',
   });
 
   const [appState, setAppState] = useState<AppState>({
@@ -242,7 +240,7 @@ const WarcraftRecorder = () => {
     });
   };
 
-  const onUpdateAvailable = () => {
+  const onUpdateAvailable = useCallback(() => {
     setUpdateAvailable(true);
 
     if (updateNotified.current) {
@@ -293,34 +291,29 @@ const WarcraftRecorder = () => {
 
     // Don't show this prompt again.
     updateNotified.current = true;
-  };
+  }, [appState.language, toast]);
 
-  const onNewSeason = (season: unknown) => {
-    // The preview draws over the window, so would cover the dialog.
+  const openNewSeasonDialog = (seasonName: unknown) => {
     setPreviewEnabled(false);
 
     setNewSeasonDialog({
       open: true,
-      season: season as TCurrentRetailSeasonResponse,
-      preview: false,
+      seasonName: seasonName as string,
     });
   };
 
-  const dismissNewSeason = () => {
-    if (!newSeasonDialog.preview) {
-      // Remember this season so we don't remind the user about it again.
-      setConfigValue('latestSeasonKey', newSeasonDialog.season.key);
-    }
+  const dismissNewSeasonDialog = () => {
+    // Remember this season so we don't remind the user about it again.
+    setConfigValue('latestSeasonName', newSeasonDialog.seasonName);
 
-    // Keep the season so it's still shown while the dialog animates out.
+    // Keep the name so it's still shown while the dialog animates out.
     setNewSeasonDialog((prev) => ({ ...prev, open: false }));
     setPreviewEnabled(true);
   };
 
   const openNewSeasonSettings = () => {
-    dismissNewSeason();
+    dismissNewSeasonDialog();
 
-    // The settings the dialog asks the user to check are on the game tab.
     setAppState((prevState) => ({
       ...prevState,
       page: Pages.Settings,
@@ -366,27 +359,30 @@ const WarcraftRecorder = () => {
 
   // Incrementally add a new cloud video to the frontend, or update
   // it if it exists already.
-  const displayAddCloudVideo = (video: unknown) => {
-    const rv = video as RendererVideo;
+  const displayAddCloudVideo = useCallback(
+    (video: unknown) => {
+      const rv = video as RendererVideo;
 
-    const match = videoState.find((v) => videoMatch(v, rv));
+      const match = videoState.find((v) => videoMatch(v, rv));
 
-    if (match && _.isEqual(match, rv)) {
-      // Video already exact match, no need to re-render.
-      return;
-    }
+      if (match && _.isEqual(match, rv)) {
+        // Video already exact match, no need to re-render.
+        return;
+      }
 
-    setVideoState((prev) => [...prev.filter((v) => !videoMatch(v, rv)), rv]);
+      setVideoState((prev) => [...prev.filter((v) => !videoMatch(v, rv)), rv]);
 
-    setAppState((prevState) => {
-      return {
-        ...prevState,
-        // Fixes issue 410 which caused the preview not to re-appear if
-        // refreshState triggered when full screen.
-        videoFullScreen: false,
-      };
-    });
-  };
+      setAppState((prevState) => {
+        return {
+          ...prevState,
+          // Fixes issue 410 which caused the preview not to re-appear if
+          // refreshState triggered when full screen.
+          videoFullScreen: false,
+        };
+      });
+    },
+    [videoState],
+  );
 
   const displayRemoveCloudVideos = (videoNames: unknown) => {
     const names = videoNames as string[];
@@ -507,7 +503,7 @@ const WarcraftRecorder = () => {
     ipc.on('updateDiskStatus', updateDiskStatus);
     ipc.on('updateCloudStatus', updateCloudStatus);
     ipc.on('updateAvailable', onUpdateAvailable);
-    ipc.on('newSeasonStarted', onNewSeason);
+    ipc.on('newSeasonStarted', openNewSeasonDialog);
     ipc.on('playAudio', playAudio);
     ipc.on('setCloudVideos', setCloudVideos);
     ipc.on('setDiskVideos', setDiskVideos);
@@ -542,20 +538,16 @@ const WarcraftRecorder = () => {
       ipc.removeAllListeners('updateCombatLoggingStatus');
       ipc.removeAllListeners('updateInstantReplayState');
     };
-  }, []);
+  }, [displayAddCloudVideo, onUpdateAvailable]);
 
   useEffect(() => {
-    // Call from the console to preview the dialog without touching the config.
-    window.openNewSeasonDialog = (
-      friendly = 'Midnight Season 2',
-      update = false,
-    ) => {
+    // Purely for ease of testing the new season dialog from the dev console.
+    window.openNewSeasonDialog = (seasonName, update) => {
       setUpdateAvailable(update);
       setPreviewEnabled(false);
       setNewSeasonDialog({
         open: true,
-        season: { key: '', friendly },
-        preview: true,
+        seasonName,
       });
     };
   }, []);
@@ -575,8 +567,8 @@ const WarcraftRecorder = () => {
         <KillVideoProgress language={appState.language} />
         <NewSeasonDialog
           open={newSeasonDialog.open}
-          seasonName={newSeasonDialog.season.friendly}
-          onDismiss={dismissNewSeason}
+          seasonName={newSeasonDialog.seasonName}
+          onDismiss={dismissNewSeasonDialog}
           onGoToSettings={openNewSeasonSettings}
           updateAvailable={updateAvailable}
           language={appState.language}
