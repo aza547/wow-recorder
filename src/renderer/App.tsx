@@ -605,6 +605,9 @@ const WarcraftRecorder = () => {
                 config={config}
                 setConfig={setConfig}
                 combatLoggingStatus={combatLoggingStatus}
+                // Technically the newSeasonDialog can open ontop of another
+                // dialog because it's not triggered by user action. So it
+                // doesn't touch previewEnabled directly.
                 previewEnabled={previewEnabled && !newSeasonDialog.open}
                 setPreviewEnabled={setPreviewEnabled}
                 instantReplayState={instantReplayState}

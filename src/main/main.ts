@@ -85,6 +85,14 @@ if (migrateMaxStorage) {
   cfg.set('maxStorage', 50); // This just matches the new default.
 }
 
+// Save a season to compare against, so we can tell when a new one starts. This
+// is the season that was live when the new season reminder was introduced. It
+// should be kept in sync with the API.
+if (!cfg.get<string>('latestSeasonName')) {
+  console.info('[Main] Initializing latest season name');
+  cfg.set('latestSeasonName', 'Midnight Season 2');
+}
+
 // It's a common problem that hardware acceleration causes rendering issues.
 // Unclear why this happens and surely not an application bug but we can
 // make it easy for users to disable it if they want to. This is applied on launch

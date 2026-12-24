@@ -712,6 +712,6 @@ export const configSchema = {
   latestSeasonName: {
     description: Phrase.Unknown, // Not actually exposed.
     type: 'string',
-    default: 'Midnight Season 2',
+    default: '', // Set on startup.
   },
 };
