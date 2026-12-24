@@ -85,6 +85,7 @@ const WarcraftRecorder = () => {
   const [newSeasonDialog, setNewSeasonDialog] = useState({
     open: false,
     seasonName: '',
+    test: false,
   });
 
   const [appState, setAppState] = useState<AppState>({
@@ -297,15 +298,17 @@ const WarcraftRecorder = () => {
     setNewSeasonDialog({
       open: true,
       seasonName: seasonName as string,
+      test: false,
     });
   };
 
   const dismissNewSeasonDialog = () => {
-    // Remember this season so we don't remind the user about it again.
-    setConfigValue('latestSeasonName', newSeasonDialog.seasonName);
+    if (!newSeasonDialog.test) {
+      // Remember this season so we don't remind the user about it again.
+      setConfigValue('latestSeasonName', newSeasonDialog.seasonName);
+    }
 
-    // Keep the name so it's still shown while the dialog animates out.
-    setNewSeasonDialog((prev) => ({ ...prev, open: false }));
+    setNewSeasonDialog((prev) => ({ ...prev, open: false, test: false }));
   };
 
   const openNewSeasonSettings = () => {
@@ -537,13 +540,10 @@ const WarcraftRecorder = () => {
   }, [onUpdateAvailable]);
 
   useEffect(() => {
-    // Purely for ease of testing the new season dialog from the dev console.
+    // Purely for testing the new season dialog from the dev console.
     window.openNewSeasonDialog = (seasonName, update) => {
       setUpdateAvailable(update);
-      setNewSeasonDialog({
-        open: true,
-        seasonName,
-      });
+      setNewSeasonDialog({ open: true, seasonName, test: true });
     };
   }, []);
 
@@ -605,7 +605,6 @@ const WarcraftRecorder = () => {
                 config={config}
                 setConfig={setConfig}
                 combatLoggingStatus={combatLoggingStatus}
-                // The preview draws over the page, so hide it behind the dialog.
                 previewEnabled={previewEnabled && !newSeasonDialog.open}
                 setPreviewEnabled={setPreviewEnabled}
                 instantReplayState={instantReplayState}
