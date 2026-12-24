@@ -359,10 +359,17 @@ enum StorageFilter {
 }
 
 /**
+ * The tabs on the settings page.
+ */
+enum SettingsTab {
+  APPLICATION = 'application',
+  GAME = 'game',
+  PRO = 'pro',
+}
+
+/**
  * The state of the frontend.
  */
-type SettingsTab = 'application' | 'game' | 'pro';
-
 type AppState = {
   page: Pages;
   settingsTab: SettingsTab;

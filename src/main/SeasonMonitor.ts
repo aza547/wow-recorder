@@ -68,6 +68,6 @@ export default class SeasonMonitor {
     }
 
     console.info('[SeasonMonitor] New season', season.key, 'was', previous);
-    send('newSeason', season);
+    send('newSeasonStarted', season);
   }
 }

@@ -6,6 +6,7 @@ import {
   Pages,
   RecStatus,
   SaveStatus,
+  SettingsTab,
   AppState,
   RendererVideo,
   CloudStatus,
@@ -82,16 +83,16 @@ const WarcraftRecorder = () => {
   const [updateAvailable, setUpdateAvailable] = useState(false);
 
   // Opens when a new season has started, until the user acknowledges it.
-  const [newSeason, setNewSeason] = useState({
+  const [newSeasonDialog, setNewSeasonDialog] = useState({
     open: false,
     season: { key: '', friendly: '' },
-    preview: false, // Opened from the console in development.
+    preview: false, // Opened from the console.
   });
 
   const [appState, setAppState] = useState<AppState>({
     // Navigation.
     page: Pages.None,
-    settingsTab: 'application',
+    settingsTab: SettingsTab.APPLICATION,
     category: getCategoryFromConfig(config),
     selectedVideos: [],
     multiPlayerMode: false,
@@ -295,7 +296,10 @@ const WarcraftRecorder = () => {
   };
 
   const onNewSeason = (season: unknown) => {
-    setNewSeason({
+    // The preview draws over the window, so would cover the dialog.
+    setPreviewEnabled(false);
+
+    setNewSeasonDialog({
       open: true,
       season: season as TCurrentRetailSeasonResponse,
       preview: false,
@@ -303,24 +307,24 @@ const WarcraftRecorder = () => {
   };
 
   const dismissNewSeason = () => {
-    if (!newSeason.preview) {
+    if (!newSeasonDialog.preview) {
       // Remember this season so we don't remind the user about it again.
-      setConfigValue('latestSeasonKey', newSeason.season.key);
+      setConfigValue('latestSeasonKey', newSeasonDialog.season.key);
     }
 
     // Keep the season so it's still shown while the dialog animates out.
-    setNewSeason((prev) => ({ ...prev, open: false }));
+    setNewSeasonDialog((prev) => ({ ...prev, open: false }));
+    setPreviewEnabled(true);
   };
 
   const openNewSeasonSettings = () => {
     dismissNewSeason();
-    persistentProgressRef.current = 0;
 
     // The settings the dialog asks the user to check are on the game tab.
     setAppState((prevState) => ({
       ...prevState,
       page: Pages.Settings,
-      settingsTab: 'game',
+      settingsTab: SettingsTab.GAME,
     }));
   };
 
@@ -503,7 +507,7 @@ const WarcraftRecorder = () => {
     ipc.on('updateDiskStatus', updateDiskStatus);
     ipc.on('updateCloudStatus', updateCloudStatus);
     ipc.on('updateAvailable', onUpdateAvailable);
-    ipc.on('newSeason', onNewSeason);
+    ipc.on('newSeasonStarted', onNewSeason);
     ipc.on('playAudio', playAudio);
     ipc.on('setCloudVideos', setCloudVideos);
     ipc.on('setDiskVideos', setDiskVideos);
@@ -526,7 +530,7 @@ const WarcraftRecorder = () => {
       ipc.removeAllListeners('updateDiskStatus');
       ipc.removeAllListeners('updateCloudStatus');
       ipc.removeAllListeners('updateAvailable');
-      ipc.removeAllListeners('newSeason');
+      ipc.removeAllListeners('newSeasonStarted');
       ipc.removeAllListeners('playAudio');
       ipc.removeAllListeners('setCloudVideos');
       ipc.removeAllListeners('setDiskVideos');
@@ -541,15 +545,14 @@ const WarcraftRecorder = () => {
   }, []);
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== 'development') return;
-
     // Call from the console to preview the dialog without touching the config.
     window.openNewSeasonDialog = (
       friendly = 'Midnight Season 2',
       update = false,
     ) => {
       setUpdateAvailable(update);
-      setNewSeason({
+      setPreviewEnabled(false);
+      setNewSeasonDialog({
         open: true,
         season: { key: '', friendly },
         preview: true,
@@ -571,8 +574,8 @@ const WarcraftRecorder = () => {
         <Toaster />
         <KillVideoProgress language={appState.language} />
         <NewSeasonDialog
-          open={newSeason.open}
-          seasonName={newSeason.season.friendly}
+          open={newSeasonDialog.open}
+          seasonName={newSeasonDialog.season.friendly}
           onDismiss={dismissNewSeason}
           onGoToSettings={openNewSeasonSettings}
           updateAvailable={updateAvailable}
@@ -615,8 +618,7 @@ const WarcraftRecorder = () => {
                 config={config}
                 setConfig={setConfig}
                 combatLoggingStatus={combatLoggingStatus}
-                // The preview draws over the window, so would cover the dialog.
-                previewEnabled={previewEnabled && !newSeason.open}
+                previewEnabled={previewEnabled}
                 setPreviewEnabled={setPreviewEnabled}
                 instantReplayState={instantReplayState}
                 setInstantReplayState={setInstantReplayState}

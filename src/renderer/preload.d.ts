@@ -12,7 +12,7 @@ import { TChatMessageWithId } from 'types/api';
 
 declare global {
   interface Window {
-    // Development only.
+    // Call from the console to preview the new season dialog.
     openNewSeasonDialog?: (
       friendly?: string,
       updateAvailable?: boolean,

@@ -28,6 +28,7 @@ import {
   Pages,
   RecStatus,
   SaveStatus,
+  SettingsTab,
 } from 'main/types';
 import {
   Dispatch,
@@ -443,7 +444,7 @@ const SideMenu = (props: IProps) => {
       return {
         ...prevState,
         page: newPage,
-        settingsTab: 'application',
+        settingsTab: SettingsTab.APPLICATION,
       };
     });
   };

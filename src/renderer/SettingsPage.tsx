@@ -72,16 +72,16 @@ const SettingsPage: React.FC<IProps> = (props: IProps) => {
         className="w-full"
       >
         <TabsList>
-          <TabsTrigger value="application">
+          <TabsTrigger value={SettingsTab.APPLICATION}>
             {getLocalePhrase(
               appState.language,
               Phrase.SettingsPageApplicationHeader,
             )}
           </TabsTrigger>
-          <TabsTrigger value="game">
+          <TabsTrigger value={SettingsTab.GAME}>
             {getLocalePhrase(appState.language, Phrase.SettingsPageGameHeader)}
           </TabsTrigger>
-          <TabsTrigger value="pro">
+          <TabsTrigger value={SettingsTab.PRO}>
             {getLocalePhrase(appState.language, Phrase.SettingsPageProHeader)}
           </TabsTrigger>
         </TabsList>
@@ -89,7 +89,7 @@ const SettingsPage: React.FC<IProps> = (props: IProps) => {
           withScrollIndicators={false}
           className="h-[calc(100svh-48px)] pb-8"
         >
-          <TabsContent value="application">
+          <TabsContent value={SettingsTab.APPLICATION}>
             <div className="p-4 flex flex-col gap-y-8">
               <div>
                 <CategoryHeading>
@@ -151,7 +151,7 @@ const SettingsPage: React.FC<IProps> = (props: IProps) => {
             </div>
           </TabsContent>
 
-          <TabsContent value="game">
+          <TabsContent value={SettingsTab.GAME}>
             <div className="p-4 flex flex-col gap-y-8">
               <div>
                 <CategoryHeading>
@@ -197,7 +197,7 @@ const SettingsPage: React.FC<IProps> = (props: IProps) => {
               </div>
             </div>
           </TabsContent>
-          <TabsContent value="pro">
+          <TabsContent value={SettingsTab.PRO}>
             <div className="p-4 flex flex-col gap-y-8">
               <div>
                 <CategoryHeading>
