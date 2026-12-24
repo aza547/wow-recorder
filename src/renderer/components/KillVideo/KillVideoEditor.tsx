@@ -32,17 +32,22 @@ import {
   toKillVideoAudio,
 } from './editor';
 import { useHistory } from './useHistory';
-import { usePreviewPlayer } from './usePreviewPlayer';
+import { toMediaUrl, usePreviewPlayer } from './usePreviewPlayer';
 import { loadMusicFile } from './waveforms';
 import KillVideoPreview from './KillVideoPreview';
 import KillVideoTimeline, { TimeAtPoint } from './KillVideoTimeline';
 import { getClassColor, getSpecIcon } from './trackUtils';
+import { isHevcEncoder } from '../../rendererutils';
+import { useLinuxTranscodedSources } from '../../useLinuxTranscodedSources';
 
 const ipc = window.electron.ipcRenderer;
 
 interface IProps {
   sources: RendererVideo[];
   language: Language;
+  isLinux: boolean;
+  hevcTranscodeEnabled: boolean; // Linux only.
+  onOpenSettings: () => void;
 }
 
 // A dropdown in the timeline toolbar, sized and styled like the ghost
@@ -119,7 +124,13 @@ const isFileDrag = (e: React.DragEvent) =>
  * starts afresh every time.
  */
 const KillVideoEditor = (props: IProps) => {
-  const { sources: initialSources, language } = props;
+  const {
+    sources: initialSources,
+    language,
+    isLinux,
+    hevcTranscodeEnabled,
+    onOpenSettings,
+  } = props;
 
   // Snapshot the viewpoints on open. Another user in the guild changing the
   // video list mustn't reset the editor.
@@ -129,7 +140,29 @@ const KillVideoEditor = (props: IProps) => {
   const { state, apply, undo, redo } = history;
   const [selection, setSelection] = useState<Selection>(null);
   const [fileDragOver, setFileDragOver] = useState(false);
-  const player = usePreviewPlayer(state);
+
+  // Chromium can't play HEVC on Linux, so preview transcoded copies. The
+  // render still uses the originals.
+  const hevcSources = isLinux
+    ? sources.filter((rv) => isHevcEncoder(rv.encoder))
+    : [];
+
+  const transcode = useLinuxTranscodedSources(
+    hevcTranscodeEnabled
+      ? hevcSources.map((rv) => ({
+          source: rv.videoSource,
+          cacheKey: rv.uniqueId,
+          isHevc: true,
+        }))
+      : [],
+  );
+
+  const getUrl = (video: RendererVideo) => {
+    const index = hevcSources.findIndex((rv) => rv.uniqueId === video.uniqueId);
+    return transcode.srcs[index] ?? toMediaUrl(video);
+  };
+
+  const player = usePreviewPlayer(state, getUrl);
   const timeAtPointRef = useRef<TimeAtPoint | null>(null);
 
   // Object URLs of dropped music, for the preview. Released when the editor
@@ -443,7 +476,15 @@ const KillVideoEditor = (props: IProps) => {
       onDrop={handleDrop}
     >
       <div className="flex-1 min-h-0">
-        <KillVideoPreview state={state} player={player} language={language} />
+        <KillVideoPreview
+          state={state}
+          player={player}
+          language={language}
+          getUrl={getUrl}
+          transcode={transcode}
+          unsupported={hevcTranscodeEnabled ? [] : hevcSources}
+          onOpenSettings={onOpenSettings}
+        />
       </div>
 
       <KillVideoTimeline

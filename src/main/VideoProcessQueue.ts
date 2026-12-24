@@ -39,6 +39,7 @@ import ffmpeg from 'fluent-ffmpeg';
 import axios from 'axios';
 import DiskClient from 'storage/DiskClient';
 import Recorder from './Recorder';
+import { isLinux, writeCaFile } from './platform';
 import { promises as fspromise } from 'fs';
 
 const atomicQueue = require('atomic-queue');
@@ -46,9 +47,11 @@ const atomicQueue = require('atomic-queue');
 const devMode = process.env.NODE_ENV === 'development';
 const isDebug = devMode || process.env.DEBUG_PROD === 'true';
 
-// Use the dynamically linked ffmpeg.exe we package with OBS in noobs. This
-// allows us to avoid including a static ffmpeg.exe which is an extra 60MB.
-const ffmpegPathRel = 'node_modules/noobs/dist/bin/ffmpeg.exe';
+// Use the dynamically linked ffmpeg we package with OBS in noobs. This
+// allows us to avoid including a static ffmpeg binary which is an extra 60MB.
+const ffmpegPathRel = isLinux
+  ? 'node_modules/noobs/dist/bin/linux/ffmpeg'
+  : 'node_modules/noobs/dist/bin/win64/ffmpeg.exe';
 
 // The main bundle is in release/app/dist/main in both dev and prod.
 let ffmpegPathAbs = path.resolve(__dirname, '../../', ffmpegPathRel);
@@ -651,6 +654,10 @@ export default class VideoProcessQueue {
       if (src.startsWith('https://')) {
         // A cloud video, read straight from storage over HTTP.
         fn.inputOptions(VideoProcessQueue.remoteInputOptions);
+
+        if (isLinux) {
+          fn.inputOptions('-ca_file', writeCaFile());
+        }
       }
     });
 
@@ -658,6 +665,14 @@ export default class VideoProcessQueue {
       console.info('[VideoProcessQueue] Adding song to ffmpeg:', song);
       fn.input(song.path);
     });
+
+    if (isLinux && inputs.videos[0].startsWith('https://')) {
+      // fluent-ffmpeg probes the first input for progress without options movflags
+      // and -ca_file is needed for mbedtls on linux
+      const probe = fn.ffprobe.bind(fn);
+      fn.ffprobe = (index: any, cb?: any) =>
+        probe(index, ['-ca_file', writeCaFile()], cb);
+    }
 
     let saved: VideoCategory | undefined;
 

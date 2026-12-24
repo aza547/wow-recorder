@@ -74,7 +74,10 @@ const follow = (
  * viewpoint changes the video loads a new source, during which time stands
  * still.
  */
-export const usePreviewPlayer = (state: EditorState) => {
+export const usePreviewPlayer = (
+  state: EditorState,
+  getUrl: (video: RendererVideo) => string,
+) => {
   const clock = useMemo(() => new Clock(), []);
   const duration = getDuration(state.segments);
 
@@ -100,10 +103,17 @@ export const usePreviewPlayer = (state: EditorState) => {
   });
 
   // The animation loop needs the latest of everything without restarting.
-  const latest = useRef({ state, playing, rate, volume, duration });
+  const latest = useRef({
+    state,
+    playing,
+    rate,
+    volume,
+    duration,
+    getUrl,
+  });
 
   useLayoutEffect(() => {
-    latest.current = { state, playing, rate, volume, duration };
+    latest.current = { state, playing, rate, volume, duration, getUrl };
   });
 
   useEffect(() => {
@@ -202,7 +212,9 @@ export const usePreviewPlayer = (state: EditorState) => {
       const { segments } = latest.current.state;
       const seg = segments[getSegmentIndexAt(segments, t)];
 
-      if (video && seg && video.getAttribute('src') === toMediaUrl(seg.video)) {
+      const url = seg && latest.current.getUrl(seg.video);
+
+      if (video && url && video.getAttribute('src') === url) {
         if (video.readyState >= 1) video.currentTime = t;
       }
 

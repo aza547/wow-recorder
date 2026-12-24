@@ -19,6 +19,9 @@ interface IProps {
   targetVideoId: string | null;
   parentLookupMap: Map<string, RendererVideo>;
   language: Language;
+  isLinux: boolean;
+  hevcTranscodeEnabled: boolean; // Linux only.
+  onOpenSettings: () => void;
 }
 
 /**
@@ -30,8 +33,16 @@ const preventFileDrop = (e: React.DragEvent) => {
 };
 
 const KillVideoDialog = (props: IProps) => {
-  const { open, onOpenChange, targetVideoId, parentLookupMap, language } =
-    props;
+  const {
+    open,
+    onOpenChange,
+    targetVideoId,
+    parentLookupMap,
+    language,
+    isLinux,
+    hevcTranscodeEnabled,
+    onOpenSettings,
+  } = props;
 
   const sources = useMemo(() => {
     const group = getVideoGroup(targetVideoId, parentLookupMap);
@@ -61,7 +72,16 @@ const KillVideoDialog = (props: IProps) => {
           </DialogTitle>
         </DialogHeader>
         {sources.length > 1 && (
-          <KillVideoEditor sources={sources} language={language} />
+          <KillVideoEditor
+            sources={sources}
+            language={language}
+            isLinux={isLinux}
+            hevcTranscodeEnabled={hevcTranscodeEnabled}
+            onOpenSettings={() => {
+              onOpenChange(false);
+              onOpenSettings();
+            }}
+          />
         )}
       </DialogContent>
     </Dialog>
