@@ -2069,7 +2069,7 @@ const killVideoPeaksPerSecond = 50;
 // The current retail season, saved on first launch of the app so we can tell
 // when a new one starts. Should be kept in sync with the API. Should be updated
 // here in the run up to a new season, should be updated on the API on launch.
-const initialSeasonName = 'Midnight Season 2';
+const latestSeasonName = 'Midnight Season 2';
 
 export {
   months,
@@ -2121,5 +2121,5 @@ export {
   killVideoMusicEndFade,
   killVideoMusicVolumeScale,
   killVideoPeaksPerSecond,
-  initialSeasonName,
+  latestSeasonName as initialSeasonName,
 };

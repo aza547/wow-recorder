@@ -1580,6 +1580,7 @@ export default class CloudClient implements StorageClient {
 
     const rsp = await axios.get(url, {
       validateStatus: (s) => this.validateResponseStatus(s),
+      timeout: 10 * 1000,
     });
 
     const { data } = rsp;
@@ -1600,6 +1601,7 @@ export default class CloudClient implements StorageClient {
 
     const rsp = await axios.get(url, {
       validateStatus: (s) => this.validateResponseStatus(s),
+      timeout: 10 * 1000,
     });
 
     const parsed = CurrentRetailEncountersResponse.parse(rsp.data);
@@ -1618,6 +1620,7 @@ export default class CloudClient implements StorageClient {
 
     const rsp = await axios.get(url, {
       validateStatus: (s) => this.validateResponseStatus(s),
+      timeout: 10 * 1000,
     });
 
     const parsed = CurrentRetailSeasonResponse.parse(rsp.data);
