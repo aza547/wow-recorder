@@ -1,9 +1,9 @@
-import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
-import { configSchema, ConfigurationSchema } from 'config/configSchema';
+import { useEffect, useRef, useState } from 'react';
+import { configSchema } from 'config/configSchema';
 import { Info, Lock } from 'lucide-react';
 import { AppState, SceneItem } from 'main/types';
 import { getLocalePhrase } from 'localisation/translations';
-import { setConfigValues } from './useSettings';
+import { setConfigValues, useSettings } from './useSettings';
 import { imageSelect } from './rendererutils';
 import Label from './components/Label/Label';
 import { Tooltip } from './components/Tooltip/Tooltip';
@@ -16,12 +16,11 @@ const ipc = window.electron.ipcRenderer;
 
 interface IProps {
   appState: AppState;
-  config: ConfigurationSchema;
-  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
 }
 
 const ChatOverlayControls = (props: IProps) => {
-  const { appState, config, setConfig } = props;
+  const { appState } = props;
+  const [config, setConfig] = useSettings();
   const { cloudStatus } = appState;
   const initialRender = useRef(true);
 

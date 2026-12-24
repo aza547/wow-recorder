@@ -9,7 +9,6 @@ import {
   ActivityStatus,
 } from 'main/types';
 import { Dispatch, RefObject, SetStateAction } from 'react';
-import { ConfigurationSchema } from 'config/configSchema';
 import SceneEditor from './SceneEditor';
 import SettingsPage from './SettingsPage';
 import CategoryPage from './CategoryPage';
@@ -25,8 +24,6 @@ interface IProps {
   setAppState: Dispatch<SetStateAction<AppState>>;
   persistentProgressRef: RefObject<number>;
   playerHeightRef: RefObject<number>;
-  config: ConfigurationSchema;
-  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
   combatLoggingStatus: CombatLoggingStatus;
   previewEnabled: boolean;
   setPreviewEnabled: Dispatch<SetStateAction<boolean>>;
@@ -49,8 +46,6 @@ const Layout = (props: IProps) => {
     setAppState,
     persistentProgressRef,
     playerHeightRef,
-    config,
-    setConfig,
     combatLoggingStatus,
     previewEnabled,
     setPreviewEnabled,
@@ -81,8 +76,6 @@ const Layout = (props: IProps) => {
         recorderStatus={recorderStatus}
         replayBufferSeconds={replayBufferSeconds}
         replayBufferSizeMb={replayBufferSizeMb}
-        config={config}
-        setConfig={setConfig}
         appState={appState}
         setAppState={setAppState}
         combatLoggingStatus={combatLoggingStatus}
@@ -97,8 +90,6 @@ const Layout = (props: IProps) => {
       <SceneEditor
         recorderStatus={recorderStatus}
         appState={appState}
-        config={config}
-        setConfig={setConfig}
         previewEnabled={previewEnabled}
         setPreviewEnabled={setPreviewEnabled}
       />
@@ -113,7 +104,6 @@ const Layout = (props: IProps) => {
         appState={appState}
         setAppState={setAppState}
         persistentProgressRef={persistentProgressRef}
-        config={config}
       />
     );
   };

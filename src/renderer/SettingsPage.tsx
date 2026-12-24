@@ -1,12 +1,12 @@
-import React, { Dispatch, SetStateAction } from 'react';
+import React from 'react';
 import {
   CombatLoggingStatus,
   AppState,
   RecStatus,
   RendererVideo,
+  SettingsTab,
   ActivityStatus,
 } from 'main/types';
-import { ConfigurationSchema } from 'config/configSchema';
 import { getLocalePhrase } from 'localisation/translations';
 import GeneralSettings from './GeneralSettings';
 import ReplayBufferSettings from './ReplayBufferSettings';
@@ -31,8 +31,6 @@ interface IProps {
   recorderStatus: RecStatus;
   replayBufferSeconds: number;
   replayBufferSizeMb: number;
-  config: ConfigurationSchema;
-  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
   appState: AppState;
   setAppState: React.Dispatch<React.SetStateAction<AppState>>;
   combatLoggingStatus: CombatLoggingStatus;
@@ -49,8 +47,6 @@ const SettingsPage: React.FC<IProps> = (props: IProps) => {
     recorderStatus,
     replayBufferSeconds,
     replayBufferSizeMb,
-    config,
-    setConfig,
     appState,
     setAppState,
     combatLoggingStatus,
@@ -60,7 +56,16 @@ const SettingsPage: React.FC<IProps> = (props: IProps) => {
 
   return (
     <div className="w-full h-full bg-background-higher pt-[32px] px-4">
-      <Tabs defaultValue="application" className="w-full">
+      <Tabs
+        value={appState.settingsTab}
+        onValueChange={(value) =>
+          setAppState((prev) => ({
+            ...prev,
+            settingsTab: value as SettingsTab,
+          }))
+        }
+        className="w-full"
+      >
         <TabsList>
           <TabsTrigger value="application">
             {getLocalePhrase(
@@ -117,11 +122,7 @@ const SettingsPage: React.FC<IProps> = (props: IProps) => {
                   )}
                 </CategoryHeading>
                 <Separator className="mt-2 mb-4" />
-                <WindowsSettings
-                  appState={appState}
-                  config={config}
-                  setConfig={setConfig}
-                />
+                <WindowsSettings appState={appState} />
               </div>
               <div>
                 <CategoryHeading>
@@ -131,12 +132,7 @@ const SettingsPage: React.FC<IProps> = (props: IProps) => {
                   )}
                 </CategoryHeading>
                 <Separator className="mt-2 mb-4" />
-                <LocaleSettings
-                  config={config}
-                  setConfig={setConfig}
-                  appState={appState}
-                  setAppState={setAppState}
-                />
+                <LocaleSettings appState={appState} setAppState={setAppState} />
               </div>
             </div>
           </TabsContent>
@@ -150,8 +146,6 @@ const SettingsPage: React.FC<IProps> = (props: IProps) => {
                 <Separator className="mt-2 mb-4" />
                 <FlavourSettings
                   recorderStatus={recorderStatus}
-                  config={config}
-                  setConfig={setConfig}
                   appState={appState}
                   combatLoggingStatus={combatLoggingStatus}
                 />
@@ -181,8 +175,6 @@ const SettingsPage: React.FC<IProps> = (props: IProps) => {
                 <ManualSettings
                   activityStatus={activityStatus}
                   appState={appState}
-                  config={config}
-                  setConfig={setConfig}
                 />
               </div>
             </div>
@@ -197,12 +189,7 @@ const SettingsPage: React.FC<IProps> = (props: IProps) => {
                   )}
                 </CategoryHeading>
                 <Separator className="mt-2 mb-4" />
-                <CloudSettings
-                  appState={appState}
-                  config={config}
-                  setConfig={setConfig}
-                  videoState={videoState}
-                />
+                <CloudSettings appState={appState} videoState={videoState} />
               </div>
             </div>
           </TabsContent>

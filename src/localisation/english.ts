@@ -589,6 +589,9 @@ const ENGLISH: Translations = {
   [Phrase.ViewpointNoLogData]: 'No Data',
   [Phrase.ViewpointNoLogDataTooltip]: "Can't identify the viewpoint as there is no combat log data for this recording.",
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Check that this player has Advanced Combat Logging enabled in-game.',
+  [Phrase.NewSeasonTitle]: 'New Season',
+  [Phrase.NewSeasonText]: 'Good luck out there! Before you dive in, check that your minimum keystone level and minimum raid difficulty settings are still right for you.',
+  [Phrase.NewSeasonUpdateWarning]: 'You are not on the latest version of Warcraft Recorder. Update to make sure the new season is recorded correctly.',
 };
 
 export default ENGLISH;

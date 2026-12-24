@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { getLocalePhrase } from 'localisation/translations';
-import { setConfigValue, setConfigValues } from './useSettings';
+import { setConfigValue, setConfigValues, useSettings } from './useSettings';
 import Switch from './components/Switch/Switch';
 import Label from './components/Label/Label';
 import { Tooltip } from './components/Tooltip/Tooltip';
@@ -33,14 +33,7 @@ import {
 } from './components/Select/Select';
 import Separator from './components/Separator/Separator';
 import { Phrase } from 'localisation/phrases';
-import {
-  ChangeEvent,
-  Dispatch,
-  ReactNode,
-  SetStateAction,
-  useEffect,
-  useRef,
-} from 'react';
+import { ChangeEvent, ReactNode, useEffect, useRef } from 'react';
 import { Button } from './components/Button/Button';
 import { classImages, specImages } from './images';
 import {
@@ -67,13 +60,12 @@ const CategoryHeading = ({ children }: { children: ReactNode }) => (
 
 interface IProps {
   appState: AppState;
-  config: ConfigurationSchema;
-  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
   videoState: RendererVideo[];
 }
 
 const CloudSettings = (props: IProps) => {
-  const { appState, config, setConfig, videoState } = props;
+  const { appState, videoState } = props;
+  const [config, setConfig] = useSettings();
   const { language } = appState;
   const initialRender1 = useRef(true);
   const initialRender2 = useRef(true);
@@ -1041,12 +1033,7 @@ const CloudSettings = (props: IProps) => {
         )}
 
         <div className="flex gap-2">
-          <CharacterFilterDialog
-            appState={appState}
-            videoState={videoState}
-            config={config}
-            setConfig={setConfig}
-          >
+          <CharacterFilterDialog appState={appState} videoState={videoState}>
             <Button variant="outline">
               <PlusIcon className="mr-1" />
               {getLocalePhrase(language, Phrase.CharacterAdd)}

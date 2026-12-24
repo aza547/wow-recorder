@@ -21,7 +21,7 @@ import { getLocalePhrase, Language } from 'localisation/translations';
 import Layout from './Layout';
 import RendererTitleBar from './RendererTitleBar';
 import './App.css';
-import { useSettings } from './useSettings';
+import { setConfigValue, SettingsProvider, useSettings } from './useSettings';
 import {
   getCategoryFromConfig,
   videoMatch,
@@ -40,12 +40,14 @@ import _ from 'lodash';
 import { playAudio } from './sounds';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import KillVideoProgress from './KillVideoProgress';
+import NewSeasonDialog from './NewSeasonDialog';
+import { TCurrentRetailSeasonResponse } from 'types/api';
 
 const ipc = window.electron.ipcRenderer;
 const queryClient = new QueryClient();
 
 const WarcraftRecorder = () => {
-  const [config, setConfig] = useSettings();
+  const [config] = useSettings();
   const [error, setError] = useState<string>('');
   const [micStatus, setMicStatus] = useState<MicStatus>(MicStatus.NONE);
   const [errorReports, setErrorReports] = useState<ErrorReport[]>([]);
@@ -79,9 +81,17 @@ const WarcraftRecorder = () => {
 
   const [updateAvailable, setUpdateAvailable] = useState(false);
 
+  // Opens when a new season has started, until the user acknowledges it.
+  const [newSeason, setNewSeason] = useState({
+    open: false,
+    season: { key: '', friendly: '' },
+    preview: false, // Opened from the console in development.
+  });
+
   const [appState, setAppState] = useState<AppState>({
     // Navigation.
     page: Pages.None,
+    settingsTab: 'application',
     category: getCategoryFromConfig(config),
     selectedVideos: [],
     multiPlayerMode: false,
@@ -284,6 +294,36 @@ const WarcraftRecorder = () => {
     updateNotified.current = true;
   };
 
+  const onNewSeason = (season: unknown) => {
+    setNewSeason({
+      open: true,
+      season: season as TCurrentRetailSeasonResponse,
+      preview: false,
+    });
+  };
+
+  const dismissNewSeason = () => {
+    if (!newSeason.preview) {
+      // Remember this season so we don't remind the user about it again.
+      setConfigValue('latestSeason', newSeason.season.key);
+    }
+
+    // Keep the season so it's still shown while the dialog animates out.
+    setNewSeason((prev) => ({ ...prev, open: false }));
+  };
+
+  const openNewSeasonSettings = () => {
+    dismissNewSeason();
+    persistentProgressRef.current = 0;
+
+    // The settings the dialog asks the user to check are on the game tab.
+    setAppState((prevState) => ({
+      ...prevState,
+      page: Pages.Settings,
+      settingsTab: 'game',
+    }));
+  };
+
   const updateCombatLoggingStatus = (status: unknown) => {
     setCombatLoggingStatus(status as CombatLoggingStatus);
   };
@@ -463,6 +503,7 @@ const WarcraftRecorder = () => {
     ipc.on('updateDiskStatus', updateDiskStatus);
     ipc.on('updateCloudStatus', updateCloudStatus);
     ipc.on('updateAvailable', onUpdateAvailable);
+    ipc.on('newSeason', onNewSeason);
     ipc.on('playAudio', playAudio);
     ipc.on('setCloudVideos', setCloudVideos);
     ipc.on('setDiskVideos', setDiskVideos);
@@ -485,6 +526,7 @@ const WarcraftRecorder = () => {
       ipc.removeAllListeners('updateDiskStatus');
       ipc.removeAllListeners('updateCloudStatus');
       ipc.removeAllListeners('updateAvailable');
+      ipc.removeAllListeners('newSeason');
       ipc.removeAllListeners('playAudio');
       ipc.removeAllListeners('setCloudVideos');
       ipc.removeAllListeners('setDiskVideos');
@@ -495,6 +537,23 @@ const WarcraftRecorder = () => {
       ipc.removeAllListeners('displayTagCloudVideo');
       ipc.removeAllListeners('updateCombatLoggingStatus');
       ipc.removeAllListeners('updateInstantReplayState');
+    };
+  }, []);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'development') return;
+
+    // Call from the console to preview the dialog without touching the config.
+    window.openNewSeasonDialog = (
+      friendly = 'Midnight Season 2',
+      update = false,
+    ) => {
+      setUpdateAvailable(update);
+      setNewSeason({
+        open: true,
+        season: { key: '', friendly },
+        preview: true,
+      });
     };
   }, []);
 
@@ -511,6 +570,14 @@ const WarcraftRecorder = () => {
       >
         <Toaster />
         <KillVideoProgress language={appState.language} />
+        <NewSeasonDialog
+          open={newSeason.open}
+          seasonName={newSeason.season.friendly}
+          onDismiss={dismissNewSeason}
+          onGoToSettings={openNewSeasonSettings}
+          updateAvailable={updateAvailable}
+          language={appState.language}
+        />
         <QueryClientProvider client={queryClient}>
           <TooltipProvider>
             <RendererTitleBar />
@@ -526,7 +593,6 @@ const WarcraftRecorder = () => {
                 micStatus={micStatus}
                 errorReports={errorReports}
                 savingStatus={savingStatus}
-                config={config}
                 updateAvailable={updateAvailable}
                 recorderCategory={activityStatus?.category}
                 activityStatus={activityStatus}
@@ -545,10 +611,9 @@ const WarcraftRecorder = () => {
                 setAppState={setAppState}
                 persistentProgressRef={persistentProgressRef}
                 playerHeightRef={playerHeightRef}
-                config={config}
-                setConfig={setConfig}
                 combatLoggingStatus={combatLoggingStatus}
-                previewEnabled={previewEnabled}
+                // The preview draws over the window, so would cover the dialog.
+                previewEnabled={previewEnabled && !newSeason.open}
                 setPreviewEnabled={setPreviewEnabled}
                 instantReplayState={instantReplayState}
                 setInstantReplayState={setInstantReplayState}
@@ -582,7 +647,14 @@ export default function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<WarcraftRecorder />} />
+        <Route
+          path="/"
+          element={
+            <SettingsProvider>
+              <WarcraftRecorder />
+            </SettingsProvider>
+          }
+        />
       </Routes>
     </Router>
   );

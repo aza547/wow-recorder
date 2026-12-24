@@ -28,6 +28,7 @@ import { OurDisplayType, SoundAlerts, VideoPlayerSettings } from './types';
 import ConfigService from '../config/ConfigService';
 import Manager from './Manager';
 import AppUpdater from './AppUpdater';
+import SeasonMonitor from './SeasonMonitor';
 import MenuBuilder from './menu';
 import { Phrase } from 'localisation/phrases';
 import CloudClient from 'storage/CloudClient';
@@ -95,6 +96,19 @@ if (!hardwareAccelerationAtStartup) {
   console.info('[Main] Disabling hardware acceleration');
   app.disableHardwareAcceleration();
 }
+
+// Source positions are saved by the main process as the user drags sources and
+// sliders in the frontend, so sending them back would only fight the user.
+const sourcePositionKeys = [
+  'chatOverlayXPosition',
+  'chatOverlayYPosition',
+  'chatOverlayScale',
+  'chatOverlayCropX',
+  'chatOverlayCropY',
+  'videoSourceXPosition',
+  'videoSourceYPosition',
+  'videoSourceScale',
+];
 
 ipcMain.handle('getHardwareAcceleration', () => {
   return hardwareAccelerationAtStartup;
@@ -288,6 +302,9 @@ const createWindow = async () => {
   // Runs the auto-updater, which checks GitHub for new releases
   // and will prompt the user if any are available.
   new AppUpdater(window);
+
+  // Reminds the user to review their settings when a new season starts.
+  new SeasonMonitor(() => manager.isConfigValid()).start();
 };
 
 /**
@@ -565,6 +582,12 @@ const send = (channel: string, ...args: unknown[]) => {
   if (!window || window.isDestroyed()) return; // Can happen on shutdown.
   window.webContents.send(channel, ...args);
 };
+
+// Keep the frontend's copy of the config up to date.
+cfg.on('changedByMain', (key: string, value: unknown) => {
+  if (sourcePositionKeys.includes(key)) return;
+  send('configChangedByMain', key, value);
+});
 
 const playSoundAlert = (alert: SoundAlerts) => {
   if (!window || window.isDestroyed()) return; // Can happen on shutdown.

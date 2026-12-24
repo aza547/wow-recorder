@@ -588,6 +588,9 @@ const SPANISH: Translations = {
   [Phrase.ViewpointNoLogData]: 'Sin datos',
   [Phrase.ViewpointNoLogDataTooltip]: 'No se puede identificar el punto de vista porque no hay datos del registro de combate para esta grabación.',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Comprueba que este jugador tenga activado el registro de combate avanzado en el juego.',
+  [Phrase.NewSeasonTitle]: 'Nueva temporada',
+  [Phrase.NewSeasonText]: 'Ha comenzado una nueva temporada de World of Warcraft. Comprueba que tus ajustes de nivel mínimo de piedra angular y dificultad mínima de banda sigan siendo adecuados.',
+  [Phrase.NewSeasonUpdateWarning]: 'No tienes la última versión de Warcraft Recorder. Actualiza para que la nueva temporada se grabe correctamente.',
 };
 
 export default SPANISH;

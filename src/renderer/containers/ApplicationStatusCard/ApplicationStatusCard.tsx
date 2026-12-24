@@ -9,7 +9,6 @@ import {
 } from 'main/types';
 import { Dispatch, SetStateAction } from 'react';
 import { cn } from 'renderer/components/utils';
-import { ConfigurationSchema } from 'config/configSchema';
 import MicrophoneStatus from './MicStatus';
 import Status from './Status';
 import ErrorReporter from './ErrorReporter';
@@ -20,7 +19,6 @@ type ApplicationStatusCardProps = {
   micStatus: MicStatus;
   errorReports: ErrorReport[];
   savingStatus: SaveStatus;
-  config: ConfigurationSchema;
   appState: AppState;
   activityStatus: ActivityStatus | null;
   combatLoggingStatus: CombatLoggingStatus;
@@ -33,7 +31,6 @@ const ApplicationStatusCard = ({
   micStatus,
   errorReports,
   savingStatus,
-  config,
   appState,
   activityStatus,
   combatLoggingStatus,
@@ -61,7 +58,6 @@ const ApplicationStatusCard = ({
           status={recorderStatus}
           error={error}
           savingStatus={savingStatus}
-          config={config}
           appState={appState}
           activityStatus={activityStatus}
           combatLoggingStatus={combatLoggingStatus}

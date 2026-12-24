@@ -1,11 +1,10 @@
-import { ConfigurationSchema } from 'config/configSchema';
-import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'main/types';
 import { getLocalePhrase } from 'localisation/translations';
 import { Phrase } from 'localisation/phrases';
 import { Info } from 'lucide-react';
 import { PTTEventType } from 'types/KeyTypesUIOHook';
-import { setConfigValues } from './useSettings';
+import { setConfigValues, useSettings } from './useSettings';
 import Label from './components/Label/Label';
 import { Tooltip } from './components/Tooltip/Tooltip';
 import { Input } from './components/Input/Input';
@@ -28,8 +27,6 @@ type HotKeyModifiersField =
 
 interface HotKeyInputProps {
   appState: AppState;
-  config: ConfigurationSchema;
-  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
   keyField: HotKeyField;
   modifiersField: HotKeyModifiersField;
   label: Phrase;
@@ -37,15 +34,9 @@ interface HotKeyInputProps {
 }
 
 const HotKeyInput = (props: HotKeyInputProps) => {
-  const {
-    appState,
-    config,
-    setConfig,
-    keyField,
-    modifiersField,
-    label,
-    description,
-  } = props;
+  const { appState, keyField, modifiersField, label, description } = props;
+
+  const [config, setConfig] = useSettings();
 
   const inputRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);

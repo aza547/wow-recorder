@@ -18,7 +18,7 @@ import {
 import { Button } from './components/Button/Button';
 import Switch from './components/Switch/Switch';
 import { Tooltip } from './components/Tooltip/Tooltip';
-import { ConfigurationSchema } from 'config/configSchema';
+import { useSettings } from './useSettings';
 
 const ipc = window.electron.ipcRenderer;
 const devMode = process.env.NODE_ENV === 'development';
@@ -26,21 +26,13 @@ const devMode = process.env.NODE_ENV === 'development';
 interface IProps {
   appState: AppState;
   recorderStatus: RecStatus;
-  config: ConfigurationSchema;
-  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
   previewEnabled: boolean;
   setPreviewEnabled: Dispatch<SetStateAction<boolean>>;
 }
 
 const SceneEditor: React.FC<IProps> = (props: IProps) => {
-  const {
-    recorderStatus,
-    appState,
-    config,
-    setConfig,
-    previewEnabled,
-    setPreviewEnabled,
-  } = props;
+  const { recorderStatus, appState, previewEnabled, setPreviewEnabled } = props;
+  const [config, setConfig] = useSettings();
   const [snapEnabled, setSnapEnabled] = useState(true);
 
   const renderResetGameButton = () => {
@@ -123,7 +115,6 @@ const SceneEditor: React.FC<IProps> = (props: IProps) => {
         <RecorderPreview
           appState={appState}
           previewEnabled={previewEnabled}
-          config={config}
           snapEnabled={snapEnabled}
         />
       </Box>
@@ -164,8 +155,6 @@ const SceneEditor: React.FC<IProps> = (props: IProps) => {
                 recorderStatus={recorderStatus}
                 appState={appState}
                 setPreviewEnabled={setPreviewEnabled}
-                config={config}
-                setConfig={setConfig}
               />
             </div>
           </TabsContent>
@@ -179,11 +168,7 @@ const SceneEditor: React.FC<IProps> = (props: IProps) => {
           </TabsContent>
           <TabsContent value="overlay">
             <div className="p-4">
-              <ChatOverlayControls
-                appState={appState}
-                config={config}
-                setConfig={setConfig}
-              />
+              <ChatOverlayControls appState={appState} />
             </div>
           </TabsContent>
         </ScrollArea>

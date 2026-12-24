@@ -586,6 +586,9 @@ enum Phrase {
   ViewpointNoLogData,
   ViewpointNoLogDataTooltip,
   ViewpointNoLogDataCheckAdvancedLogging,
+  NewSeasonTitle,
+  NewSeasonText,
+  NewSeasonUpdateWarning,
 }
 
 enum Language {

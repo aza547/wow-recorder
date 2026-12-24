@@ -1,10 +1,9 @@
 import { VideoCategory } from 'types/VideoCategory';
 import { useEffect, useRef } from 'react';
-import { ConfigurationSchema } from 'config/configSchema';
 import { AppState, DeathMarkers } from 'main/types';
 import { getLocalePhrase } from 'localisation/translations';
 import { Phrase } from 'localisation/phrases';
-import { setConfigValues } from './useSettings';
+import { setConfigValues, useSettings } from './useSettings';
 import {
   convertNumToDeathMarkers,
   convertDeathMarkersToNum,
@@ -16,15 +15,14 @@ import {
 import Label from './components/Label/Label';
 
 interface IProps {
-  config: ConfigurationSchema;
-  setConfig: React.Dispatch<React.SetStateAction<ConfigurationSchema>>;
   category: VideoCategory;
   appState: AppState;
 }
 
 const VideoMarkerToggles = (props: IProps) => {
   const initialRender = useRef(true);
-  const { category, config, setConfig, appState } = props;
+  const { category, appState } = props;
+  const [config, setConfig] = useSettings();
   const deathMarkers = convertNumToDeathMarkers(config.deathMarkers);
 
   useEffect(() => {

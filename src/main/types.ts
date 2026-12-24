@@ -361,8 +361,11 @@ enum StorageFilter {
 /**
  * The state of the frontend.
  */
+type SettingsTab = 'application' | 'game' | 'pro';
+
 type AppState = {
   page: Pages;
+  settingsTab: SettingsTab;
   category: VideoCategory;
   selectedVideos: RendererVideo[];
   multiPlayerMode: boolean;
@@ -770,6 +773,7 @@ export {
   IDevice,
   AudioSourceType,
   AppState,
+  SettingsTab,
   RawCombatant,
   TPreviewPosition,
   DeviceType,

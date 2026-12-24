@@ -12,6 +12,12 @@ import { TChatMessageWithId } from 'types/api';
 
 declare global {
   interface Window {
+    // Development only.
+    openNewSeasonDialog?: (
+      friendly?: string,
+      updateAvailable?: boolean,
+    ) => void;
+
     electron: {
       store: ElectronStore;
       ipcRenderer: {

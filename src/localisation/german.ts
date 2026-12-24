@@ -589,6 +589,9 @@ const GERMAN: Translations = {
   [Phrase.ViewpointNoLogData]: 'Keine Daten',
   [Phrase.ViewpointNoLogDataTooltip]: 'Die Perspektive kann nicht ermittelt werden, da für diese Aufnahme keine Kampflogdaten vorliegen.',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Prüfe, ob dieser Spieler Erweitertes Kampflog in WoW aktiviert hat.',
+  [Phrase.NewSeasonTitle]: 'Neue Saison',
+  [Phrase.NewSeasonText]: 'Eine neue World of Warcraft-Saison hat begonnen. Prüfe, ob deine Einstellungen für die Mindeste Schlüsselsteinstufe und die Mindeste Schlachtzug Schwierigkeitsstufe noch passen.',
+  [Phrase.NewSeasonUpdateWarning]: 'Du verwendest nicht die neueste Version von Warcraft Recorder. Aktualisiere, damit die neue Saison korrekt aufgezeichnet wird.',
 };
 
 export default GERMAN;

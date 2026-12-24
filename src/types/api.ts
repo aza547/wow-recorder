@@ -36,6 +36,15 @@ export type TCurrentRetailEncountersResponse = z.infer<
   typeof CurrentRetailEncountersResponse
 >;
 
+export const CurrentRetailSeasonResponse = z.object({
+  key: z.string().min(1),
+  friendly: z.string().min(1),
+});
+
+export type TCurrentRetailSeasonResponse = z.infer<
+  typeof CurrentRetailSeasonResponse
+>;
+
 export const Guild = z.object({
   guildName: z.string(),
   bucketName: z.string(),

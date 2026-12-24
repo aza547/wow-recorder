@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Changed
 ### Added
+- [Issue 956](https://github.com/aza547/wow-recorder/issues/956) - Add a reminder to update and review settings when a new season starts.
 ### Fixed
 
 ## [7.16.2] - 2026-12-22

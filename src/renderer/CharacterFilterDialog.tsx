@@ -5,7 +5,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from './components/Dialog/Dialog';
-import { Dispatch, ReactNode, SetStateAction, useState } from 'react';
+import { ReactNode, useState } from 'react';
 import {
   AppState,
   Character,
@@ -24,21 +24,20 @@ import { Input } from './components/Input/Input';
 import { Button } from './components/Button/Button';
 import { Info, Plus } from 'lucide-react';
 import { Tooltip } from './components/Tooltip/Tooltip';
-import { ConfigurationSchema } from 'config/configSchema';
 import { Phrase } from 'localisation/phrases';
 import { getLocalePhrase } from 'localisation/translations';
 import { specializationById } from 'main/constants';
+import { useSettings } from './useSettings';
 
 type IProps = {
   children: ReactNode;
   appState: AppState;
   videoState: RendererVideo[];
-  config: ConfigurationSchema;
-  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
 };
 
 const CharacterFilterDialog = (props: IProps) => {
-  const { children, appState, videoState, config, setConfig } = props;
+  const { children, appState, videoState } = props;
+  const [config, setConfig] = useSettings();
   const { language } = appState;
 
   const [open, setOpen] = useState(false);

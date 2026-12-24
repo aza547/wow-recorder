@@ -2,10 +2,10 @@ import * as React from 'react';
 import { ConfigurationSchema } from 'config/configSchema';
 import { AppState } from 'main/types';
 import { getLocalePhrase } from 'localisation/translations';
-import { setConfigValues } from './useSettings';
+import { setConfigValues, useSettings } from './useSettings';
 import Switch from './components/Switch/Switch';
 import Label from './components/Label/Label';
-import { Dispatch, SetStateAction, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Tooltip } from './components/Tooltip/Tooltip';
 import { Phrase } from 'localisation/phrases';
 
@@ -13,12 +13,11 @@ const ipc = window.electron.ipcRenderer;
 
 interface IProps {
   appState: AppState;
-  config: ConfigurationSchema;
-  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
 }
 
 const WindowsSettings = (props: IProps) => {
-  const { appState, config, setConfig } = props;
+  const { appState } = props;
+  const [config, setConfig] = useSettings();
 
   const effect1 = useRef(false);
   const effect2 = useRef(false);

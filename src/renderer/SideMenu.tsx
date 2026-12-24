@@ -37,13 +37,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ConfigurationSchema } from 'config/configSchema';
 import {
   getLocaleCategoryLabel,
   getLocalePhrase,
 } from 'localisation/translations';
 import { VideoCategory } from '../types/VideoCategory';
-import { setConfigValue } from './useSettings';
+import { setConfigValue, useSettings } from './useSettings';
 import { getCategoryIndex } from './rendererutils';
 import Menu from './components/Menu';
 import Separator from './components/Separator/Separator';
@@ -73,7 +72,6 @@ interface IProps {
   micStatus: MicStatus;
   errorReports: ErrorReport[];
   savingStatus: SaveStatus;
-  config: ConfigurationSchema;
   updateAvailable: boolean;
   recorderCategory: VideoCategory | undefined;
   activityStatus: ActivityStatus | null;
@@ -96,7 +94,6 @@ const SideMenu = (props: IProps) => {
     micStatus,
     errorReports,
     savingStatus,
-    config,
     updateAvailable,
     activityStatus,
     combatLoggingStatus,
@@ -105,6 +102,7 @@ const SideMenu = (props: IProps) => {
     setInstantReplayState,
   } = props;
 
+  const [config] = useSettings();
   const [appVersion, setAppVersion] = useState<string>();
   const { category, language } = appState;
   const lastManualStartStopClickRef = useRef(0);
@@ -443,6 +441,7 @@ const SideMenu = (props: IProps) => {
       return {
         ...prevState,
         page: newPage,
+        settingsTab: 'application',
       };
     });
   };
@@ -459,7 +458,6 @@ const SideMenu = (props: IProps) => {
         micStatus={micStatus}
         errorReports={errorReports}
         savingStatus={savingStatus}
-        config={config}
         appState={appState}
         combatLoggingStatus={combatLoggingStatus}
         setPreviewEnabled={setPreviewEnabled}

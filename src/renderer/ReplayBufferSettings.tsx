@@ -203,8 +203,6 @@ const ReplayBufferSettings: React.FC<IProps> = (props: IProps) => {
         {getReplayBufferField()}
         <HotKeyInput
           appState={appState}
-          config={config}
-          setConfig={setConfig}
           keyField="saveReplayBufferHotKey"
           modifiersField="saveReplayBufferHotKeyModifiers"
           label={Phrase.SaveReplayBufferHotKeyLabel}

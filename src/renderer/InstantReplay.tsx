@@ -1,7 +1,6 @@
 import { AppState, InstantReplayState } from 'main/types';
 import VideoPlayer from './VideoPlayer';
 import { Dispatch, RefObject, SetStateAction, useEffect } from 'react';
-import { ConfigurationSchema } from 'config/configSchema';
 import { Button } from './components/Button/Button';
 import { ArrowRight } from 'lucide-react';
 import { Phrase } from 'localisation/phrases';
@@ -15,7 +14,6 @@ interface IProps {
   appState: AppState;
   setAppState: Dispatch<SetStateAction<AppState>>;
   persistentProgressRef: RefObject<number>;
-  config: ConfigurationSchema;
 }
 
 const InstantReplay = (props: IProps) => {
@@ -25,7 +23,6 @@ const InstantReplay = (props: IProps) => {
     appState,
     setAppState,
     persistentProgressRef,
-    config,
   } = props;
 
   const { language } = appState;
@@ -75,7 +72,6 @@ const InstantReplay = (props: IProps) => {
         instantReplay={open}
         categoryState={[]}
         persistentProgressRef={persistentProgressRef}
-        config={config}
         appState={appState}
         setAppState={setAppState}
       />

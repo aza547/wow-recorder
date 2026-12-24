@@ -1,9 +1,9 @@
 import { configSchema, ConfigurationSchema } from 'config/configSchema';
-import React, { Dispatch, SetStateAction, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ActivityStatus, AppState } from 'main/types';
 import { VideoCategory } from 'types/VideoCategory';
 import { getLocalePhrase } from 'localisation/translations';
-import { setConfigValues } from './useSettings';
+import { setConfigValues, useSettings } from './useSettings';
 import Switch from './components/Switch/Switch';
 import Label from './components/Label/Label';
 import { Phrase } from 'localisation/phrases';
@@ -15,12 +15,11 @@ import TextBanner from './components/TextBanner/TextBanner';
 interface IProps {
   activityStatus: ActivityStatus | null;
   appState: AppState;
-  config: ConfigurationSchema;
-  setConfig: Dispatch<SetStateAction<ConfigurationSchema>>;
 }
 
 const ManualSettings = (props: IProps) => {
-  const { activityStatus, appState, config, setConfig } = props;
+  const { activityStatus, appState } = props;
+  const [config, setConfig] = useSettings();
   const initialRender = useRef(true);
 
   useEffect(() => {
@@ -129,8 +128,6 @@ const ManualSettings = (props: IProps) => {
         <div className="flex flex-row gap-x-6">
           <HotKeyInput
             appState={appState}
-            config={config}
-            setConfig={setConfig}
             keyField="manualRecordHotKey"
             modifiersField="manualRecordHotKeyModifiers"
             label={Phrase.ManualRecordHotKeyLabel}
@@ -138,8 +135,6 @@ const ManualSettings = (props: IProps) => {
           />
           <HotKeyInput
             appState={appState}
-            config={config}
-            setConfig={setConfig}
             keyField="startFromReplayBufferHotKey"
             modifiersField="startFromReplayBufferHotKeyModifiers"
             label={Phrase.StartFromReplayBufferHotKeyLabel}

@@ -589,6 +589,9 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.ViewpointNoLogData]: '无数据',
   [Phrase.ViewpointNoLogDataTooltip]: '此录像没有战斗日志数据，无法识别视角。',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: '请检查该玩家是否已在游戏中启用高级战斗日志。',
+  [Phrase.NewSeasonTitle]: '新赛季',
+  [Phrase.NewSeasonText]: '《魔兽世界》新赛季已开始。请检查您的最低钥石等级和最低团队副本难度设置是否仍然合适。',
+  [Phrase.NewSeasonUpdateWarning]: '您使用的不是最新版本的 Warcraft Recorder。请更新以确保正确录制新赛季。',
 };
 
 export default CHINESE_SIMPLIFIED;

@@ -1,7 +1,6 @@
 import { getLocalePhrase } from 'localisation/translations';
 import { Phrase } from 'localisation/phrases';
 import { HardDriveDownload, TriangleAlert } from 'lucide-react';
-import { ConfigurationSchema } from 'config/configSchema';
 import {
   ActivityStatus,
   CombatLoggingStatus,
@@ -23,6 +22,7 @@ import StatusLight, {
 } from 'renderer/components/StatusLight/StatusLight';
 import { cn } from 'renderer/components/utils';
 import { secToMmSs } from 'renderer/rendererutils';
+import { useSettings } from 'renderer/useSettings';
 
 type StatusInfo = {
   statusTitle: string;
@@ -34,7 +34,6 @@ type StatusProps = {
   status: RecStatus;
   error: string;
   savingStatus: SaveStatus;
-  config: ConfigurationSchema;
   appState: AppState;
   activityStatus: ActivityStatus | null;
   combatLoggingStatus: CombatLoggingStatus;
@@ -45,12 +44,12 @@ const Status = ({
   status,
   error,
   savingStatus,
-  config,
   appState,
   activityStatus,
   combatLoggingStatus,
   setPreviewEnabled,
 }: StatusProps) => {
+  const [config] = useSettings();
   const { language } = appState;
   const [recTimerSec, setRecTimerSec] = useState(0);
 
