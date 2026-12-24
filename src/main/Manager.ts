@@ -269,13 +269,6 @@ export default class Manager {
   }
 
   /**
-   * Whether the base config passed validation when it was last applied.
-   */
-  public isConfigValid() {
-    return this.configValid;
-  }
-
-  /**
    * Set member variables to reflect the config being valid.
    */
   private setConfigValid() {

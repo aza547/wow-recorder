@@ -12,43 +12,25 @@ import { send } from './main';
  * example when minimized to the tray.
  */
 export default class SeasonMonitor {
-  /**
-   * Wait this long after a successful check before checking again.
-   */
   private static readonly checkIntervalMs = 24 * 60 * 60 * 1000;
-
-  /**
-   * Wait this long before trying again if a check failed, or wasn't relevant
-   * to the user at the time.
-   */
-  private static readonly retryIntervalMs = 60 * 60 * 1000;
-
-  constructor(private readonly isConfigValid: () => boolean) {}
 
   /**
    * Check now, then keep checking on a timer.
    */
-  public async start() {
-    let next = SeasonMonitor.retryIntervalMs;
+  public start() {
+    this.tryCheck();
+    setInterval(() => this.tryCheck(), SeasonMonitor.checkIntervalMs);
+  }
+
+  private async tryCheck() {
+    // A new season only matters to users who record retail.
+    if (!ConfigService.getInstance().get<boolean>('recordRetail')) return;
 
     try {
-      if (this.isRelevant()) {
-        await this.check();
-        next = SeasonMonitor.checkIntervalMs;
-      }
+      await this.check();
     } catch (error) {
       console.warn('[SeasonMonitor] Failed to check season', String(error));
     }
-
-    setTimeout(() => this.start(), next);
-  }
-
-  /**
-   * A new season only matters to users who are set up to record retail.
-   */
-  private isRelevant() {
-    const cfg = ConfigService.getInstance();
-    return this.isConfigValid() && cfg.get<boolean>('recordRetail');
   }
 
   private async check() {

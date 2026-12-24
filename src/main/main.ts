@@ -290,8 +290,9 @@ const createWindow = async () => {
   // and will prompt the user if any are available.
   new AppUpdater(window);
 
-  // Reminds the user to review their settings when a new season starts.
-  new SeasonMonitor(() => manager.isConfigValid()).start();
+  // Infrequently polls the API to detect the start of a new retail season,
+  // and triggers a dialog to notify the user if it does.
+  new SeasonMonitor().start();
 };
 
 /**
