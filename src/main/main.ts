@@ -37,6 +37,7 @@ import Poller from 'utils/Poller';
 import Recorder from './Recorder';
 import AsyncQueue from 'utils/AsyncQueue';
 import { getApplicationLogDir, setupApplicationLogging } from './logging';
+import { initialSeasonName } from './constants';
 
 setupApplicationLogging();
 const appVersion = app.getVersion();
@@ -85,12 +86,9 @@ if (migrateMaxStorage) {
   cfg.set('maxStorage', 50); // This just matches the new default.
 }
 
-// Save a season to compare against, so we can tell when a new one starts. This
-// is the season that was live when the new season reminder was introduced. It
-// should be kept in sync with the API.
 if (!cfg.get<string>('latestSeasonName')) {
   console.info('[Main] Initializing latest season name');
-  cfg.set('latestSeasonName', 'Midnight Season 2');
+  cfg.set('latestSeasonName', initialSeasonName);
 }
 
 // It's a common problem that hardware acceleration causes rendering issues.
