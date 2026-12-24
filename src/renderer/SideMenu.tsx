@@ -444,7 +444,11 @@ const SideMenu = (props: IProps) => {
       return {
         ...prevState,
         page: newPage,
-        settingsTab: SettingsTab.APPLICATION,
+        // Start on the first tab, unless we're already on the page.
+        settingsTab:
+          prevState.page === newPage
+            ? prevState.settingsTab
+            : SettingsTab.APPLICATION,
       };
     });
   };

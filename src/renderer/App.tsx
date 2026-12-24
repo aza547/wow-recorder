@@ -294,8 +294,6 @@ const WarcraftRecorder = () => {
   }, [appState.language, toast]);
 
   const openNewSeasonDialog = (seasonName: unknown) => {
-    setPreviewEnabled(false);
-
     setNewSeasonDialog({
       open: true,
       seasonName: seasonName as string,
@@ -308,7 +306,6 @@ const WarcraftRecorder = () => {
 
     // Keep the name so it's still shown while the dialog animates out.
     setNewSeasonDialog((prev) => ({ ...prev, open: false }));
-    setPreviewEnabled(true);
   };
 
   const openNewSeasonSettings = () => {
@@ -359,30 +356,29 @@ const WarcraftRecorder = () => {
 
   // Incrementally add a new cloud video to the frontend, or update
   // it if it exists already.
-  const displayAddCloudVideo = useCallback(
-    (video: unknown) => {
-      const rv = video as RendererVideo;
+  const displayAddCloudVideo = (video: unknown) => {
+    const rv = video as RendererVideo;
 
-      const match = videoState.find((v) => videoMatch(v, rv));
+    setVideoState((prev) => {
+      const match = prev.find((v) => videoMatch(v, rv));
 
       if (match && _.isEqual(match, rv)) {
         // Video already exact match, no need to re-render.
-        return;
+        return prev;
       }
 
-      setVideoState((prev) => [...prev.filter((v) => !videoMatch(v, rv)), rv]);
+      return [...prev.filter((v) => !videoMatch(v, rv)), rv];
+    });
 
-      setAppState((prevState) => {
-        return {
-          ...prevState,
-          // Fixes issue 410 which caused the preview not to re-appear if
-          // refreshState triggered when full screen.
-          videoFullScreen: false,
-        };
-      });
-    },
-    [videoState],
-  );
+    setAppState((prevState) => {
+      return {
+        ...prevState,
+        // Fixes issue 410 which caused the preview not to re-appear if
+        // refreshState triggered when full screen.
+        videoFullScreen: false,
+      };
+    });
+  };
 
   const displayRemoveCloudVideos = (videoNames: unknown) => {
     const names = videoNames as string[];
@@ -538,13 +534,12 @@ const WarcraftRecorder = () => {
       ipc.removeAllListeners('updateCombatLoggingStatus');
       ipc.removeAllListeners('updateInstantReplayState');
     };
-  }, [displayAddCloudVideo, onUpdateAvailable]);
+  }, [onUpdateAvailable]);
 
   useEffect(() => {
     // Purely for ease of testing the new season dialog from the dev console.
     window.openNewSeasonDialog = (seasonName, update) => {
       setUpdateAvailable(update);
-      setPreviewEnabled(false);
       setNewSeasonDialog({
         open: true,
         seasonName,
@@ -610,7 +605,8 @@ const WarcraftRecorder = () => {
                 config={config}
                 setConfig={setConfig}
                 combatLoggingStatus={combatLoggingStatus}
-                previewEnabled={previewEnabled}
+                // The preview draws over the page, so hide it behind the dialog.
+                previewEnabled={previewEnabled && !newSeasonDialog.open}
                 setPreviewEnabled={setPreviewEnabled}
                 instantReplayState={instantReplayState}
                 setInstantReplayState={setInstantReplayState}

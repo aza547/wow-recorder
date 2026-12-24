@@ -20,16 +20,17 @@ export default class SeasonMonitor {
   }
 
   private async check() {
-    const recordRetail =
-      ConfigService.getInstance().get<boolean>('recordRetail');
+    const cfg = ConfigService.getInstance();
+    const recordRetail = cfg.get<boolean>('recordRetail');
 
     if (!recordRetail) {
       console.info('[SeasonMonitor] Skipping check, not recording retail');
       return;
     }
 
+    console.info('[SeasonMonitor] Running for retail season check');
+
     try {
-      const cfg = ConfigService.getInstance();
       const current = await CloudClient.getInstance().getCurrentRetailSeason();
       const previous = cfg.get<string>('latestSeasonName');
 
@@ -38,7 +39,7 @@ export default class SeasonMonitor {
         send('newSeasonStarted', current);
       }
     } catch (error) {
-      console.warn('[SeasonMonitor] Failed to check season', String(error));
+      console.error('[SeasonMonitor] Failed to check season', String(error));
     }
   }
 }
