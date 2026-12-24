@@ -93,7 +93,7 @@ export const getKillVideoFilter = (
     // Video
     filter +=
       `[${input}:v]trim=${trim},setpts=PTS-STARTPTS,` +
-      `fps=${item.fps},scale=${scale},pad=${pad},` +
+      `fps=${item.fps},scale=${scale},pad=${pad},setsar=1,` +
       `fade=${fadeIn},fade=${fadeOut}[v${idx}];`;
 
     // Audio
