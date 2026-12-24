@@ -10,13 +10,21 @@ import { send } from './main';
  * The frontend writes the season to the config once the user dismisses the
  * reminder. That way it isn't lost if the app closes before they see it, for
  * example when minimized to the tray.
+ *
+ * Retries sooner on failure to avoid an error case where the network is not
+ * yet available right after app launch, and we don't want to rely on the app
+ * running for 24 hours to the next check.
  */
 export default class SeasonMonitor {
   private static readonly checkIntervalMs = 24 * 60 * 60 * 1000;
+  private static readonly retryIntervalMs = 10 * 60 * 1000;
 
-  public start() {
+  public constructor() {
     this.check();
-    setInterval(() => this.check(), SeasonMonitor.checkIntervalMs);
+  }
+
+  private schedule(ms: number) {
+    setTimeout(() => this.check(), ms);
   }
 
   private async check() {
@@ -25,6 +33,7 @@ export default class SeasonMonitor {
 
     if (!recordRetail) {
       console.info('[SeasonMonitor] Skipping check, not recording retail');
+      this.schedule(SeasonMonitor.checkIntervalMs);
       return;
     }
 
@@ -38,8 +47,11 @@ export default class SeasonMonitor {
         console.info('[SeasonMonitor] New season', current, 'was', previous);
         send('newSeasonStarted', current);
       }
+
+      this.schedule(SeasonMonitor.checkIntervalMs);
     } catch (error) {
       console.error('[SeasonMonitor] Failed to check season', String(error));
+      this.schedule(SeasonMonitor.retryIntervalMs);
     }
   }
 }

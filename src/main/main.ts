@@ -300,7 +300,7 @@ const createWindow = async () => {
 
   // Infrequently polls the API to detect the start of a new retail season,
   // and triggers a dialog to notify the user if it does.
-  new SeasonMonitor().start();
+  new SeasonMonitor();
 };
 
 /**
