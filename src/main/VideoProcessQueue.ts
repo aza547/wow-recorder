@@ -666,6 +666,14 @@ export default class VideoProcessQueue {
       fn.input(song.path);
     });
 
+    if (isLinux && inputs.videos[0].startsWith('https://')) {
+      // fluent-ffmpeg probes the first input for progress without options movflags
+      // and -ca_file is needed for mbedtls on linux
+      const probe = fn.ffprobe.bind(fn);
+      fn.ffprobe = (index: any, cb?: any) =>
+        probe(index, ['-ca_file', writeCaFile()], cb);
+    }
+
     let saved: VideoCategory | undefined;
 
     try {
