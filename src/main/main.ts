@@ -37,7 +37,7 @@ import Poller from 'utils/Poller';
 import Recorder from './Recorder';
 import AsyncQueue from 'utils/AsyncQueue';
 import { getApplicationLogDir, setupApplicationLogging } from './logging';
-import { initialSeasonName } from './constants';
+import { latestSeasonName } from './constants';
 
 setupApplicationLogging();
 const appVersion = app.getVersion();
@@ -88,7 +88,7 @@ if (migrateMaxStorage) {
 
 if (!cfg.get<string>('latestSeasonName')) {
   console.info('[Main] Initializing latest season name');
-  cfg.set('latestSeasonName', initialSeasonName);
+  cfg.set('latestSeasonName', latestSeasonName);
 }
 
 // It's a common problem that hardware acceleration causes rendering issues.

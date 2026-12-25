@@ -2121,5 +2121,5 @@ export {
   killVideoMusicEndFade,
   killVideoMusicVolumeScale,
   killVideoPeaksPerSecond,
-  latestSeasonName as initialSeasonName,
+  latestSeasonName,
 };
