@@ -589,6 +589,9 @@ const KOREAN: Translations = {
   [Phrase.ViewpointNoLogData]: '데이터 없음',
   [Phrase.ViewpointNoLogDataTooltip]: '이 녹화에 대한 전투 기록 데이터가 없어 시점을 식별할 수 없습니다.',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: '이 플레이어가 게임에서 고급 전투 기록을 활성화했는지 확인하세요.',
+  [Phrase.NewSeasonTitle]: '새 시즌',
+  [Phrase.NewSeasonText]: '새로운 월드 오브 워크래프트 시즌이 시작되었습니다. 최소 쐐기돌 단수와 최소 레이드 난이도 설정이 여전히 적절한지 확인하세요.',
+  [Phrase.NewSeasonUpdateWarning]: '최신 버전의 Warcraft Recorder를 사용하고 있지 않습니다. 새 시즌이 올바르게 녹화되도록 업데이트하세요.',
 };
 
 export default KOREAN;

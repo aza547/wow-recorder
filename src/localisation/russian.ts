@@ -588,6 +588,9 @@ const RUSSIAN: Translations = {
   [Phrase.ViewpointNoLogData]: 'Нет данных',
   [Phrase.ViewpointNoLogDataTooltip]: 'Невозможно определить точку зрения: для этой записи нет данных журнала боя.',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Проверьте, что у этого игрока включён расширенный журнал боя в игре.',
+  [Phrase.NewSeasonTitle]: 'Новый сезон',
+  [Phrase.NewSeasonText]: 'Начался новый сезон World of Warcraft. Проверьте, подходят ли вам текущие настройки минимального уровня ключа и минимальной сложности рейда.',
+  [Phrase.NewSeasonUpdateWarning]: 'У вас не последняя версия Warcraft Recorder. Обновите приложение, чтобы новый сезон записывался правильно.',
 };
 
 export default RUSSIAN;

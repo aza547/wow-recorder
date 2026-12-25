@@ -15,10 +15,12 @@ import {
   Affiliation,
   ChatMessageWithId,
   CurrentRetailEncountersResponse,
+  CurrentRetailSeasonResponse,
   KeystoneTimerResponse,
   PublicGuildInfo,
   TAffiliation,
   TCurrentRetailEncountersResponse,
+  TCurrentRetailSeasonResponse,
   TKeystoneTimerResponse,
 } from 'types/api';
 import WebSocket, { RawData } from 'ws';
@@ -1578,6 +1580,7 @@ export default class CloudClient implements StorageClient {
 
     const rsp = await axios.get(url, {
       validateStatus: (s) => this.validateResponseStatus(s),
+      timeout: 10 * 1000,
     });
 
     const { data } = rsp;
@@ -1598,6 +1601,7 @@ export default class CloudClient implements StorageClient {
 
     const rsp = await axios.get(url, {
       validateStatus: (s) => this.validateResponseStatus(s),
+      timeout: 10 * 1000,
     });
 
     const parsed = CurrentRetailEncountersResponse.parse(rsp.data);
@@ -1607,6 +1611,20 @@ export default class CloudClient implements StorageClient {
       parsed,
     );
 
+    return parsed;
+  }
+
+  public async getCurrentRetailSeason(): Promise<TCurrentRetailSeasonResponse> {
+    console.info('[CloudClient] Get current retail season');
+    const url = `${CloudClient.api}/season/retail/current`;
+
+    const rsp = await axios.get(url, {
+      validateStatus: (s) => this.validateResponseStatus(s),
+      timeout: 10 * 1000,
+    });
+
+    const parsed = CurrentRetailSeasonResponse.parse(rsp.data);
+    console.info('[CloudClient] Successfully got current season', parsed);
     return parsed;
   }
 

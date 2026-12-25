@@ -1,11 +1,12 @@
 import { MemoryRouter as Router, Routes, Route } from 'react-router-dom';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ErrorReport,
   MicStatus,
   Pages,
   RecStatus,
   SaveStatus,
+  SettingsTab,
   AppState,
   RendererVideo,
   CloudStatus,
@@ -21,7 +22,7 @@ import { getLocalePhrase, Language } from 'localisation/translations';
 import Layout from './Layout';
 import RendererTitleBar from './RendererTitleBar';
 import './App.css';
-import { useSettings } from './useSettings';
+import { setConfigValue, useSettings } from './useSettings';
 import {
   getCategoryFromConfig,
   videoMatch,
@@ -40,6 +41,7 @@ import _ from 'lodash';
 import { playAudio } from './sounds';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import KillVideoProgress from './KillVideoProgress';
+import NewSeasonDialog from './NewSeasonDialog';
 
 const ipc = window.electron.ipcRenderer;
 const queryClient = new QueryClient();
@@ -79,9 +81,17 @@ const WarcraftRecorder = () => {
 
   const [updateAvailable, setUpdateAvailable] = useState(false);
 
+  // Opens when a new season has started, until the user acknowledges it.
+  const [newSeasonDialog, setNewSeasonDialog] = useState({
+    open: false,
+    seasonName: '',
+    test: false,
+  });
+
   const [appState, setAppState] = useState<AppState>({
     // Navigation.
     page: Pages.None,
+    settingsTab: SettingsTab.APPLICATION,
     category: getCategoryFromConfig(config),
     selectedVideos: [],
     multiPlayerMode: false,
@@ -231,7 +241,7 @@ const WarcraftRecorder = () => {
     });
   };
 
-  const onUpdateAvailable = () => {
+  const onUpdateAvailable = useCallback(() => {
     setUpdateAvailable(true);
 
     if (updateNotified.current) {
@@ -282,6 +292,33 @@ const WarcraftRecorder = () => {
 
     // Don't show this prompt again.
     updateNotified.current = true;
+  }, [appState.language, toast]);
+
+  const openNewSeasonDialog = (seasonName: unknown) => {
+    setNewSeasonDialog({
+      open: true,
+      seasonName: seasonName as string,
+      test: false,
+    });
+  };
+
+  const dismissNewSeasonDialog = () => {
+    if (!newSeasonDialog.test) {
+      // Remember this season so we don't remind the user about it again.
+      setConfigValue('latestSeasonName', newSeasonDialog.seasonName);
+    }
+
+    setNewSeasonDialog((prev) => ({ ...prev, open: false, test: false }));
+  };
+
+  const openNewSeasonSettings = () => {
+    dismissNewSeasonDialog();
+
+    setAppState((prevState) => ({
+      ...prevState,
+      page: Pages.Settings,
+      settingsTab: SettingsTab.GAME,
+    }));
   };
 
   const updateCombatLoggingStatus = (status: unknown) => {
@@ -325,14 +362,16 @@ const WarcraftRecorder = () => {
   const displayAddCloudVideo = (video: unknown) => {
     const rv = video as RendererVideo;
 
-    const match = videoState.find((v) => videoMatch(v, rv));
+    setVideoState((prev) => {
+      const match = prev.find((v) => videoMatch(v, rv));
 
-    if (match && _.isEqual(match, rv)) {
-      // Video already exact match, no need to re-render.
-      return;
-    }
+      if (match && _.isEqual(match, rv)) {
+        // Video already exact match, no need to re-render.
+        return prev;
+      }
 
-    setVideoState((prev) => [...prev.filter((v) => !videoMatch(v, rv)), rv]);
+      return [...prev.filter((v) => !videoMatch(v, rv)), rv];
+    });
 
     setAppState((prevState) => {
       return {
@@ -463,6 +502,7 @@ const WarcraftRecorder = () => {
     ipc.on('updateDiskStatus', updateDiskStatus);
     ipc.on('updateCloudStatus', updateCloudStatus);
     ipc.on('updateAvailable', onUpdateAvailable);
+    ipc.on('newSeasonStarted', openNewSeasonDialog);
     ipc.on('playAudio', playAudio);
     ipc.on('setCloudVideos', setCloudVideos);
     ipc.on('setDiskVideos', setDiskVideos);
@@ -485,6 +525,7 @@ const WarcraftRecorder = () => {
       ipc.removeAllListeners('updateDiskStatus');
       ipc.removeAllListeners('updateCloudStatus');
       ipc.removeAllListeners('updateAvailable');
+      ipc.removeAllListeners('newSeasonStarted');
       ipc.removeAllListeners('playAudio');
       ipc.removeAllListeners('setCloudVideos');
       ipc.removeAllListeners('setDiskVideos');
@@ -495,6 +536,14 @@ const WarcraftRecorder = () => {
       ipc.removeAllListeners('displayTagCloudVideo');
       ipc.removeAllListeners('updateCombatLoggingStatus');
       ipc.removeAllListeners('updateInstantReplayState');
+    };
+  }, [onUpdateAvailable]);
+
+  useEffect(() => {
+    // Purely for testing the new season dialog from the dev console.
+    window.openNewSeasonDialog = (seasonName, update) => {
+      setUpdateAvailable(update);
+      setNewSeasonDialog({ open: true, seasonName, test: true });
     };
   }, []);
 
@@ -511,6 +560,14 @@ const WarcraftRecorder = () => {
       >
         <Toaster />
         <KillVideoProgress language={appState.language} />
+        <NewSeasonDialog
+          open={newSeasonDialog.open}
+          seasonName={newSeasonDialog.seasonName}
+          onDismiss={dismissNewSeasonDialog}
+          onGoToSettings={openNewSeasonSettings}
+          updateAvailable={updateAvailable}
+          language={appState.language}
+        />
         <QueryClientProvider client={queryClient}>
           <TooltipProvider>
             <RendererTitleBar />
@@ -548,7 +605,10 @@ const WarcraftRecorder = () => {
                 config={config}
                 setConfig={setConfig}
                 combatLoggingStatus={combatLoggingStatus}
-                previewEnabled={previewEnabled}
+                // Technically the newSeasonDialog can open ontop of another
+                // dialog because it's not triggered by user action. So it
+                // doesn't touch previewEnabled directly.
+                previewEnabled={previewEnabled && !newSeasonDialog.open}
                 setPreviewEnabled={setPreviewEnabled}
                 instantReplayState={instantReplayState}
                 setInstantReplayState={setInstantReplayState}

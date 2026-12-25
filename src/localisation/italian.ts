@@ -588,6 +588,9 @@ const ITALIAN: Translations = {
   [Phrase.ViewpointNoLogData]: 'Nessun dato',
   [Phrase.ViewpointNoLogDataTooltip]: 'Impossibile identificare il punto di vista perché non ci sono dati del registro di combattimento per questa registrazione.',
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Verifica che questo giocatore abbia abilitato la registrazione avanzata del combattimento nel gioco.',
+  [Phrase.NewSeasonTitle]: 'Nuova stagione',
+  [Phrase.NewSeasonText]: 'È iniziata una nuova stagione di World of Warcraft. Verifica che le impostazioni del livello minimo chiave e della difficoltà minima incursione siano ancora adatte a te.',
+  [Phrase.NewSeasonUpdateWarning]: 'Non stai usando l’ultima versione di Warcraft Recorder. Aggiorna per registrare correttamente la nuova stagione.',
 };
 
 export default ITALIAN;

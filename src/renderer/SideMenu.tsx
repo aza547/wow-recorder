@@ -28,6 +28,7 @@ import {
   Pages,
   RecStatus,
   SaveStatus,
+  SettingsTab,
 } from 'main/types';
 import {
   Dispatch,
@@ -443,6 +444,11 @@ const SideMenu = (props: IProps) => {
       return {
         ...prevState,
         page: newPage,
+        // Start on the first tab, unless we're already on the page.
+        settingsTab:
+          prevState.page === newPage
+            ? prevState.settingsTab
+            : SettingsTab.APPLICATION,
       };
     });
   };

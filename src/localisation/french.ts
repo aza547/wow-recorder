@@ -588,6 +588,9 @@ const FRENCH: Translations = {
   [Phrase.ViewpointNoLogData]: 'Aucune donnée',
   [Phrase.ViewpointNoLogDataTooltip]: "Impossible d'identifier le point de vue car il n'y a pas de données de journal de combat pour cet enregistrement.",
   [Phrase.ViewpointNoLogDataCheckAdvancedLogging]: 'Vérifiez que ce joueur a activé la journalisation avancée des combats en jeu.',
+  [Phrase.NewSeasonTitle]: 'Nouvelle saison',
+  [Phrase.NewSeasonText]: 'Une nouvelle saison de World of Warcraft a commencé. Vérifiez que vos paramètres de niveau de clé minimum et de difficulté de raid minimale vous conviennent toujours.',
+  [Phrase.NewSeasonUpdateWarning]: 'Vous n’utilisez pas la dernière version de Warcraft Recorder. Mettez-la à jour pour que la nouvelle saison soit enregistrée correctement.',
 };
 
 export default FRENCH;

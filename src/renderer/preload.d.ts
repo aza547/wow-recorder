@@ -12,6 +12,9 @@ import { TChatMessageWithId } from 'types/api';
 
 declare global {
   interface Window {
+    // Easy way to test the new season dialog from the dev console.
+    openNewSeasonDialog: (seasonName: string, updateAvailable: boolean) => void;
+
     electron: {
       store: ElectronStore;
       ipcRenderer: {
