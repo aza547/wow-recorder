@@ -602,9 +602,9 @@ const SPANISH: Translations = {
   [Phrase.PerformanceRenderTimeLabel]: 'Tiempo de renderizado por fotograma',
   [Phrase.PerformanceRenderTimeDescription]: 'Lo que tarda en renderizarse cada fotograma, en comparación con el tiempo disponible.',
   [Phrase.PerformanceMissedFramesLabel]: 'Fotogramas perdidos',
-  [Phrase.PerformanceMissedFramesDescription]: 'Fotogramas que nunca se renderizaron porque la GPU estaba sobrecargada. Prueba a limitar los FPS del juego.',
+  [Phrase.PerformanceMissedFramesDescription]: 'Fotogramas que nunca se renderizaron porque la GPU estaba sobrecargada.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Fotogramas omitidos',
-  [Phrase.PerformanceSkippedFramesDescription]: 'Fotogramas que se renderizaron, pero no se guardaron en el vídeo porque el codificador estaba sobrecargado. Prueba a reducir la calidad de grabación.',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Fotogramas que se renderizaron, pero no se guardaron en el vídeo porque el codificador estaba sobrecargado.',
   [Phrase.PerformanceInactive]: 'Las estadísticas de rendimiento solo están disponibles cuando hay una grabación activa.',
 };
 

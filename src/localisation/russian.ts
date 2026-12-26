@@ -602,9 +602,9 @@ const RUSSIAN: Translations = {
   [Phrase.PerformanceRenderTimeLabel]: 'Время рендеринга кадра',
   [Phrase.PerformanceRenderTimeDescription]: 'Время рендеринга каждого кадра по сравнению с доступным временем.',
   [Phrase.PerformanceMissedFramesLabel]: 'Потерянные кадры',
-  [Phrase.PerformanceMissedFramesDescription]: 'Кадры, которые не были отрисованы из-за перегрузки видеокарты. Попробуйте ограничить FPS в игре.',
+  [Phrase.PerformanceMissedFramesDescription]: 'Кадры, которые не были отрисованы из-за перегрузки видеокарты.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Пропущенные кадры',
-  [Phrase.PerformanceSkippedFramesDescription]: 'Кадры, которые были отрисованы, но не сохранены в видео из-за перегрузки кодера. Попробуйте снизить качество записи.',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Кадры, которые были отрисованы, но не сохранены в видео из-за перегрузки кодера.',
   [Phrase.PerformanceInactive]: 'Статистика производительности доступна только во время записи.',
 };
 

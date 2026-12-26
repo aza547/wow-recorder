@@ -603,9 +603,9 @@ const GERMAN: Translations = {
   [Phrase.PerformanceRenderTimeLabel]: 'Renderzeit pro Bild',
   [Phrase.PerformanceRenderTimeDescription]: 'Wie lange das Rendern eines Bildes dauert, im Vergleich zur verfügbaren Zeit.',
   [Phrase.PerformanceMissedFramesLabel]: 'Verpasste Bilder',
-  [Phrase.PerformanceMissedFramesDescription]: 'Bilder, die nie gerendert wurden, weil die GPU überlastet war. Begrenze die FPS im Spiel.',
+  [Phrase.PerformanceMissedFramesDescription]: 'Bilder, die nie gerendert wurden, weil die GPU überlastet war.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Übersprungene Bilder',
-  [Phrase.PerformanceSkippedFramesDescription]: 'Bilder, die gerendert, aber nicht im Video gespeichert wurden, weil der Encoder überlastet war. Verringere die Aufnahmequalität.',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Bilder, die gerendert, aber nicht im Video gespeichert wurden, weil der Encoder überlastet war.',
   [Phrase.PerformanceInactive]: 'Leistungsdaten sind nur verfügbar, wenn eine Aufnahme aktiv ist.',
 };
 
