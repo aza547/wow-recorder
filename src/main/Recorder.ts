@@ -272,7 +272,7 @@ export default class Recorder extends EventEmitter {
   /**
    * The configured length of the replay buffer.
    */
-  private replayBufferSeconds = 60;
+  private replayBufferSeconds = configSchema.customReplayBufferLength.default;
 
   /**
    * Samples how well OBS is keeping up, for display in the UI.
@@ -690,16 +690,16 @@ export default class Recorder extends EventEmitter {
     noobs.ResetVideoContext(obsFPS, width, height);
     noobs.SetFragmentation(true);
 
-    const replayBufferSeconds = customReplayBuffer
+    this.replayBufferSeconds = customReplayBuffer
       ? customReplayBufferLength
       : configSchema.customReplayBufferLength.default;
 
     // This is just stupidly large if the replay buffer is longer than the
     // default as we always want the duration to be the limiting factor. But
     // also it's been 1024MB for years so keep that if defaults not changed.
-    const replayBufferMaxSizeMb = replayBufferSeconds > 60 ? 1024 * 10 : 1024;
-    noobs.SetBuffering(true, replayBufferSeconds, replayBufferMaxSizeMb);
-    this.replayBufferSeconds = replayBufferSeconds;
+    const replayBufferMaxSizeMb =
+      this.replayBufferSeconds > 60 ? 1024 * 10 : 1024;
+    noobs.SetBuffering(true, this.replayBufferSeconds, replayBufferMaxSizeMb);
     this.trimPerformanceHistory();
 
     const { canvasHeight, canvasWidth } = canvas;
