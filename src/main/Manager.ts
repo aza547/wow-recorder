@@ -192,8 +192,21 @@ export default class Manager {
   public async reconfigureBase() {
     console.info('[Manager] Reconfiguring base');
 
+    // Stop the poller for the duration of the reconfiguration. We don't want
+    // it triggering any events and possibly restarting recording while here.
+    const wowWasRunning = this.poller.isWowRunning();
+    this.poller.stop();
+
     // The recording must be stopped to do this.
     await this.recorder.forceStop(true);
+
+    if (wowWasRunning) {
+      // Stopping the poller means we won't get a stopped event, so detach
+      // here. This is all reattached when the poller restarts.
+      this.recorder.clearFindWindowInterval();
+      this.recorder.removeAudioSources();
+    }
+
     this.reconfiguring = true;
     this.refreshStatus();
     let success = false;
