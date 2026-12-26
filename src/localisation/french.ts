@@ -598,13 +598,13 @@ const FRENCH: Translations = {
   [Phrase.ResolutionHeight]: 'Hauteur',
   [Phrase.PerformanceHeading]: 'Performances',
   [Phrase.PerformanceFpsLabel]: 'FPS cible',
-  [Phrase.PerformanceFpsDescription]: 'La fréquence d\'images actuellement atteinte par l\'enregistreur, et celle pour laquelle il est configuré.',
+  [Phrase.PerformanceFpsDescription]: 'La fréquence d\'images enregistrée, comparée à votre réglage FPS.',
   [Phrase.PerformanceRenderTimeLabel]: 'Temps de rendu par image',
-  [Phrase.PerformanceRenderTimeDescription]: 'Le temps moyen nécessaire au rendu d\'une image, et le temps disponible par image à la fréquence configurée.',
+  [Phrase.PerformanceRenderTimeDescription]: 'Le temps de rendu de chaque image, comparé au temps disponible.',
   [Phrase.PerformanceMissedFramesLabel]: 'Images manquées',
-  [Phrase.PerformanceMissedFramesDescription]: 'Images manquées car le GPU était trop occupé pour les rendre, depuis le dernier démarrage de l\'enregistreur. Si cette valeur est élevée, essayez de limiter la fréquence d\'images en jeu, ou de réduire les FPS d\'enregistrement ou la résolution du canevas.',
+  [Phrase.PerformanceMissedFramesDescription]: 'Images jamais rendues car le GPU était surchargé. Essayez de limiter les FPS en jeu.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Images ignorées',
-  [Phrase.PerformanceSkippedFramesDescription]: 'Images ignorées car l\'encodeur vidéo n\'arrivait pas à suivre, depuis le dernier démarrage de l\'enregistreur. Si cette valeur est élevée, essayez un encodeur matériel, ou de réduire la qualité, les FPS ou la résolution du canevas.',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Images rendues, mais non enregistrées dans la vidéo car l\'encodeur était surchargé. Essayez de réduire la qualité d\'enregistrement.',
 };
 
 export default FRENCH;

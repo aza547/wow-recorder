@@ -598,13 +598,13 @@ const SPANISH: Translations = {
   [Phrase.ResolutionHeight]: 'Alto',
   [Phrase.PerformanceHeading]: 'Rendimiento',
   [Phrase.PerformanceFpsLabel]: 'FPS objetivo',
-  [Phrase.PerformanceFpsDescription]: 'La tasa de fotogramas que el grabador alcanza actualmente y aquella para la que está configurado.',
+  [Phrase.PerformanceFpsDescription]: 'Los fotogramas por segundo grabados, en comparación con tu ajuste de FPS.',
   [Phrase.PerformanceRenderTimeLabel]: 'Tiempo de renderizado por fotograma',
-  [Phrase.PerformanceRenderTimeDescription]: 'El tiempo medio que se tarda en renderizar un fotograma y el tiempo disponible por fotograma a la tasa configurada.',
+  [Phrase.PerformanceRenderTimeDescription]: 'Lo que tarda en renderizarse cada fotograma, en comparación con el tiempo disponible.',
   [Phrase.PerformanceMissedFramesLabel]: 'Fotogramas perdidos',
-  [Phrase.PerformanceMissedFramesDescription]: 'Fotogramas perdidos porque la GPU estaba demasiado ocupada para renderizarlos, desde el último inicio del grabador. Si el valor es alto, prueba a limitar los fotogramas en el juego, o a reducir los FPS de grabación o la resolución del lienzo.',
+  [Phrase.PerformanceMissedFramesDescription]: 'Fotogramas que nunca se renderizaron porque la GPU estaba sobrecargada. Prueba a limitar los FPS del juego.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Fotogramas omitidos',
-  [Phrase.PerformanceSkippedFramesDescription]: 'Fotogramas omitidos porque el codificador de vídeo no podía seguir el ritmo, desde el último inicio del grabador. Si el valor es alto, prueba un codificador por hardware, o reduce la calidad, los FPS o la resolución del lienzo.',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Fotogramas que se renderizaron, pero no se guardaron en el vídeo porque el codificador estaba sobrecargado. Prueba a reducir la calidad de grabación.',
 };
 
 export default SPANISH;

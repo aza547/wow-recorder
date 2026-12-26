@@ -755,13 +755,31 @@ type RecorderPerformance = {
   targetFps: number;
   renderTimeMs: number; // Average time to render a frame.
 
-  // Counts since the recorder last started, null if it isn't running.
+  // Counts since the recording started, or if there isn't one, since the replay
+  // buffer started. Null if neither are running.
   frames: {
     rendered: number; // Includes missed frames.
     missed: number; // Not rendered in time, i.e. GPU overload.
     encoded: number; // Includes skipped frames.
     skipped: number; // Not encoded in time, i.e. encoder overload.
   } | null;
+
+  historySeconds: number; // The period of time the history covers.
+  history: RecorderPerformanceSample[]; // Oldest first.
+  averageMissedPercentage: number; // Averages over the history.
+  averageSkippedPercentage: number;
+};
+
+/**
+ * The worst performance seen in a short period of time.
+ */
+type RecorderPerformanceSample = {
+  secondsAgo: number;
+  activeFps: number;
+  targetFps: number;
+  renderTimeMs: number;
+  missedPercentage: number | null; // Null if the recorder wasn't running.
+  skippedPercentage: number | null;
 };
 
 enum DialogType {
@@ -775,6 +793,7 @@ enum DialogType {
 export {
   RecStatus,
   RecorderPerformance,
+  RecorderPerformanceSample,
   SaveStatus,
   UnitFlags,
   PlayerDeathType,

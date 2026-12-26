@@ -10,12 +10,12 @@ import PerformanceGraph, { PerformanceGraphPoint } from './PerformanceGraph';
 
 const ipc = window.electron.ipcRenderer;
 const pollIntervalMs = 1000;
-const historySeconds = 60;
+const defaultHistorySeconds = 60;
 
 // Shortens large numbers, e.g. 31000 to 31K.
 const compactFormat = new Intl.NumberFormat('en', { notation: 'compact' });
 
-// Losing this percentage of frames in a second fills the history graph.
+// Losing this percentage of frames fills the history graph.
 const maxLostFramesPercentage = 10;
 
 interface IProps {
@@ -61,50 +61,20 @@ const getPercentage = (value: number, total: number) =>
   total > 0 ? (100 * value) / total : 0;
 
 /**
- * Get the time of a sample relative to the latest one, given that they're
- * taken every second.
- */
-const getSampleTime = (samples: RecorderPerformance[], index: number) =>
-  index - (samples.length - 1);
-
-/**
- * Get the percentage of frames lost between each sample.
- */
-const getLostFramesHistory = (
-  samples: RecorderPerformance[],
-  lostKey: 'missed' | 'skipped',
-  totalKey: 'rendered' | 'encoded',
-) =>
-  samples.flatMap((sample, index) => {
-    const current = sample.frames;
-    const previous = samples[index - 1]?.frames;
-
-    // The counts go backwards if the recorder restarted between samples.
-    if (!current || !previous || current[totalKey] < previous[totalKey]) {
-      return [];
-    }
-
-    const lost = current[lostKey] - previous[lostKey];
-    const total = current[totalKey] - previous[totalKey];
-    const percentage = getPercentage(lost, total);
-    return [{ time: getSampleTime(samples, index), lost, total, percentage }];
-  });
-
-/**
  * Shows how well the recorder is keeping up. The main process does the
  * sampling, so the history isn't lost when this is unmounted.
  */
 const PerformancePanel = (props: IProps) => {
   const { appState } = props;
   const { language } = appState;
-  const [samples, setSamples] = useState<RecorderPerformance[]>([]);
+  const [latest, setLatest] = useState<RecorderPerformance | null>(null);
 
   useEffect(() => {
     let mounted = true;
 
     const poll = async () => {
-      const history = await ipc.getPerformanceHistory();
-      if (mounted) setSamples(history);
+      const performance = await ipc.getPerformance();
+      if (mounted) setLatest(performance);
     };
 
     poll();
@@ -116,7 +86,7 @@ const PerformancePanel = (props: IProps) => {
     };
   }, []);
 
-  const latest = samples.at(-1);
+  const samples = latest?.history ?? [];
 
   const getFpsStat = (): Stat => {
     const stat: Stat = {
@@ -125,18 +95,18 @@ const PerformancePanel = (props: IProps) => {
       value: '-',
       detail: '',
       severity: 'ok',
-      history: samples.map((s, index) => ({
-        time: getSampleTime(samples, index),
+      history: samples.map((s) => ({
+        secondsAgo: s.secondsAgo,
         value: s.activeFps / s.targetFps,
-        text: s.activeFps.toFixed(0),
+        text: `${s.activeFps.toFixed(0)} fps`,
       })),
       axisMax: '',
     };
 
     if (latest) {
       stat.value = latest.activeFps.toFixed(0);
-      stat.detail = `/ ${latest.targetFps}`;
-      stat.axisMax = `${latest.targetFps}`;
+      stat.detail = `/ ${latest.targetFps} fps`;
+      stat.axisMax = `${latest.targetFps} fps`;
       stat.severity = getFpsSeverity(latest.activeFps, latest.targetFps);
     }
 
@@ -150,8 +120,8 @@ const PerformancePanel = (props: IProps) => {
       value: '-',
       detail: '',
       severity: 'ok',
-      history: samples.map((s, index) => ({
-        time: getSampleTime(samples, index),
+      history: samples.map((s) => ({
+        secondsAgo: s.secondsAgo,
         value: (s.renderTimeMs * s.targetFps) / 1000,
         text: `${s.renderTimeMs.toFixed(1)} ms`,
       })),
@@ -162,7 +132,7 @@ const PerformancePanel = (props: IProps) => {
       const available = 1000 / latest.targetFps;
       stat.value = latest.renderTimeMs.toFixed(1);
       stat.detail = `/ ${available.toFixed(1)} ms`;
-      stat.axisMax = available.toFixed(1);
+      stat.axisMax = `${available.toFixed(1)} ms`;
       stat.severity = getRenderTimeSeverity(latest.renderTimeMs, available);
     }
 
@@ -173,6 +143,8 @@ const PerformancePanel = (props: IProps) => {
     base: Pick<Stat, 'label' | 'description'>,
     lostKey: 'missed' | 'skipped',
     totalKey: 'rendered' | 'encoded',
+    percentageKey: 'missedPercentage' | 'skippedPercentage',
+    averageKey: 'averageMissedPercentage' | 'averageSkippedPercentage',
   ): Stat => {
     const stat: Stat = {
       ...base,
@@ -191,21 +163,20 @@ const PerformancePanel = (props: IProps) => {
       stat.detail = `/ ${compactFormat.format(total)}`;
       stat.severity = getLostFramesSeverity(percentage);
 
-      const history = getLostFramesHistory(samples, lostKey, totalKey);
+      stat.history = samples.flatMap((s) => {
+        const lostPercentage = s[percentageKey];
+        if (lostPercentage === null) return [];
 
-      stat.history = history.map((h) => ({
-        time: h.time,
-        value: h.percentage / maxLostFramesPercentage,
-        text: `${h.percentage.toFixed(1)}% (${h.lost} / ${h.total})`,
-      }));
+        return {
+          secondsAgo: s.secondsAgo,
+          value: lostPercentage / maxLostFramesPercentage,
+          text: `${lostPercentage.toFixed(1)}%`,
+        };
+      });
 
-      // The value covers the whole time the recorder has been running, which
-      // can hide a recent problem. So judge the graph on what it displays.
-      const recentLost = history.reduce((sum, h) => sum + h.lost, 0);
-      const recentTotal = history.reduce((sum, h) => sum + h.total, 0);
-      stat.historySeverity = getLostFramesSeverity(
-        getPercentage(recentLost, recentTotal),
-      );
+      // The value can cover far longer than the graph, which can hide a recent
+      // problem. So judge the graph on what it displays.
+      stat.historySeverity = getLostFramesSeverity(latest[averageKey]);
     }
 
     return stat;
@@ -249,7 +220,7 @@ const PerformancePanel = (props: IProps) => {
           >
             <PerformanceGraph
               points={history}
-              seconds={historySeconds}
+              seconds={latest?.historySeconds ?? defaultHistorySeconds}
               max={axisMax}
             />
           </div>
@@ -268,6 +239,8 @@ const PerformancePanel = (props: IProps) => {
       },
       'missed',
       'rendered',
+      'missedPercentage',
+      'averageMissedPercentage',
     ),
     getLostFramesStat(
       {
@@ -276,6 +249,8 @@ const PerformancePanel = (props: IProps) => {
       },
       'skipped',
       'encoded',
+      'skippedPercentage',
+      'averageSkippedPercentage',
     ),
   ];
 

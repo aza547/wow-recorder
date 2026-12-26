@@ -64,7 +64,7 @@ declare global {
           },
         ): void;
 
-        getPerformanceHistory(): Promise<RecorderPerformance[]>;
+        getPerformance(): Promise<RecorderPerformance | null>;
 
         audioSettingsOpen(): Promise<void>;
         audioSettingsClosed(): Promise<void>;

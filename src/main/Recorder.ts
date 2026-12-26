@@ -39,7 +39,6 @@ import {
   VideoSourceName,
   SceneItem,
   FileSortDirection,
-  RecorderPerformance,
 } from './types';
 import ConfigService from '../config/ConfigService';
 import { defaultAudioTrack } from './constants';
@@ -51,7 +50,6 @@ import {
 } from '../utils/configUtils';
 import noobs, {
   ObsData,
-  PerformanceStats,
   SceneItemPosition,
   Signal,
   SourceDimensions,
@@ -60,6 +58,7 @@ import { getNativeWindowHandle, send } from './main';
 import { ipcMain } from 'electron';
 import Poller from 'utils/Poller';
 import AsyncQueue from 'utils/AsyncQueue';
+import PerformanceMonitor from './PerformanceMonitor';
 import assert from 'assert';
 import { isHighRes } from 'renderer/rendererutils';
 import { parseResolution } from 'utils/resolution';
@@ -258,41 +257,9 @@ export default class Recorder extends EventEmitter {
   }, 1000);
 
   /**
-   * Recent performance samples, oldest first. This is one more than the graphs
-   * in the UI display, as lost frames are the change between two samples.
+   * Monitors if OBS is keeping up.
    */
-  private performanceHistory: RecorderPerformance[] = [];
-
-  private performanceHistoryLength = 61;
-
-  /**
-   * Sample the performance every second. We do this here rather than in the
-   * frontend so the history is complete regardless of what page is open.
-   */
-  private performanceTimer = setInterval(() => {
-    const sample = this.getPerformance();
-    if (!sample) return;
-
-    this.performanceHistory.push(sample);
-
-    if (this.performanceHistory.length > this.performanceHistoryLength) {
-      this.performanceHistory.shift();
-    }
-  }, 1000);
-
-  /**
-   * The OBS performance stats when the output last started, or null if it
-   * isn't active. The frame counts from OBS are cumulative, so this is the
-   * baseline for the stats shown in the UI.
-   */
-  private outputStartStats: PerformanceStats | null = null;
-
-  /**
-   * The OBS performance stats when the buffer was last converted to a real
-   * recording, or null if there is no recording in progress. This is the
-   * baseline for the summary we log when a recording stops.
-   */
-  private recordingStartStats: PerformanceStats | null = null;
+  private performanceMonitor = new PerformanceMonitor();
 
   /**
    * The last file output by OBS.
@@ -539,8 +506,8 @@ export default class Recorder extends EventEmitter {
       return this.getSensibleEncoderDefault();
     });
 
-    ipcMain.handle('getPerformanceHistory', () => {
-      return this.performanceHistory;
+    ipcMain.handle('getPerformance', () => {
+      return this.performanceMonitor.getPerformance();
     });
 
     ipcMain.on('setOpenInstantReplayFile', (_event, value: string | null) => {
@@ -697,6 +664,7 @@ export default class Recorder extends EventEmitter {
     // also it's been 1024MB for years so keep that if defaults not changed.
     const replayBufferMaxSizeMb = replayBufferSeconds > 60 ? 1024 * 10 : 1024;
     noobs.SetBuffering(true, replayBufferSeconds, replayBufferMaxSizeMb);
+    this.performanceMonitor.setBufferSeconds(replayBufferSeconds);
 
     const { canvasHeight, canvasWidth } = canvas;
     const changedResolution = canvasHeight !== height || canvasWidth !== width;
@@ -1046,7 +1014,7 @@ export default class Recorder extends EventEmitter {
     console.info('[Recorder] OBS shutting down');
     clearInterval(this.instantReplayTimer);
     clearInterval(this.replayBufferTimer);
-    clearInterval(this.performanceTimer);
+    this.performanceMonitor.stop();
 
     if (!this.obsInitialized) {
       console.info('[Recorder] OBS not initialized so not attempting shutdown');
@@ -1178,7 +1146,7 @@ export default class Recorder extends EventEmitter {
     // Clear any stale converted signals so waitForConvert only sees ours.
     this.convertQueue.empty();
     noobs.StartRecording(rounded);
-    this.recordingStartStats = noobs.GetPerformanceStats();
+    this.performanceMonitor.onRecordingStart();
   }
 
   /**
@@ -1198,7 +1166,7 @@ export default class Recorder extends EventEmitter {
       return;
     }
 
-    this.logRecordingPerformance();
+    this.performanceMonitor.logRecording();
     this.stopQueue.empty();
     noobs.StopRecording();
     const wrote = this.stopQueue.shift();
@@ -1310,6 +1278,7 @@ export default class Recorder extends EventEmitter {
     );
 
     this.obsInitialized = true;
+    this.performanceMonitor.start();
     console.info('[Recorder] OBS initialized successfully');
   }
 
@@ -1341,7 +1310,7 @@ export default class Recorder extends EventEmitter {
       case EOBSOutputSignal.Start:
         this.startQueue.push(signal);
         this.obsState = ERecordingState.Recording;
-        this.outputStartStats = noobs.GetPerformanceStats();
+        this.performanceMonitor.onOutputStart();
         this.currentFile = null;
         this.instantReplayFile = null;
         this.emit('state-change');
@@ -1351,8 +1320,7 @@ export default class Recorder extends EventEmitter {
       case EOBSOutputSignal.Deactivate:
         this.stopQueue.push(signal);
         this.obsState = ERecordingState.None;
-        this.outputStartStats = null;
-        this.recordingStartStats = null;
+        this.performanceMonitor.onOutputStop();
         this.currentFile = null;
         this.instantReplayFile = null;
         this.emit('state-change');
@@ -2086,64 +2054,5 @@ export default class Recorder extends EventEmitter {
     }
 
     return sizeMb;
-  }
-
-  /**
-   * Get the current recorder performance. The frame counts cover the period
-   * since the output last started, and are null if it isn't active.
-   */
-  private getPerformance(): RecorderPerformance | null {
-    if (!this.obsInitialized) {
-      return null;
-    }
-
-    const stats = noobs.GetPerformanceStats();
-
-    return {
-      activeFps: stats.activeFps,
-      targetFps: stats.targetFps,
-      renderTimeMs: stats.averageFrameTimeMs,
-      frames: this.outputStartStats
-        ? Recorder.getFrameCounts(this.outputStartStats, stats)
-        : null,
-    };
-  }
-
-  /**
-   * Log how many frames were lost during a recording, to help diagnose reports
-   * of choppy videos. No-op if we were only buffering.
-   *
-   * This doesn't cover any footage taken from the buffer, as that was recorded
-   * before we knew we wanted it.
-   */
-  private logRecordingPerformance() {
-    if (!this.recordingStartStats) {
-      return;
-    }
-
-    const stats = noobs.GetPerformanceStats();
-    const frames = Recorder.getFrameCounts(this.recordingStartStats, stats);
-
-    console.info('[Recorder] Recording performance:', {
-      ...frames,
-      targetFps: stats.targetFps,
-      activeFps: stats.activeFps,
-      renderTimeMs: stats.averageFrameTimeMs,
-    });
-  }
-
-  /**
-   * Get the frame counts for the period between two sets of OBS stats.
-   */
-  private static getFrameCounts(
-    start: PerformanceStats,
-    end: PerformanceStats,
-  ) {
-    return {
-      rendered: end.renderedFrames - start.renderedFrames,
-      missed: end.laggedFrames - start.laggedFrames,
-      encoded: end.encodedFrames - start.encodedFrames,
-      skipped: end.skippedFrames - start.skippedFrames,
-    };
   }
 }

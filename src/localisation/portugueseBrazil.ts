@@ -598,13 +598,13 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.ResolutionHeight]: 'Altura',
   [Phrase.PerformanceHeading]: 'Desempenho',
   [Phrase.PerformanceFpsLabel]: 'Meta de FPS',
-  [Phrase.PerformanceFpsDescription]: 'A taxa de quadros que o gravador está atingindo no momento e a taxa para a qual está configurado.',
+  [Phrase.PerformanceFpsDescription]: 'A taxa de quadros gravada, comparada à sua configuração de FPS.',
   [Phrase.PerformanceRenderTimeLabel]: 'Tempo de renderização por quadro',
-  [Phrase.PerformanceRenderTimeDescription]: 'O tempo médio para renderizar um quadro e o tempo disponível por quadro na taxa configurada.',
+  [Phrase.PerformanceRenderTimeDescription]: 'Quanto tempo cada quadro leva para renderizar, comparado ao tempo disponível.',
   [Phrase.PerformanceMissedFramesLabel]: 'Quadros perdidos',
-  [Phrase.PerformanceMissedFramesDescription]: 'Quadros perdidos porque a GPU estava ocupada demais para renderizá-los, desde o último início do gravador. Se o valor estiver alto, tente limitar a taxa de quadros no jogo, ou reduzir o FPS de gravação ou a resolução da tela.',
+  [Phrase.PerformanceMissedFramesDescription]: 'Quadros que nunca foram renderizados porque a GPU estava sobrecarregada. Tente limitar o FPS no jogo.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Quadros ignorados',
-  [Phrase.PerformanceSkippedFramesDescription]: 'Quadros ignorados porque o codificador de vídeo não conseguiu acompanhar, desde o último início do gravador. Se o valor estiver alto, tente um codificador de hardware, ou reduzir a qualidade, o FPS ou a resolução da tela.',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Quadros que foram renderizados, mas não salvos no vídeo porque o codificador estava sobrecarregado. Tente reduzir a qualidade de gravação.',
 };
 
 export default PORTUGUESE_BRAZIL;

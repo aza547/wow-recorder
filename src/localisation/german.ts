@@ -599,13 +599,13 @@ const GERMAN: Translations = {
   [Phrase.ResolutionHeight]: 'Höhe',
   [Phrase.PerformanceHeading]: 'Leistung',
   [Phrase.PerformanceFpsLabel]: 'FPS-Ziel',
-  [Phrase.PerformanceFpsDescription]: 'Die Bildrate, die der Recorder aktuell erreicht, und die Bildrate, für die er konfiguriert ist.',
+  [Phrase.PerformanceFpsDescription]: 'Die aufgenommene Bildrate im Vergleich zu deiner FPS-Einstellung.',
   [Phrase.PerformanceRenderTimeLabel]: 'Renderzeit pro Bild',
-  [Phrase.PerformanceRenderTimeDescription]: 'Die durchschnittliche Zeit zum Rendern eines Bildes und die Zeit, die pro Bild bei der konfigurierten Bildrate zur Verfügung steht.',
+  [Phrase.PerformanceRenderTimeDescription]: 'Wie lange das Rendern eines Bildes dauert, im Vergleich zur verfügbaren Zeit.',
   [Phrase.PerformanceMissedFramesLabel]: 'Verpasste Bilder',
-  [Phrase.PerformanceMissedFramesDescription]: 'Bilder, die seit dem letzten Start des Recorders verpasst wurden, weil die GPU zu ausgelastet war, um sie zu rendern. Wenn dieser Wert hoch ist, begrenze die Bildrate im Spiel oder verringere die Aufnahme-FPS oder die Bildflächen-Auflösung.',
+  [Phrase.PerformanceMissedFramesDescription]: 'Bilder, die nie gerendert wurden, weil die GPU überlastet war. Begrenze die FPS im Spiel.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Übersprungene Bilder',
-  [Phrase.PerformanceSkippedFramesDescription]: 'Bilder, die seit dem letzten Start des Recorders übersprungen wurden, weil der Video-Encoder nicht mithalten konnte. Wenn dieser Wert hoch ist, versuche es mit einem Hardware-Encoder oder verringere Qualität, FPS oder Bildflächen-Auflösung.',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Bilder, die gerendert, aber nicht im Video gespeichert wurden, weil der Encoder überlastet war. Verringere die Aufnahmequalität.',
 };
 
 export default GERMAN;

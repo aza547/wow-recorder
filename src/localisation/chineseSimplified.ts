@@ -599,13 +599,13 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.ResolutionHeight]: '高度',
   [Phrase.PerformanceHeading]: '性能',
   [Phrase.PerformanceFpsLabel]: '目标帧率 (FPS)',
-  [Phrase.PerformanceFpsDescription]: '录制器当前达到的帧率，以及所配置的帧率。',
+  [Phrase.PerformanceFpsDescription]: '录制的帧率与所设 FPS 的对比。',
   [Phrase.PerformanceRenderTimeLabel]: '每帧渲染时间',
-  [Phrase.PerformanceRenderTimeDescription]: '渲染一帧所需的平均时间，以及在所配置帧率下每帧可用的时间。',
+  [Phrase.PerformanceRenderTimeDescription]: '每帧渲染所需时间与可用时间的对比。',
   [Phrase.PerformanceMissedFramesLabel]: '丢失帧',
-  [Phrase.PerformanceMissedFramesDescription]: '自录制器上次启动以来，因 GPU 过于繁忙而未能渲染的帧。如果该值较高，请尝试限制游戏内帧率，或降低录制 FPS 或画布分辨率。',
+  [Phrase.PerformanceMissedFramesDescription]: '因 GPU 过载而从未渲染的帧。请尝试限制游戏内 FPS。',
   [Phrase.PerformanceSkippedFramesLabel]: '跳过帧',
-  [Phrase.PerformanceSkippedFramesDescription]: '自录制器上次启动以来，因视频编码器跟不上而跳过的帧。如果该值较高，请尝试使用硬件编码器，或降低录制质量、FPS 或画布分辨率。',
+  [Phrase.PerformanceSkippedFramesDescription]: '已渲染但因编码器过载而未保存到视频中的帧。请尝试降低录制质量。',
 };
 
 export default CHINESE_SIMPLIFIED;

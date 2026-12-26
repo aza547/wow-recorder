@@ -599,13 +599,13 @@ const KOREAN: Translations = {
   [Phrase.ResolutionHeight]: '높이',
   [Phrase.PerformanceHeading]: '성능',
   [Phrase.PerformanceFpsLabel]: '목표 FPS',
-  [Phrase.PerformanceFpsDescription]: '녹화기가 현재 달성하고 있는 프레임 속도와 설정된 프레임 속도입니다.',
+  [Phrase.PerformanceFpsDescription]: '녹화 중인 프레임 속도와 설정한 FPS의 비교입니다.',
   [Phrase.PerformanceRenderTimeLabel]: '프레임당 렌더링 시간',
-  [Phrase.PerformanceRenderTimeDescription]: '프레임 하나를 렌더링하는 데 걸리는 평균 시간과 설정된 프레임 속도에서 프레임당 사용할 수 있는 시간입니다.',
+  [Phrase.PerformanceRenderTimeDescription]: '각 프레임의 렌더링 시간과 사용 가능한 시간의 비교입니다.',
   [Phrase.PerformanceMissedFramesLabel]: '놓친 프레임',
-  [Phrase.PerformanceMissedFramesDescription]: '녹화기가 마지막으로 시작된 이후 GPU 부하로 렌더링하지 못한 프레임입니다. 이 값이 높으면 게임 내 프레임 속도를 제한하거나 녹화 FPS 또는 화면 해상도를 낮춰 보세요.',
+  [Phrase.PerformanceMissedFramesDescription]: 'GPU 과부하로 아예 렌더링되지 못한 프레임입니다. 게임 내 FPS를 제한해 보세요.',
   [Phrase.PerformanceSkippedFramesLabel]: '건너뛴 프레임',
-  [Phrase.PerformanceSkippedFramesDescription]: '녹화기가 마지막으로 시작된 이후 비디오 인코더가 따라가지 못해 건너뛴 프레임입니다. 이 값이 높으면 하드웨어 인코더를 사용하거나 녹화 품질, FPS 또는 화면 해상도를 낮춰 보세요.',
+  [Phrase.PerformanceSkippedFramesDescription]: '렌더링은 되었지만 인코더 과부하로 영상에 저장되지 못한 프레임입니다. 녹화 품질을 낮춰 보세요.',
 };
 
 export default KOREAN;

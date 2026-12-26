@@ -105,8 +105,8 @@ contextBridge.exposeInMainWorld('electron', {
       return ipcRenderer.invoke('getDisplayInfo');
     },
 
-    getPerformanceHistory(): Promise<RecorderPerformance[]> {
-      return ipcRenderer.invoke('getPerformanceHistory');
+    getPerformance(): Promise<RecorderPerformance | null> {
+      return ipcRenderer.invoke('getPerformance');
     },
 
     // This is async as it's useful to wait for the configuration to complete
