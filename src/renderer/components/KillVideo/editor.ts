@@ -203,10 +203,6 @@ export const getSegmentPlayers = (segments: KillVideoSegment[]) => {
   return [...new Set(names)];
 };
 
-/**
- * Whether one player's audio is used throughout. The switch is hidden and
- * has no effect when there's only one player to pick from.
- */
 export const isSingleAudio = (state: EditorState) =>
   state.singleAudio && getSegmentPlayers(state.segments).length > 1;
 
