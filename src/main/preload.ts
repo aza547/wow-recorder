@@ -9,6 +9,7 @@ import {
   AudioSourceType,
   KillVideoAudio,
   KillVideoSegment,
+  RecorderPerformance,
   RendererVideo,
   SceneItem,
 } from './types';
@@ -102,6 +103,10 @@ contextBridge.exposeInMainWorld('electron', {
       previewHeight: number;
     }> {
       return ipcRenderer.invoke('getDisplayInfo');
+    },
+
+    getPerformance(): Promise<RecorderPerformance | null> {
+      return ipcRenderer.invoke('getPerformance');
     },
 
     // This is async as it's useful to wait for the configuration to complete

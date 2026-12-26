@@ -58,6 +58,7 @@ import { getNativeWindowHandle, send } from './main';
 import { ipcMain } from 'electron';
 import Poller from 'utils/Poller';
 import AsyncQueue from 'utils/AsyncQueue';
+import PerformanceMonitor from './PerformanceMonitor';
 import assert from 'assert';
 import { isHighRes } from 'renderer/rendererutils';
 import { parseResolution } from 'utils/resolution';
@@ -254,6 +255,11 @@ export default class Recorder extends EventEmitter {
     const sizeMb = this.getActiveReplayBufferSizeMb();
     send('updateReplayBufferSizeMb', sizeMb ?? 0);
   }, 1000);
+
+  /**
+   * Monitors if OBS is keeping up.
+   */
+  private performanceMonitor = new PerformanceMonitor();
 
   /**
    * The last file output by OBS.
@@ -500,6 +506,10 @@ export default class Recorder extends EventEmitter {
       return this.getSensibleEncoderDefault();
     });
 
+    ipcMain.handle('getPerformance', () => {
+      return this.performanceMonitor.getPerformance();
+    });
+
     ipcMain.on('setOpenInstantReplayFile', (_event, value: string | null) => {
       if (value) {
         console.info('[Recorder] User opened instant replay file', value);
@@ -654,6 +664,7 @@ export default class Recorder extends EventEmitter {
     // also it's been 1024MB for years so keep that if defaults not changed.
     const replayBufferMaxSizeMb = replayBufferSeconds > 60 ? 1024 * 10 : 1024;
     noobs.SetBuffering(true, replayBufferSeconds, replayBufferMaxSizeMb);
+    this.performanceMonitor.setBufferSeconds(replayBufferSeconds);
 
     const { canvasHeight, canvasWidth } = canvas;
     const changedResolution = canvasHeight !== height || canvasWidth !== width;
@@ -1003,6 +1014,7 @@ export default class Recorder extends EventEmitter {
     console.info('[Recorder] OBS shutting down');
     clearInterval(this.instantReplayTimer);
     clearInterval(this.replayBufferTimer);
+    this.performanceMonitor.stop();
 
     if (!this.obsInitialized) {
       console.info('[Recorder] OBS not initialized so not attempting shutdown');
@@ -1134,6 +1146,7 @@ export default class Recorder extends EventEmitter {
     // Clear any stale converted signals so waitForConvert only sees ours.
     this.convertQueue.empty();
     noobs.StartRecording(rounded);
+    this.performanceMonitor.onRecordingStart();
   }
 
   /**
@@ -1153,6 +1166,7 @@ export default class Recorder extends EventEmitter {
       return;
     }
 
+    this.performanceMonitor.logRecording();
     this.stopQueue.empty();
     noobs.StopRecording();
     const wrote = this.stopQueue.shift();
@@ -1264,6 +1278,7 @@ export default class Recorder extends EventEmitter {
     );
 
     this.obsInitialized = true;
+    this.performanceMonitor.start();
     console.info('[Recorder] OBS initialized successfully');
   }
 
@@ -1295,6 +1310,7 @@ export default class Recorder extends EventEmitter {
       case EOBSOutputSignal.Start:
         this.startQueue.push(signal);
         this.obsState = ERecordingState.Recording;
+        this.performanceMonitor.onOutputStart();
         this.currentFile = null;
         this.instantReplayFile = null;
         this.emit('state-change');
@@ -1304,6 +1320,7 @@ export default class Recorder extends EventEmitter {
       case EOBSOutputSignal.Deactivate:
         this.stopQueue.push(signal);
         this.obsState = ERecordingState.None;
+        this.performanceMonitor.onOutputStop();
         this.currentFile = null;
         this.instantReplayFile = null;
         this.emit('state-change');

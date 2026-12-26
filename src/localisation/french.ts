@@ -596,6 +596,15 @@ const FRENCH: Translations = {
   [Phrase.CustomResolutionRange]: 'Plage prise en charge',
   [Phrase.ResolutionWidth]: 'Largeur',
   [Phrase.ResolutionHeight]: 'Hauteur',
+  [Phrase.PerformanceHeading]: 'Performances',
+  [Phrase.PerformanceFpsLabel]: 'FPS cible',
+  [Phrase.PerformanceFpsDescription]: 'La fréquence d\'images enregistrée, comparée à votre réglage FPS.',
+  [Phrase.PerformanceRenderTimeLabel]: 'Temps de rendu par image',
+  [Phrase.PerformanceRenderTimeDescription]: 'Le temps de rendu de chaque image, comparé au temps disponible.',
+  [Phrase.PerformanceMissedFramesLabel]: 'Images manquées',
+  [Phrase.PerformanceMissedFramesDescription]: 'Images jamais rendues car le GPU était surchargé. Essayez de limiter les FPS en jeu.',
+  [Phrase.PerformanceSkippedFramesLabel]: 'Images ignorées',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Images rendues, mais non enregistrées dans la vidéo car l\'encodeur était surchargé. Essayez de réduire la qualité d\'enregistrement.',
 };
 
 export default FRENCH;

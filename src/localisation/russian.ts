@@ -596,6 +596,15 @@ const RUSSIAN: Translations = {
   [Phrase.CustomResolutionRange]: 'Поддерживаемый диапазон',
   [Phrase.ResolutionWidth]: 'Ширина',
   [Phrase.ResolutionHeight]: 'Высота',
+  [Phrase.PerformanceHeading]: 'Производительность',
+  [Phrase.PerformanceFpsLabel]: 'Целевой FPS',
+  [Phrase.PerformanceFpsDescription]: 'Частота кадров записи по сравнению с настройкой FPS.',
+  [Phrase.PerformanceRenderTimeLabel]: 'Время рендеринга кадра',
+  [Phrase.PerformanceRenderTimeDescription]: 'Время рендеринга каждого кадра по сравнению с доступным временем.',
+  [Phrase.PerformanceMissedFramesLabel]: 'Потерянные кадры',
+  [Phrase.PerformanceMissedFramesDescription]: 'Кадры, которые не были отрисованы из-за перегрузки видеокарты. Попробуйте ограничить FPS в игре.',
+  [Phrase.PerformanceSkippedFramesLabel]: 'Пропущенные кадры',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Кадры, которые были отрисованы, но не сохранены в видео из-за перегрузки кодера. Попробуйте снизить качество записи.',
 };
 
 export default RUSSIAN;

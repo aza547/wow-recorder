@@ -597,6 +597,15 @@ const KOREAN: Translations = {
   [Phrase.CustomResolutionRange]: '지원 범위',
   [Phrase.ResolutionWidth]: '너비',
   [Phrase.ResolutionHeight]: '높이',
+  [Phrase.PerformanceHeading]: '성능',
+  [Phrase.PerformanceFpsLabel]: '목표 FPS',
+  [Phrase.PerformanceFpsDescription]: '녹화 중인 프레임 속도와 설정한 FPS의 비교입니다.',
+  [Phrase.PerformanceRenderTimeLabel]: '프레임당 렌더링 시간',
+  [Phrase.PerformanceRenderTimeDescription]: '각 프레임의 렌더링 시간과 사용 가능한 시간의 비교입니다.',
+  [Phrase.PerformanceMissedFramesLabel]: '놓친 프레임',
+  [Phrase.PerformanceMissedFramesDescription]: 'GPU 과부하로 아예 렌더링되지 못한 프레임입니다. 게임 내 FPS를 제한해 보세요.',
+  [Phrase.PerformanceSkippedFramesLabel]: '건너뛴 프레임',
+  [Phrase.PerformanceSkippedFramesDescription]: '렌더링은 되었지만 인코더 과부하로 영상에 저장되지 못한 프레임입니다. 녹화 품질을 낮춰 보세요.',
 };
 
 export default KOREAN;

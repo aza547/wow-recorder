@@ -152,6 +152,7 @@
     "react-router-dom": "^7.3.0",
     "react-tag-autocomplete": "^7.5.0",
     "react-tailwindcss-datepicker": "^2.0.0",
+    "recharts": "^3.11.3",
     "roughjs": "^4.6.6",
     "screenfull": "^6.0.2",
     "semver": "^7.8.5",

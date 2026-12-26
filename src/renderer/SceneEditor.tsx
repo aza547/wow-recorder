@@ -8,6 +8,7 @@ import ChatOverlayControls from './ChatOverlayControls';
 import VideoSourceControls from './VideoSourceControls';
 import AudioSourceControls from './AudioSourceControls';
 import VideoBaseControls from './VideoBaseControls';
+import PerformancePanel from './PerformancePanel';
 import { ScrollArea } from './components/ScrollArea/ScrollArea';
 import {
   Tabs,
@@ -141,6 +142,9 @@ const SceneEditor: React.FC<IProps> = (props: IProps) => {
           <TabsTrigger value="overlay">
             {getLocalePhrase(appState.language, Phrase.OverlayHeading)}
           </TabsTrigger>
+          <TabsTrigger value="performance">
+            {getLocalePhrase(appState.language, Phrase.PerformanceHeading)}
+          </TabsTrigger>
           <div className="flex ml-auto items-center justify-center gap-x-4">
             {renderResetGameButton()}
             {config.chatOverlayEnabled && renderResetOverlayButton()}
@@ -184,6 +188,11 @@ const SceneEditor: React.FC<IProps> = (props: IProps) => {
                 config={config}
                 setConfig={setConfig}
               />
+            </div>
+          </TabsContent>
+          <TabsContent value="performance">
+            <div className="p-4">
+              <PerformancePanel appState={appState} />
             </div>
           </TabsContent>
         </ScrollArea>

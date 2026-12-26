@@ -597,6 +597,15 @@ const ENGLISH: Translations = {
   [Phrase.CustomResolutionRange]: 'Supported range',
   [Phrase.ResolutionWidth]: 'Width',
   [Phrase.ResolutionHeight]: 'Height',
+  [Phrase.PerformanceHeading]: 'Performance',
+  [Phrase.PerformanceFpsLabel]: 'FPS Target',
+  [Phrase.PerformanceFpsDescription]: 'The frame rate being recorded, compared to your FPS setting.',
+  [Phrase.PerformanceRenderTimeLabel]: 'Render Time Per Frame',
+  [Phrase.PerformanceRenderTimeDescription]: 'How long each frame takes to render, compared to the time available.',
+  [Phrase.PerformanceMissedFramesLabel]: 'Missed Frames',
+  [Phrase.PerformanceMissedFramesDescription]: 'Frames that were never drawn because the GPU was overloaded. Try limiting your in-game FPS.',
+  [Phrase.PerformanceSkippedFramesLabel]: 'Skipped Frames',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Frames that were drawn, but not saved to the video because the encoder was overloaded. Try lowering the recording quality.',
 };
 
 export default ENGLISH;
