@@ -467,7 +467,7 @@ const ITALIAN: Translations = {
   [Phrase.RecordedAt]: 'Registrato a',
   [Phrase.EncodedWith]: 'Codificato con',
   [Phrase.AdvancedCombatLoggingDisabledWarning]: 'La registrazione avanzata del combattimento non è abilitata. Abilitala nel gioco e riavvia WoW.',
-  [Phrase.KillVideoCreatorTooltip]: 'Crea un video da uno o più punti di vista.',
+  [Phrase.KillVideoCreatorTooltip]: 'Apri l\'editor video per questo pull.',
   [Phrase.KillVideoCreatorTitle]: 'Editor video',
   [Phrase.KillVideoSingleAudioTrackLabel]: 'Audio di un solo giocatore',
   [Phrase.KillVideoSingleAudioTrackTooltip]: 'Usa tutte le tracce audio di un solo giocatore per l\'intero video. Lascia disabilitato per cambiare l\'audio insieme al video.',

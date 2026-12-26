@@ -468,7 +468,7 @@ const GERMAN: Translations = {
   [Phrase.RecordedAt]: 'Aufgenommen am',
   [Phrase.EncodedWith]: 'Codiert mit',
   [Phrase.AdvancedCombatLoggingDisabledWarning]: 'Erweitertes Kampflog ist nicht aktiviert. Aktiviere es in WoW: System > Netzwerk > Erweitertes Kampflog. Hinweis: Schließe WoW nach dem Aktivieren vollständig - die Einstellung wird erst beim Beenden in die Config.wtf geschrieben.',
-  [Phrase.KillVideoCreatorTooltip]: 'Ein Video aus einer oder mehreren Perspektiven erstellen.',
+  [Phrase.KillVideoCreatorTooltip]: 'Den Video-Editor für diesen Pull öffnen.',
   [Phrase.KillVideoCreatorTitle]: 'Video-Editor',
   [Phrase.KillVideoSingleAudioTrackLabel]: 'Audio eines einzelnen Spielers',
   [Phrase.KillVideoSingleAudioTrackTooltip]: 'Alle Audiospuren eines einzelnen Spielers für das gesamte Video verwenden. Deaktiviert lassen, um das Audio zusammen mit dem Video zu wechseln.',

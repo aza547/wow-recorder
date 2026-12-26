@@ -467,7 +467,7 @@ const FRENCH: Translations = {
   [Phrase.RecordedAt]: 'Enregistré en',
   [Phrase.EncodedWith]: 'Encodé avec',
   [Phrase.AdvancedCombatLoggingDisabledWarning]: 'La journalisation avancée des combats n\'est pas activée. Activez-la en jeu et redémarrez WoW.',
-  [Phrase.KillVideoCreatorTooltip]: 'Créer une vidéo à partir d\'un ou plusieurs points de vue.',
+  [Phrase.KillVideoCreatorTooltip]: 'Ouvrir l\'éditeur vidéo pour ce pull.',
   [Phrase.KillVideoCreatorTitle]: 'Éditeur vidéo',
   [Phrase.KillVideoSingleAudioTrackLabel]: 'Audio d\'un seul joueur',
   [Phrase.KillVideoSingleAudioTrackTooltip]: 'Utiliser toutes les pistes audio d\'un seul joueur pour toute la vidéo. Laisser désactivé pour changer l\'audio avec la vidéo.',

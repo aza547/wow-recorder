@@ -468,7 +468,7 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.AdvancedCombatLoggingDisabledWarning]: '高级战斗日志未启用。请在魔兽世界中启用：系统 > 网络 > 高级战斗日志。注意：启用后需完全关闭魔兽世界 - 该设置仅在退出时写入 Config.wtf。',
   [Phrase.RecordedAt]: '录制时间',
   [Phrase.EncodedWith]: '编码器',
-  [Phrase.KillVideoCreatorTooltip]: '使用一个或多个视角创建视频。',
+  [Phrase.KillVideoCreatorTooltip]: '打开本次战斗的视频编辑器。',
   [Phrase.KillVideoCreatorTitle]: '视频编辑器',
   [Phrase.KillVideoSingleAudioTrackLabel]: '单一玩家音频',
   [Phrase.KillVideoSingleAudioTrackTooltip]: '整段视频使用一名玩家的所有音轨。禁用时，音频将随视频视角切换。',

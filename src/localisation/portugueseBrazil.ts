@@ -467,7 +467,7 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.RecordedAt]: 'Gravado em',
   [Phrase.EncodedWith]: 'Codificado com',
   [Phrase.AdvancedCombatLoggingDisabledWarning]: 'O Registro de Combate Avançado não está ativado. Ative-o no jogo e reinicie o WoW.',
-  [Phrase.KillVideoCreatorTooltip]: 'Criar um vídeo com um ou mais pontos de vista.',
+  [Phrase.KillVideoCreatorTooltip]: 'Abrir o editor de vídeo para este pull.',
   [Phrase.KillVideoCreatorTitle]: 'Editor de Vídeo',
   [Phrase.KillVideoSingleAudioTrackLabel]: 'Áudio de um Jogador',
   [Phrase.KillVideoSingleAudioTrackTooltip]: 'Usa todas as faixas de áudio de um jogador no vídeo inteiro. Deixe desativado para alternar o áudio junto com o vídeo.',

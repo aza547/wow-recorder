@@ -467,7 +467,7 @@ const RUSSIAN: Translations = {
   [Phrase.RecordedAt]: 'Записано',
   [Phrase.EncodedWith]: 'Кодировщик',
   [Phrase.AdvancedCombatLoggingDisabledWarning]: 'Расширенный журнал боя не включён. Включите его в игре и перезапустите WoW.',
-  [Phrase.KillVideoCreatorTooltip]: 'Создать видео из одного или нескольких ракурсов.',
+  [Phrase.KillVideoCreatorTooltip]: 'Открыть видеоредактор для этого пулла.',
   [Phrase.KillVideoCreatorTitle]: 'Видеоредактор',
   [Phrase.KillVideoSingleAudioTrackLabel]: 'Звук одного игрока',
   [Phrase.KillVideoSingleAudioTrackTooltip]: 'Использовать все звуковые дорожки одного игрока на протяжении всего видео. Оставьте выключенным, чтобы звук переключался вместе с видео.',

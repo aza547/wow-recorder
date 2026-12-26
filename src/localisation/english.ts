@@ -468,7 +468,7 @@ const ENGLISH: Translations = {
   [Phrase.RecordedAt]: 'Recorded at',
   [Phrase.EncodedWith]: 'Encoded with',
   [Phrase.AdvancedCombatLoggingDisabledWarning]: 'Advanced Combat Logging is not enabled. Enable it in-game and restart WoW.',
-  [Phrase.KillVideoCreatorTooltip]: 'Create a video from one or more viewpoints.',
+  [Phrase.KillVideoCreatorTooltip]: 'Open the video editor for this pull.',
   [Phrase.KillVideoCreatorTitle]: 'Video Editor',
   [Phrase.KillVideoSingleAudioTrackLabel]: 'Single Player Audio',
   [Phrase.KillVideoSingleAudioTrackTooltip]: 'Use all audio tracks from one player for the whole video. Leave disabled to switch audio with the video.',

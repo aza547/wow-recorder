@@ -468,7 +468,7 @@ const KOREAN: Translations = {
   [Phrase.RecordedAt]: '녹화 시간',
   [Phrase.EncodedWith]: '인코더',
   [Phrase.AdvancedCombatLoggingDisabledWarning]: '고급 전투 기록이 활성화되어 있지 않습니다. WoW에서 활성화하세요: 시스템 > 네트워크 > 고급 전투 기록. 참고: 활성화 후 WoW를 완전히 종료해야 합니다 - 설정은 종료 시에만 Config.wtf에 기록됩니다.',
-  [Phrase.KillVideoCreatorTooltip]: '하나 이상의 시점으로 비디오를 생성합니다.',
+  [Phrase.KillVideoCreatorTooltip]: '이 풀의 비디오 편집기를 엽니다.',
   [Phrase.KillVideoCreatorTitle]: '비디오 편집기',
   [Phrase.KillVideoSingleAudioTrackLabel]: '단일 플레이어 오디오',
   [Phrase.KillVideoSingleAudioTrackTooltip]: '전체 비디오에 한 플레이어의 모든 오디오 트랙을 사용합니다. 비활성화하면 비디오와 함께 오디오가 전환됩니다.',

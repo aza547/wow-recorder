@@ -63,7 +63,6 @@ import {
   levelSort,
   detailSort,
   clipActivitySort,
-  killVideoCreatorSort,
 } from './Sorting';
 import { getLocaleCategoryLabel } from 'localisation/translations';
 
@@ -194,7 +193,7 @@ const useVideoSelectionTable = (
         size: 50,
         minSize: 50,
         accessorFn: (v) => v,
-        sortFn: (a, b) => killVideoCreatorSort(a, b),
+        enableSorting: false,
         header: DetailsHeader,
         cell: (ctx) =>
           populateKillVideoCell(
