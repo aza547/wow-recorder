@@ -605,6 +605,7 @@ const FRENCH: Translations = {
   [Phrase.PerformanceMissedFramesDescription]: 'Images jamais rendues car le GPU était surchargé. Essayez de limiter les FPS en jeu.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Images ignorées',
   [Phrase.PerformanceSkippedFramesDescription]: 'Images rendues, mais non enregistrées dans la vidéo car l\'encodeur était surchargé. Essayez de réduire la qualité d\'enregistrement.',
+  [Phrase.PerformanceInactive]: 'Les statistiques de performance ne sont disponibles que pendant un enregistrement.',
 };
 
 export default FRENCH;

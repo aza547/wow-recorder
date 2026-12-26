@@ -4,13 +4,13 @@ import { AppState, RecorderPerformance } from 'main/types';
 import { Phrase } from 'localisation/phrases';
 import { getLocalePhrase } from 'localisation/translations';
 import Label from './components/Label/Label';
+import TextBanner from './components/TextBanner/TextBanner';
 import { Tooltip } from './components/Tooltip/Tooltip';
 import { cn } from './components/utils';
 import PerformanceGraph, { PerformanceGraphPoint } from './PerformanceGraph';
 
 const ipc = window.electron.ipcRenderer;
 const pollIntervalMs = 1000;
-const defaultHistorySeconds = 60;
 
 // Shortens large numbers, e.g. 31000 to 31K.
 const compactFormat = new Intl.NumberFormat('en', { notation: 'compact' });
@@ -67,7 +67,9 @@ const getPercentage = (value: number, total: number) =>
 const PerformancePanel = (props: IProps) => {
   const { appState } = props;
   const { language } = appState;
-  const [latest, setLatest] = useState<RecorderPerformance | null>(null);
+
+  // Undefined until the first poll, and null if the recorder isn't running.
+  const [latest, setLatest] = useState<RecorderPerformance | null>();
 
   useEffect(() => {
     let mounted = true;
@@ -86,57 +88,50 @@ const PerformancePanel = (props: IProps) => {
     };
   }, []);
 
-  const samples = latest?.history ?? [];
+  if (latest === undefined) {
+    return <></>;
+  }
 
-  const getFpsStat = (): Stat => {
-    const stat: Stat = {
-      label: Phrase.PerformanceFpsLabel,
-      description: Phrase.PerformanceFpsDescription,
-      value: '-',
-      detail: '',
-      severity: 'ok',
-      history: samples.map((s) => ({
-        secondsAgo: s.secondsAgo,
-        value: s.activeFps / s.targetFps,
-        text: `${s.activeFps.toFixed(0)} fps`,
-      })),
-      axisMax: '',
-    };
+  if (latest === null) {
+    return (
+      <TextBanner>
+        {getLocalePhrase(language, Phrase.PerformanceInactive)}
+      </TextBanner>
+    );
+  }
 
-    if (latest) {
-      stat.value = latest.activeFps.toFixed(0);
-      stat.detail = `/ ${latest.targetFps} fps`;
-      stat.axisMax = `${latest.targetFps} fps`;
-      stat.severity = getFpsSeverity(latest.activeFps, latest.targetFps);
-    }
+  const samples = latest.history;
 
-    return stat;
-  };
+  const getFpsStat = (): Stat => ({
+    label: Phrase.PerformanceFpsLabel,
+    description: Phrase.PerformanceFpsDescription,
+    value: latest.activeFps.toFixed(0),
+    detail: `/ ${latest.targetFps} fps`,
+    severity: getFpsSeverity(latest.activeFps, latest.targetFps),
+    history: samples.map((s) => ({
+      secondsAgo: s.secondsAgo,
+      value: s.activeFps / s.targetFps,
+      text: `${s.activeFps.toFixed(0)} fps`,
+    })),
+    axisMax: `${latest.targetFps} fps`,
+  });
 
   const getRenderTimeStat = (): Stat => {
-    const stat: Stat = {
+    const available = 1000 / latest.targetFps;
+
+    return {
       label: Phrase.PerformanceRenderTimeLabel,
       description: Phrase.PerformanceRenderTimeDescription,
-      value: '-',
-      detail: '',
-      severity: 'ok',
+      value: latest.renderTimeMs.toFixed(1),
+      detail: `/ ${available.toFixed(1)} ms`,
+      severity: getRenderTimeSeverity(latest.renderTimeMs, available),
       history: samples.map((s) => ({
         secondsAgo: s.secondsAgo,
         value: (s.renderTimeMs * s.targetFps) / 1000,
         text: `${s.renderTimeMs.toFixed(1)} ms`,
       })),
-      axisMax: '',
+      axisMax: `${available.toFixed(1)} ms`,
     };
-
-    if (latest) {
-      const available = 1000 / latest.targetFps;
-      stat.value = latest.renderTimeMs.toFixed(1);
-      stat.detail = `/ ${available.toFixed(1)} ms`;
-      stat.axisMax = `${available.toFixed(1)} ms`;
-      stat.severity = getRenderTimeSeverity(latest.renderTimeMs, available);
-    }
-
-    return stat;
   };
 
   const getLostFramesStat = (
@@ -146,40 +141,24 @@ const PerformancePanel = (props: IProps) => {
     percentageKey: 'missedPercentage' | 'skippedPercentage',
     averageKey: 'averageMissedPercentage' | 'averageSkippedPercentage',
   ): Stat => {
-    const stat: Stat = {
+    const lost = latest.frames[lostKey];
+    const total = latest.frames[totalKey];
+
+    return {
       ...base,
-      value: '-',
-      detail: '',
-      severity: 'ok',
-      history: [],
+      value: `${lost}`,
+      detail: `/ ${compactFormat.format(total)}`,
+      severity: getLostFramesSeverity(getPercentage(lost, total)),
+      history: samples.map((s) => ({
+        secondsAgo: s.secondsAgo,
+        value: s[percentageKey] / maxLostFramesPercentage,
+        text: `${s[percentageKey].toFixed(1)}%`,
+      })),
       axisMax: `${maxLostFramesPercentage}%`,
-    };
-
-    if (latest?.frames) {
-      const lost = latest.frames[lostKey];
-      const total = latest.frames[totalKey];
-      const percentage = getPercentage(lost, total);
-      stat.value = `${lost}`;
-      stat.detail = `/ ${compactFormat.format(total)}`;
-      stat.severity = getLostFramesSeverity(percentage);
-
-      stat.history = samples.flatMap((s) => {
-        const lostPercentage = s[percentageKey];
-        if (lostPercentage === null) return [];
-
-        return {
-          secondsAgo: s.secondsAgo,
-          value: lostPercentage / maxLostFramesPercentage,
-          text: `${lostPercentage.toFixed(1)}%`,
-        };
-      });
-
       // The value can cover far longer than the graph, which can hide a recent
       // problem. So judge the graph on what it displays.
-      stat.historySeverity = getLostFramesSeverity(latest[averageKey]);
-    }
-
-    return stat;
+      historySeverity: getLostFramesSeverity(latest[averageKey]),
+    };
   };
 
   const renderStat = (stat: Stat) => {
@@ -220,7 +199,7 @@ const PerformancePanel = (props: IProps) => {
           >
             <PerformanceGraph
               points={history}
-              seconds={latest?.historySeconds ?? defaultHistorySeconds}
+              seconds={latest.historySeconds}
               max={axisMax}
             />
           </div>

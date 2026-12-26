@@ -605,6 +605,7 @@ const RUSSIAN: Translations = {
   [Phrase.PerformanceMissedFramesDescription]: 'Кадры, которые не были отрисованы из-за перегрузки видеокарты. Попробуйте ограничить FPS в игре.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Пропущенные кадры',
   [Phrase.PerformanceSkippedFramesDescription]: 'Кадры, которые были отрисованы, но не сохранены в видео из-за перегрузки кодера. Попробуйте снизить качество записи.',
+  [Phrase.PerformanceInactive]: 'Статистика производительности доступна только во время записи.',
 };
 
 export default RUSSIAN;

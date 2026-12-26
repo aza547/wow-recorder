@@ -606,6 +606,7 @@ const GERMAN: Translations = {
   [Phrase.PerformanceMissedFramesDescription]: 'Bilder, die nie gerendert wurden, weil die GPU überlastet war. Begrenze die FPS im Spiel.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Übersprungene Bilder',
   [Phrase.PerformanceSkippedFramesDescription]: 'Bilder, die gerendert, aber nicht im Video gespeichert wurden, weil der Encoder überlastet war. Verringere die Aufnahmequalität.',
+  [Phrase.PerformanceInactive]: 'Leistungsdaten sind nur verfügbar, wenn eine Aufnahme aktiv ist.',
 };
 
 export default GERMAN;

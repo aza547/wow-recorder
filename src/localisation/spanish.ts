@@ -605,6 +605,7 @@ const SPANISH: Translations = {
   [Phrase.PerformanceMissedFramesDescription]: 'Fotogramas que nunca se renderizaron porque la GPU estaba sobrecargada. Prueba a limitar los FPS del juego.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Fotogramas omitidos',
   [Phrase.PerformanceSkippedFramesDescription]: 'Fotogramas que se renderizaron, pero no se guardaron en el vídeo porque el codificador estaba sobrecargado. Prueba a reducir la calidad de grabación.',
+  [Phrase.PerformanceInactive]: 'Las estadísticas de rendimiento solo están disponibles cuando hay una grabación activa.',
 };
 
 export default SPANISH;

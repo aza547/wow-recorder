@@ -2125,7 +2125,7 @@ export default class Recorder extends EventEmitter {
     this.performanceOutputStart = null;
     this.performanceRecordingStart = null;
     this.performanceLastSample = null;
-    this.trimPerformanceHistory();
+    this.performanceHistory = [];
   }
 
   /**
@@ -2148,22 +2148,23 @@ export default class Recorder extends EventEmitter {
   }
 
   /**
-   * Get the current performance and the history. Returns null if OBS
-   * isn't initialized.
+   * Get the current performance and the history. Returns null if there is no
+   * output, as OBS still renders the preview then but nothing is recorded.
    */
   private getPerformance(): RecorderPerformance | null {
-    if (!this.obsInitialized) {
+    const start = this.performanceRecordingStart ?? this.performanceOutputStart;
+
+    if (!this.obsInitialized || !start) {
       return null;
     }
 
     const stats = noobs.GetPerformanceStats();
-    const start = this.performanceRecordingStart ?? this.performanceOutputStart;
 
     return {
       activeFps: stats.activeFps,
       targetFps: stats.targetFps,
       renderTimeMs: stats.averageFrameTimeMs,
-      frames: start && Recorder.getFrameCounts(start, stats),
+      frames: Recorder.getFrameCounts(start, stats),
       historySeconds: this.getPerformanceHistorySeconds(),
       history: this.getPerformanceDisplayHistory(),
       averageMissedPercentage: Recorder.getAverage(
@@ -2176,19 +2177,18 @@ export default class Recorder extends EventEmitter {
   }
 
   /**
-   * Take a sample of the current performance and add it to the history.
+   * Take a sample of the current performance and add it to the history. No-op
+   * if there is no output.
    */
   private samplePerformance() {
-    if (!this.obsInitialized) {
+    if (!this.obsInitialized || !this.performanceLastSample) {
       return;
     }
 
     const stats = noobs.GetPerformanceStats();
     const time = performance.now(); // Unaffected by system clock changes.
 
-    const frames =
-      this.performanceLastSample &&
-      Recorder.getFrameCounts(this.performanceLastSample, stats);
+    const frames = Recorder.getFrameCounts(this.performanceLastSample, stats);
 
     this.performanceHistory.push({
       time,
@@ -2196,16 +2196,11 @@ export default class Recorder extends EventEmitter {
       activeFps: stats.activeFps,
       targetFps: stats.targetFps,
       renderTimeMs: stats.averageFrameTimeMs,
-      missedPercentage:
-        frames && Recorder.getPercentage(frames.missed, frames.rendered),
-      skippedPercentage:
-        frames && Recorder.getPercentage(frames.skipped, frames.encoded),
+      missedPercentage: Recorder.getPercentage(frames.missed, frames.rendered),
+      skippedPercentage: Recorder.getPercentage(frames.skipped, frames.encoded),
     });
 
-    if (this.performanceOutputStart) {
-      this.performanceLastSample = stats;
-    }
-
+    this.performanceLastSample = stats;
     this.trimPerformanceHistory();
   }
 
@@ -2281,17 +2276,14 @@ export default class Recorder extends EventEmitter {
     a: PerformanceSample,
     b: PerformanceSample,
   ): PerformanceSample {
-    const max = (x: number | null, y: number | null) =>
-      x === null || y === null ? (x ?? y) : Math.max(x, y);
-
     return {
       time: b.time,
       stats: b.stats,
       activeFps: Math.min(a.activeFps, b.activeFps),
       targetFps: b.targetFps,
       renderTimeMs: Math.max(a.renderTimeMs, b.renderTimeMs),
-      missedPercentage: max(a.missedPercentage, b.missedPercentage),
-      skippedPercentage: max(a.skippedPercentage, b.skippedPercentage),
+      missedPercentage: Math.max(a.missedPercentage, b.missedPercentage),
+      skippedPercentage: Math.max(a.skippedPercentage, b.skippedPercentage),
     };
   }
 
@@ -2314,9 +2306,8 @@ export default class Recorder extends EventEmitter {
     return total > 0 ? (100 * value) / total : 0;
   }
 
-  private static getAverage(values: (number | null)[]) {
-    const valid = values.filter((v) => v !== null);
-    if (valid.length < 1) return 0;
-    return valid.reduce((sum, v) => sum + v, 0) / valid.length;
+  private static getAverage(values: number[]) {
+    if (values.length < 1) return 0;
+    return values.reduce((sum, v) => sum + v, 0) / values.length;
   }
 }

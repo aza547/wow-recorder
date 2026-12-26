@@ -606,6 +606,7 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.PerformanceMissedFramesDescription]: '因 GPU 过载而从未渲染的帧。请尝试限制游戏内 FPS。',
   [Phrase.PerformanceSkippedFramesLabel]: '跳过帧',
   [Phrase.PerformanceSkippedFramesDescription]: '已渲染但因编码器过载而未保存到视频中的帧。请尝试降低录制质量。',
+  [Phrase.PerformanceInactive]: '只有在录制进行时才能查看性能统计。',
 };
 
 export default CHINESE_SIMPLIFIED;

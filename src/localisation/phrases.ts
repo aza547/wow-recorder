@@ -603,6 +603,7 @@ enum Phrase {
   PerformanceMissedFramesDescription,
   PerformanceSkippedFramesLabel,
   PerformanceSkippedFramesDescription,
+  PerformanceInactive,
 }
 
 enum Language {

@@ -605,6 +605,7 @@ const ITALIAN: Translations = {
   [Phrase.PerformanceMissedFramesDescription]: 'Fotogrammi mai renderizzati perché la GPU era sovraccarica. Prova a limitare gli FPS in gioco.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Fotogrammi saltati',
   [Phrase.PerformanceSkippedFramesDescription]: 'Fotogrammi renderizzati, ma non salvati nel video perché l\'encoder era sovraccarico. Prova a ridurre la qualità di registrazione.',
+  [Phrase.PerformanceInactive]: 'Le statistiche sulle prestazioni sono disponibili solo quando è attiva una registrazione.',
 };
 
 export default ITALIAN;

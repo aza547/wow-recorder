@@ -605,6 +605,7 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.PerformanceMissedFramesDescription]: 'Quadros que nunca foram renderizados porque a GPU estava sobrecarregada. Tente limitar o FPS no jogo.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Quadros ignorados',
   [Phrase.PerformanceSkippedFramesDescription]: 'Quadros que foram renderizados, mas não salvos no vídeo porque o codificador estava sobrecarregado. Tente reduzir a qualidade de gravação.',
+  [Phrase.PerformanceInactive]: 'As estatísticas de desempenho só estão disponíveis quando há uma gravação ativa.',
 };
 
 export default PORTUGUESE_BRAZIL;

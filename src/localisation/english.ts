@@ -606,6 +606,7 @@ const ENGLISH: Translations = {
   [Phrase.PerformanceMissedFramesDescription]: 'Frames that were never drawn because the GPU was overloaded. Try limiting your in-game FPS.',
   [Phrase.PerformanceSkippedFramesLabel]: 'Skipped Frames',
   [Phrase.PerformanceSkippedFramesDescription]: 'Frames that were drawn, but not saved to the video because the encoder was overloaded. Try lowering the recording quality.',
+  [Phrase.PerformanceInactive]: 'Performance statistics are only available while recording is active.',
 };
 
 export default ENGLISH;

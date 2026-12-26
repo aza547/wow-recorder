@@ -606,6 +606,7 @@ const KOREAN: Translations = {
   [Phrase.PerformanceMissedFramesDescription]: 'GPU 과부하로 아예 렌더링되지 못한 프레임입니다. 게임 내 FPS를 제한해 보세요.',
   [Phrase.PerformanceSkippedFramesLabel]: '건너뛴 프레임',
   [Phrase.PerformanceSkippedFramesDescription]: '렌더링은 되었지만 인코더 과부하로 영상에 저장되지 못한 프레임입니다. 녹화 품질을 낮춰 보세요.',
+  [Phrase.PerformanceInactive]: '녹화가 활성화되어 있을 때만 성능 통계를 확인할 수 있습니다.',
 };
 
 export default KOREAN;

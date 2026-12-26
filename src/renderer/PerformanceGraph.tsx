@@ -42,6 +42,16 @@ const getPlottedValue = ({ value }: Partial<PerformanceGraphPoint>) => {
 // Recharts doesn't draw the axes if there isn't any data.
 const emptyData = [{ secondsAgo: 0 }];
 
+/**
+ * There is only one point when the recorder has just started. That would be
+ * drawn as a dot at the end of the graph, so stretch it to a flat line.
+ */
+const getData = (points: PerformanceGraphPoint[], seconds: number) => {
+  if (points.length < 1) return emptyData;
+  if (points.length > 1) return points;
+  return [{ ...points[0], secondsAgo: seconds }, points[0]];
+};
+
 const formatTime = (secondsAgo: number) =>
   `${secondsAgo > 0 ? '-' : ''}${secToMmSs(secondsAgo)}`;
 
@@ -51,7 +61,7 @@ const formatTime = (secondsAgo: number) =>
 const PerformanceGraph = ({ points, seconds, max }: IProps) => (
   <ResponsiveContainer width="100%" height={height}>
     <AreaChart
-      data={points.length > 0 ? points : emptyData}
+      data={getData(points, seconds)}
       margin={margin}
       accessibilityLayer={false}
     >
