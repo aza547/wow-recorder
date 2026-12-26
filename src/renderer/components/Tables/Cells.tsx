@@ -339,7 +339,7 @@ export const populateViewpointCell = (
           key={player._GUID}
           component="img"
           src={specIcon}
-          className="bg-background-higher"
+          className="bg-background-higher shrink-0"
           sx={{
             display: 'flex',
             height: '25px',

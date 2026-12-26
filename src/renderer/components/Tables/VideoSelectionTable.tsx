@@ -2,6 +2,7 @@ import { AppState, RendererVideo } from 'main/types';
 
 import {
   Cell,
+  Column,
   flexRender,
   Header,
   Row,
@@ -34,6 +35,34 @@ interface IProps {
   persistentProgressRef: RefObject<number>;
   dialogOpen: boolean;
 }
+
+type VideoColumn = Column<typeof stockFeatures, RendererVideo, unknown>;
+
+/**
+ * Columns with a minSize matching their size hold buttons, so stay at exactly
+ * that size.
+ */
+const isRigidColumn = (column: VideoColumn) => {
+  const { size, minSize } = column.columnDef;
+  return size !== undefined && minSize === size;
+};
+
+/**
+ * Get the CSS width of each column. Rigid columns take their size in pixels,
+ * and the rest share the remaining width in proportion to their sizes. The
+ * browser takes the rigid columns out of the percentages, so the table never
+ * overflows horizontally.
+ */
+const getColumnWidths = (columns: VideoColumn[]) => {
+  const total = columns
+    .filter((column) => !isRigidColumn(column))
+    .reduce((sum, column) => sum + column.getSize(), 0);
+
+  return columns.map((column) => {
+    const size = column.getSize();
+    return isRigidColumn(column) ? size : `${(100 * size) / total}%`;
+  });
+};
 
 /**
  * Table component for displaying available videos. Includes category appropriate
@@ -279,13 +308,8 @@ const VideoSelectionTable = (props: IProps) => {
       tooltip = getLocalePhrase(language, Phrase.ClickToSelectAll);
     }
 
-    const width =
-      header.column.getSize() === Number.MAX_SAFE_INTEGER
-        ? 'auto'
-        : header.column.getSize();
-
     return (
-      <th key={header.id} colSpan={header.colSpan} style={{ width }}>
+      <th key={header.id} colSpan={header.colSpan}>
         <div
           className="flex flex-row p-2 items-center cursor-pointer select-none"
           onClick={header.column.getToggleSortingHandler()}
@@ -293,11 +317,28 @@ const VideoSelectionTable = (props: IProps) => {
         >
           {flexRender(header.column.columnDef.header, header.getContext())}
           {{
-            asc: <ArrowUp />,
-            desc: <ArrowDown />,
+            asc: <ArrowUp className="shrink-0" />,
+            desc: <ArrowDown className="shrink-0" />,
           }[header.column.getIsSorted() as string] ?? null}
         </div>
       </th>
+    );
+  };
+
+  /**
+   * Render the column widths. The table layout is fixed so these apply to
+   * every row.
+   */
+  const renderColGroup = () => {
+    const columns = table.getVisibleLeafColumns();
+    const widths = getColumnWidths(columns);
+
+    return (
+      <colgroup>
+        {columns.map((column, i) => (
+          <col key={column.id} style={{ width: widths[i] }} />
+        ))}
+      </colgroup>
     );
   };
 
@@ -321,13 +362,10 @@ const VideoSelectionTable = (props: IProps) => {
   const renderBaseCell = (
     cell: Cell<typeof stockFeatures, RendererVideo, unknown>,
   ) => {
-    const width =
-      cell.column.getSize() === Number.MAX_SAFE_INTEGER
-        ? 'auto'
-        : cell.column.getSize();
+    const className = isRigidColumn(cell.column) ? 'px-2' : 'px-2 truncate';
 
     return (
-      <td className="px-2" key={cell.id} style={{ width }}>
+      <td className={className} key={cell.id}>
         {flexRender(cell.column.columnDef.cell, cell.getContext())}
       </td>
     );
@@ -462,6 +500,7 @@ const VideoSelectionTable = (props: IProps) => {
       <ScrollArea withScrollIndicators={false} className="h-full w-full">
         <div className="pb-2 px-4">
           <table className="table-fixed w-full">
+            {renderColGroup()}
             {renderTableHeader()}
             {renderTableBody()}
           </table>

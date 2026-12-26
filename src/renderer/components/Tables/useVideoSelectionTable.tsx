@@ -123,7 +123,8 @@ const useVideoSelectionTable = (
     [
       {
         id: 'Details',
-        size: 80,
+        size: 90,
+        minSize: 90,
         accessorFn: (v) => v,
         sortFn: (a, b) => detailSort(a, b),
         header: DetailsHeader,
@@ -147,6 +148,7 @@ const useVideoSelectionTable = (
       },
       {
         id: 'Result',
+        size: 130,
         accessorFn: (v) => v,
         sortFn: (a, b) => resultSort(a, b, language),
         header: () => ResultHeader(language),
@@ -160,11 +162,13 @@ const useVideoSelectionTable = (
       },
       {
         id: 'Difficulty',
+        size: 140,
         accessorFn: (v) => getInstanceDifficultyText(v, language),
         header: () => DifficultyHeader(language),
       },
       {
         id: 'Duration',
+        size: 130,
         accessorFn: (v) => v,
         sortFn: durationSort,
         header: () => DurationHeader(language),
@@ -172,13 +176,14 @@ const useVideoSelectionTable = (
       },
       {
         id: 'Date',
+        size: 140,
         accessorFn: (v) => videoToDate(v),
         header: () => DateHeader(language),
         cell: populateDateCell,
       },
       {
         id: 'Viewpoints',
-        size: 180,
+        size: 190,
         accessorFn: (v) => v,
         header: () => ViewpointsHeader(language),
         cell: (v) => populateViewpointCell(v, language),
@@ -187,6 +192,7 @@ const useVideoSelectionTable = (
       {
         id: 'Kill Video Creator',
         size: 50,
+        minSize: 50,
         accessorFn: (v) => v,
         sortFn: (a, b) => killVideoCreatorSort(a, b),
         header: DetailsHeader,
@@ -211,7 +217,8 @@ const useVideoSelectionTable = (
   >[] = [
     {
       id: 'Details',
-      size: 80,
+      size: 90,
+      minSize: 90,
       accessorFn: (v) => v,
       sortFn: (a, b) => detailSort(a, b),
       header: DetailsHeader,
@@ -235,6 +242,7 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Result',
+      size: 130,
       accessorFn: (v) => v,
       sortFn: (a, b) => resultSort(a, b, language),
       header: () => ResultHeader(language),
@@ -242,6 +250,7 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Duration',
+      size: 130,
       accessorFn: (v) => v,
       sortFn: durationSort,
       header: () => DurationHeader(language),
@@ -249,13 +258,14 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Date',
+      size: 140,
       accessorFn: (v) => videoToDate(v),
       header: () => DateHeader(language),
       cell: populateDateCell,
     },
     {
       id: 'Viewpoints',
-      size: 180,
+      size: 190,
       accessorFn: (v) => v,
       header: () => ViewpointsHeader(language),
       cell: (v) => populateViewpointCell(v, language),
@@ -274,7 +284,8 @@ const useVideoSelectionTable = (
   >[] = [
     {
       id: 'Details',
-      size: 80,
+      size: 90,
+      minSize: 90,
       accessorFn: (v) => v,
       sortFn: (a, b) => detailSort(a, b),
       header: DetailsHeader,
@@ -298,6 +309,7 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Result',
+      size: 130,
       accessorFn: (v) => v,
       sortFn: (a, b) => resultSort(a, b, language),
       header: () => ResultHeader(language),
@@ -305,6 +317,7 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Level',
+      size: 140,
       accessorFn: (v) => v,
       sortFn: levelSort,
       header: () => LevelHeader(language),
@@ -312,6 +325,7 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Affixes',
+      size: 140,
       accessorFn: (v) => v,
       sortFn: levelSort,
       header: () => AffixesHeader(),
@@ -319,6 +333,7 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Duration',
+      size: 130,
       accessorFn: (v) => v,
       sortFn: durationSort,
       header: () => DurationHeader(language),
@@ -326,13 +341,14 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Date',
+      size: 140,
       accessorFn: (v) => videoToDate(v),
       header: () => DateHeader(language),
       cell: populateDateCell,
     },
     {
       id: 'Viewpoints',
-      size: 180,
+      size: 190,
       accessorFn: (v) => v,
       header: () => ViewpointsHeader(language),
       cell: (v) => populateViewpointCell(v, language),
@@ -351,7 +367,8 @@ const useVideoSelectionTable = (
   >[] = [
     {
       id: 'Details',
-      size: 80,
+      size: 90,
+      minSize: 90,
       accessorFn: (v) => v,
       sortFn: (a, b) => detailSort(a, b),
       header: DetailsHeader,
@@ -375,6 +392,7 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Result',
+      size: 130,
       accessorFn: (v) => v,
       sortFn: (a, b) => resultSort(a, b, language),
       header: () => ResultHeader(language),
@@ -382,6 +400,7 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Duration',
+      size: 130,
       accessorFn: (v) => v,
       sortFn: durationSort,
       header: () => DurationHeader(language),
@@ -389,13 +408,14 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Date',
+      size: 140,
       accessorFn: (v) => videoToDate(v),
       header: () => DateHeader(language),
       cell: populateDateCell,
     },
     {
       id: 'Viewpoints',
-      size: 180,
+      size: 190,
       accessorFn: (v) => v,
       header: () => ViewpointsHeader(language),
       cell: (v) => populateViewpointCell(v, language),
@@ -414,7 +434,8 @@ const useVideoSelectionTable = (
   >[] = [
     {
       id: 'Details',
-      size: 80,
+      size: 90,
+      minSize: 90,
       accessorFn: (v) => v,
       sortFn: (a, b) => detailSort(a, b),
       header: DetailsHeader,
@@ -431,6 +452,7 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Type',
+      size: 160,
       accessorKey: 'parentCategory',
       header: () => TypeHeader(language),
       cell: (info) => {
@@ -440,6 +462,7 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Activity',
+      size: 300,
       accessorFn: (v) => v,
       sortFn: (a, b) => clipActivitySort(a, b, language),
       header: () => ActivityHeader(language),
@@ -447,6 +470,7 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Duration',
+      size: 130,
       accessorFn: (v) => v,
       sortFn: durationSort,
       header: () => DurationHeader(language),
@@ -454,13 +478,14 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Date',
+      size: 160,
       accessorFn: (v) => videoToDate(v),
       header: () => ClippedAtHeader(language),
       cell: populateDateCell,
     },
     {
       id: 'Viewpoints',
-      size: 180,
+      size: 190,
       accessorFn: (v) => v,
       header: () => ViewpointsHeader(language),
       cell: (v) => populateViewpointCell(v, language),
@@ -469,6 +494,7 @@ const useVideoSelectionTable = (
     {
       id: 'Source',
       size: 50,
+      minSize: 50,
       accessorFn: (v) => v,
       enableSorting: false,
       header: DetailsHeader,
@@ -484,7 +510,8 @@ const useVideoSelectionTable = (
   >[] = [
     {
       id: 'Details',
-      size: 80,
+      size: 90,
+      minSize: 90,
       accessorFn: (v) => v,
       sortFn: (a, b) => detailSort(a, b),
       header: DetailsHeader,
@@ -501,12 +528,14 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Type',
+      size: 160,
       accessorFn: (v) => v,
       header: () => TypeHeader(language),
       cell: 'Manual',
     },
     {
       id: 'Duration',
+      size: 130,
       accessorFn: (v) => v,
       sortFn: durationSort,
       header: () => DurationHeader(language),
@@ -514,6 +543,7 @@ const useVideoSelectionTable = (
     },
     {
       id: 'Date',
+      size: 140,
       accessorFn: (v) => videoToDate(v),
       header: () => DateHeader(language),
       cell: populateDateCell,
@@ -565,9 +595,6 @@ const useVideoSelectionTable = (
     onRowSelectionChange: setRowSelection,
     onPaginationChange: setPagination,
     autoResetPageIndex: false,
-    // This is a workaround for tanstack defaulting to 150px.
-    // Also see the VideoSelectionTable component where we react to this.
-    defaultColumn: { size: Number.MAX_SAFE_INTEGER },
   });
 
   useEffect(() => {
