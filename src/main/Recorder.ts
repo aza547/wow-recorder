@@ -2090,20 +2090,18 @@ export default class Recorder extends EventEmitter {
 
     return sizeMb;
   }
-
   /**
-   * Call when OBS starts writing to the replay buffer.
+   * Marks the output (as in the replay buffer) performance as started, allowing
+   * subsequent performance tracking by calculating deltas.
    */
   private startOutputPerformance() {
     this.performanceOutputStart = noobs.GetPerformanceStats();
     this.performanceLastSample = this.performanceOutputStart;
     this.performanceHistory = [];
   }
-
   /**
-   * Call when the replay buffer is converted to a recording. The offset is how
-   * many seconds of the replay buffer are used. Anything before that isn't in
-   * the recording, so is dropped.
+   * Marks the recording performance as started, allowing subsequent performance
+   * tracking by calculating the deltas.
    */
   private startRecordingPerformance(offset: number) {
     const start = performance.now() - offset * 1000;
@@ -2121,7 +2119,7 @@ export default class Recorder extends EventEmitter {
   }
 
   /**
-   * Call when OBS has stopped, regardless of if there was a recording.
+   * Stops tracking output performance and clears related state.
    */
   private stopOutputPerformance() {
     this.performanceOutputStart = null;
