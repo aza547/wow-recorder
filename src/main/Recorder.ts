@@ -39,6 +39,8 @@ import {
   VideoSourceName,
   SceneItem,
   FileSortDirection,
+  RecorderPerformance,
+  RecorderPerformanceSample,
 } from './types';
 import ConfigService from '../config/ConfigService';
 import { defaultAudioTrack } from './constants';
@@ -50,6 +52,7 @@ import {
 } from '../utils/configUtils';
 import noobs, {
   ObsData,
+  PerformanceStats,
   SceneItemPosition,
   Signal,
   SourceDimensions,
@@ -58,7 +61,6 @@ import { getNativeWindowHandle, send } from './main';
 import { ipcMain } from 'electron';
 import Poller from 'utils/Poller';
 import AsyncQueue from 'utils/AsyncQueue';
-import PerformanceMonitor from './PerformanceMonitor';
 import assert from 'assert';
 import { isHighRes } from 'renderer/rendererutils';
 import { parseResolution } from 'utils/resolution';
@@ -67,6 +69,17 @@ import { configSchema } from 'config/configSchema';
 const moov = Buffer.from('moov');
 const moof = Buffer.from('moof');
 const mdat = Buffer.from('mdat');
+
+const performanceSampleIntervalMs = 1000;
+
+// The most samples to send to the UI. A long recording has far more than can
+// be sensibly drawn.
+const performanceMaxDisplaySamples = 120;
+
+type PerformanceSample = Omit<RecorderPerformanceSample, 'secondsAgo'> & {
+  time: number;
+  stats: PerformanceStats;
+};
 
 /**
  * Class for handing the interface between Warcraft Recorder and OBS.
@@ -257,9 +270,31 @@ export default class Recorder extends EventEmitter {
   }, 1000);
 
   /**
-   * Monitors if OBS is keeping up.
+   * The configured length of the replay buffer.
    */
-  private performanceMonitor = new PerformanceMonitor();
+  private replayBufferSeconds = 60;
+
+  /**
+   * Samples how well OBS is keeping up, for display in the UI.
+   */
+  private performanceTimer = setInterval(
+    () => this.samplePerformance(),
+    performanceSampleIntervalMs,
+  );
+
+  /**
+   * One sample per second, oldest first. This covers the replay buffer, or if
+   * there is a recording in progress, everything in that recording.
+   */
+  private performanceHistory: PerformanceSample[] = [];
+
+  /**
+   * The frame counts from OBS are cumulative, so these are the baselines we
+   * compare to. They are null if there is no output or recording.
+   */
+  private performanceOutputStart: PerformanceStats | null = null;
+  private performanceRecordingStart: PerformanceStats | null = null;
+  private performanceLastSample: PerformanceStats | null = null;
 
   /**
    * The last file output by OBS.
@@ -507,7 +542,7 @@ export default class Recorder extends EventEmitter {
     });
 
     ipcMain.handle('getPerformance', () => {
-      return this.performanceMonitor.getPerformance();
+      return this.getPerformance();
     });
 
     ipcMain.on('setOpenInstantReplayFile', (_event, value: string | null) => {
@@ -664,7 +699,8 @@ export default class Recorder extends EventEmitter {
     // also it's been 1024MB for years so keep that if defaults not changed.
     const replayBufferMaxSizeMb = replayBufferSeconds > 60 ? 1024 * 10 : 1024;
     noobs.SetBuffering(true, replayBufferSeconds, replayBufferMaxSizeMb);
-    this.performanceMonitor.setBufferSeconds(replayBufferSeconds);
+    this.replayBufferSeconds = replayBufferSeconds;
+    this.trimPerformanceHistory();
 
     const { canvasHeight, canvasWidth } = canvas;
     const changedResolution = canvasHeight !== height || canvasWidth !== width;
@@ -1014,7 +1050,7 @@ export default class Recorder extends EventEmitter {
     console.info('[Recorder] OBS shutting down');
     clearInterval(this.instantReplayTimer);
     clearInterval(this.replayBufferTimer);
-    this.performanceMonitor.stop();
+    clearInterval(this.performanceTimer);
 
     if (!this.obsInitialized) {
       console.info('[Recorder] OBS not initialized so not attempting shutdown');
@@ -1146,7 +1182,7 @@ export default class Recorder extends EventEmitter {
     // Clear any stale converted signals so waitForConvert only sees ours.
     this.convertQueue.empty();
     noobs.StartRecording(rounded);
-    this.performanceMonitor.onRecordingStart();
+    this.startRecordingPerformance(rounded);
   }
 
   /**
@@ -1166,7 +1202,7 @@ export default class Recorder extends EventEmitter {
       return;
     }
 
-    this.performanceMonitor.logRecording();
+    this.logRecordingPerformance();
     this.stopQueue.empty();
     noobs.StopRecording();
     const wrote = this.stopQueue.shift();
@@ -1278,7 +1314,6 @@ export default class Recorder extends EventEmitter {
     );
 
     this.obsInitialized = true;
-    this.performanceMonitor.start();
     console.info('[Recorder] OBS initialized successfully');
   }
 
@@ -1310,7 +1345,7 @@ export default class Recorder extends EventEmitter {
       case EOBSOutputSignal.Start:
         this.startQueue.push(signal);
         this.obsState = ERecordingState.Recording;
-        this.performanceMonitor.onOutputStart();
+        this.startOutputPerformance();
         this.currentFile = null;
         this.instantReplayFile = null;
         this.emit('state-change');
@@ -1320,7 +1355,7 @@ export default class Recorder extends EventEmitter {
       case EOBSOutputSignal.Deactivate:
         this.stopQueue.push(signal);
         this.obsState = ERecordingState.None;
-        this.performanceMonitor.onOutputStop();
+        this.stopOutputPerformance();
         this.currentFile = null;
         this.instantReplayFile = null;
         this.emit('state-change');
@@ -2054,5 +2089,236 @@ export default class Recorder extends EventEmitter {
     }
 
     return sizeMb;
+  }
+
+  /**
+   * Call when OBS starts writing to the replay buffer.
+   */
+  private startOutputPerformance() {
+    this.performanceOutputStart = noobs.GetPerformanceStats();
+    this.performanceLastSample = this.performanceOutputStart;
+    this.performanceHistory = [];
+  }
+
+  /**
+   * Call when the replay buffer is converted to a recording. The offset is how
+   * many seconds of the replay buffer are used. Anything before that isn't in
+   * the recording, so is dropped.
+   */
+  private startRecordingPerformance(offset: number) {
+    const start = performance.now() - offset * 1000;
+    const unused = this.performanceHistory.filter((s) => s.time <= start);
+
+    // If all of the replay buffer is used, count from when the output started.
+    this.performanceRecordingStart =
+      unused.at(-1)?.stats ??
+      this.performanceOutputStart ??
+      noobs.GetPerformanceStats();
+
+    this.performanceHistory = this.performanceHistory.filter(
+      (s) => s.time > start,
+    );
+  }
+
+  /**
+   * Call when OBS has stopped, regardless of if there was a recording.
+   */
+  private stopOutputPerformance() {
+    this.performanceOutputStart = null;
+    this.performanceRecordingStart = null;
+    this.performanceLastSample = null;
+    this.trimPerformanceHistory();
+  }
+
+  /**
+   * Log how many frames were lost during a recording, to help diagnose reports
+   * of choppy videos. No-op if there is no recording in progress.
+   */
+  private logRecordingPerformance() {
+    if (!this.performanceRecordingStart) {
+      return;
+    }
+
+    const stats = noobs.GetPerformanceStats();
+
+    console.info('[Recorder] Recording performance:', {
+      ...Recorder.getFrameCounts(this.performanceRecordingStart, stats),
+      targetFps: stats.targetFps,
+      activeFps: stats.activeFps,
+      renderTimeMs: stats.averageFrameTimeMs,
+    });
+  }
+
+  /**
+   * Get the current performance and the history. Returns null if OBS
+   * isn't initialized.
+   */
+  private getPerformance(): RecorderPerformance | null {
+    if (!this.obsInitialized) {
+      return null;
+    }
+
+    const stats = noobs.GetPerformanceStats();
+    const start = this.performanceRecordingStart ?? this.performanceOutputStart;
+
+    return {
+      activeFps: stats.activeFps,
+      targetFps: stats.targetFps,
+      renderTimeMs: stats.averageFrameTimeMs,
+      frames: start && Recorder.getFrameCounts(start, stats),
+      historySeconds: this.getPerformanceHistorySeconds(),
+      history: this.getPerformanceDisplayHistory(),
+      averageMissedPercentage: Recorder.getAverage(
+        this.performanceHistory.map((s) => s.missedPercentage),
+      ),
+      averageSkippedPercentage: Recorder.getAverage(
+        this.performanceHistory.map((s) => s.skippedPercentage),
+      ),
+    };
+  }
+
+  /**
+   * Take a sample of the current performance and add it to the history.
+   */
+  private samplePerformance() {
+    if (!this.obsInitialized) {
+      return;
+    }
+
+    const stats = noobs.GetPerformanceStats();
+    const time = performance.now(); // Unaffected by system clock changes.
+
+    const frames =
+      this.performanceLastSample &&
+      Recorder.getFrameCounts(this.performanceLastSample, stats);
+
+    this.performanceHistory.push({
+      time,
+      stats,
+      activeFps: stats.activeFps,
+      targetFps: stats.targetFps,
+      renderTimeMs: stats.averageFrameTimeMs,
+      missedPercentage:
+        frames && Recorder.getPercentage(frames.missed, frames.rendered),
+      skippedPercentage:
+        frames && Recorder.getPercentage(frames.skipped, frames.encoded),
+    });
+
+    if (this.performanceOutputStart) {
+      this.performanceLastSample = stats;
+    }
+
+    this.trimPerformanceHistory();
+  }
+
+  /**
+   * Drop anything that is no longer in the replay buffer. No-op if there is a
+   * recording in progress, as then the history covers all of it.
+   */
+  private trimPerformanceHistory() {
+    if (this.performanceRecordingStart) {
+      return;
+    }
+
+    // Allow half a sample extra, as the samples aren't exactly a second apart.
+    // Otherwise the period covered flickers when the replay buffer is full.
+    const maxAgeMs =
+      this.replayBufferSeconds * 1000 + performanceSampleIntervalMs / 2;
+    const oldest = performance.now() - maxAgeMs;
+    this.performanceHistory = this.performanceHistory.filter(
+      (s) => s.time >= oldest,
+    );
+  }
+
+  /**
+   * Get the period of time the history covers. This grows as the replay buffer
+   * fills up, or for as long as a recording lasts.
+   */
+  private getPerformanceHistorySeconds() {
+    const first = this.performanceHistory.at(0)?.time ?? 0;
+    const last = this.performanceHistory.at(-1)?.time ?? 0;
+    return Math.max(1, Math.round((last - first) / 1000));
+  }
+
+  /**
+   * Get the history, reduced to a number of samples that can be sensibly
+   * drawn. Each covers an equal period of time and has the worst values from
+   * it, so that brief problems aren't hidden.
+   */
+  private getPerformanceDisplayHistory(): RecorderPerformanceSample[] {
+    const now = this.performanceHistory.at(-1)?.time ?? 0;
+    const seconds =
+      this.getPerformanceHistorySeconds() / performanceMaxDisplaySamples;
+    const groupMs = Math.ceil(seconds) * 1000;
+
+    // Group on the absolute time, so that samples don't move between groups
+    // as time passes. That would make the graph flicker.
+    const groups = new Map<number, PerformanceSample>();
+
+    this.performanceHistory.forEach((sample) => {
+      const key =
+        groupMs > performanceSampleIntervalMs
+          ? Math.floor(sample.time / groupMs)
+          : sample.time;
+
+      const group = groups.get(key);
+
+      groups.set(
+        key,
+        group ? Recorder.getWorstPerformance(group, sample) : sample,
+      );
+    });
+
+    return Array.from(groups.values()).map((sample) => ({
+      secondsAgo: Math.round((now - sample.time) / 1000),
+      activeFps: sample.activeFps,
+      targetFps: sample.targetFps,
+      renderTimeMs: sample.renderTimeMs,
+      missedPercentage: sample.missedPercentage,
+      skippedPercentage: sample.skippedPercentage,
+    }));
+  }
+
+  private static getWorstPerformance(
+    a: PerformanceSample,
+    b: PerformanceSample,
+  ): PerformanceSample {
+    const max = (x: number | null, y: number | null) =>
+      x === null || y === null ? (x ?? y) : Math.max(x, y);
+
+    return {
+      time: b.time,
+      stats: b.stats,
+      activeFps: Math.min(a.activeFps, b.activeFps),
+      targetFps: b.targetFps,
+      renderTimeMs: Math.max(a.renderTimeMs, b.renderTimeMs),
+      missedPercentage: max(a.missedPercentage, b.missedPercentage),
+      skippedPercentage: max(a.skippedPercentage, b.skippedPercentage),
+    };
+  }
+
+  /**
+   * Get the frame counts for the period between two sets of OBS stats.
+   */
+  private static getFrameCounts(
+    start: PerformanceStats,
+    end: PerformanceStats,
+  ) {
+    return {
+      rendered: end.renderedFrames - start.renderedFrames,
+      missed: end.laggedFrames - start.laggedFrames,
+      encoded: end.encodedFrames - start.encodedFrames,
+      skipped: end.skippedFrames - start.skippedFrames,
+    };
+  }
+
+  private static getPercentage(value: number, total: number) {
+    return total > 0 ? (100 * value) / total : 0;
+  }
+
+  private static getAverage(values: (number | null)[]) {
+    const valid = values.filter((v) => v !== null);
+    if (valid.length < 1) return 0;
+    return valid.reduce((sum, v) => sum + v, 0) / valid.length;
   }
 }

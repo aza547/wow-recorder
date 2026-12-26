@@ -747,9 +747,6 @@ type InstantReplayState = {
   open: InstantReplayData | null;
 };
 
-/**
- * How well the recorder is keeping up, for display in the UI.
- */
 type RecorderPerformance = {
   activeFps: number;
   targetFps: number;
@@ -765,14 +762,11 @@ type RecorderPerformance = {
   } | null;
 
   historySeconds: number; // The period of time the history covers.
-  history: RecorderPerformanceSample[]; // Oldest first.
+  history: Array<RecorderPerformanceSample>; // Oldest first.
   averageMissedPercentage: number; // Averages over the history.
   averageSkippedPercentage: number;
 };
 
-/**
- * The worst performance seen in a short period of time.
- */
 type RecorderPerformanceSample = {
   secondsAgo: number;
   activeFps: number;
