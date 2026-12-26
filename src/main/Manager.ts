@@ -890,8 +890,8 @@ export default class Manager {
           `${width}x${height} at ${fps} fps`,
         );
 
-        if (segments.length < 2) {
-          console.warn('[Manager] Too few videos for kill video');
+        if (segments.length < 1) {
+          console.warn('[Manager] No videos for kill video');
           return;
         }
 

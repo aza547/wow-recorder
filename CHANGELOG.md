@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Keep the playhead within the selected region when clipping.
 - Select a longer clip by default when clipping videos of 10 minutes or more.
+- Allow the video editor to be used with a single viewpoint, e.g. to add music to it.
 ### Added
 - [Issue 956](https://github.com/aza547/wow-recorder/issues/956) - Add a reminder to update and review settings when a new season starts.
 - [Issue 781](https://github.com/aza547/wow-recorder/issues/781) - Allow a custom canvas resolution to be set.

@@ -21,7 +21,6 @@ import {
   getActivityName,
   getEncounterName,
   isManualUtil,
-  getKillVideoSources,
 } from 'renderer/rendererutils';
 import { Box } from '@mui/material';
 import { affixImages, classImages, specImages } from 'renderer/images';
@@ -39,7 +38,6 @@ import {
 } from 'lucide-react';
 import { Dispatch, ReactNode, SetStateAction } from 'react';
 import { dungeonAffixesById } from 'main/constants';
-import wcrIcon from '../../../../assets/icon/small-icon.png';
 import LockButton from './LockButton';
 import TagButton from './TagButton';
 import MultiLockButton from './MultiLockButton';
@@ -196,26 +194,16 @@ export const populateKillVideoCell = (
   setKillVideoDialogVideoTargetId: Dispatch<SetStateAction<string | null>>,
 ) => {
   const video = ctx.getValue() as RendererVideo;
-  const sources = getKillVideoSources([video, ...video.multiPov]);
-  const disabled = sources.length < 2;
-
-  let tooltip = getLocalePhrase(language, Phrase.KillVideoCreatorTooltip);
-
-  if (disabled) {
-    tooltip = getLocalePhrase(
-      language,
-      Phrase.KillVideoCreatorTooltipNotEnoughPov,
-    );
-  }
 
   return (
     <Box className="inline-flex">
-      <Tooltip content={tooltip}>
-        <span className={disabled ? 'cursor-not-allowed' : undefined}>
+      <Tooltip
+        content={getLocalePhrase(language, Phrase.KillVideoCreatorTooltip)}
+      >
+        <span>
           <Button
             variant="ghost"
             size="xs"
-            disabled={disabled}
             onClick={(event) => {
               stopPropagation(event);
               setKillVideoDialogVideoTargetId(video.uniqueId);
@@ -327,9 +315,9 @@ export const populateViewpointCell = (
   }
 
   if (playerName === 'WCR Multipov Name') {
-    playerName = 'Multi-viewpoint';
+    playerName = 'Multi Viewpoint';
     playerClassColor = '#bb4420';
-    specIcon = wcrIcon;
+    specIcon = specImages[0];
   }
 
   const renderSpecAndName = () => {
