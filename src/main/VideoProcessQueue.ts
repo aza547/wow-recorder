@@ -754,6 +754,7 @@ export default class VideoProcessQueue {
   ) {
     console.info('[VideoProcessQueue] Finished processing video', item.source);
     send('updateSaveStatus', SaveStatus.NotSaving);
+    Recorder.getInstance().clearInstantReplay(item.source);
     DiskClient.getInstance().refreshStatus();
     await DiskClient.getInstance().refreshVideos();
 
