@@ -53,6 +53,7 @@ export default class PerformanceMonitor {
 
   public setBufferSeconds(seconds: number) {
     this.bufferSeconds = seconds;
+    this.trimHistory();
   }
 
   /**
@@ -80,6 +81,7 @@ export default class PerformanceMonitor {
     this.outputStart = null;
     this.recordingStart = null;
     this.lastSample = null;
+    this.trimHistory();
   }
 
   /**
@@ -131,7 +133,7 @@ export default class PerformanceMonitor {
 
   private sample() {
     const stats = noobs.GetPerformanceStats();
-    const time = Date.now();
+    const time = performance.now(); // Unaffected by system clock changes.
 
     const frames =
       this.lastSample &&
@@ -154,22 +156,30 @@ export default class PerformanceMonitor {
       this.lastSample = stats;
     }
 
-    if (!this.recordingStart) {
-      // Drop anything that is no longer in the replay buffer.
-      const oldest = time - this.bufferSeconds * 1000;
-      this.history = this.history.filter((s) => s.time >= oldest);
-    }
+    this.trimHistory();
   }
 
   /**
-   * Get the period of time the history covers. For the replay buffer that is
-   * its full length, even if it's yet to fill up.
+   * Drop anything that is no longer in the replay buffer. No-op if there is a
+   * recording in progress, as then the history covers all of it.
    */
-  private getHistorySeconds() {
-    if (!this.recordingStart) {
-      return this.bufferSeconds;
+  private trimHistory() {
+    if (this.recordingStart) {
+      return;
     }
 
+    // Allow half a sample extra, as the samples aren't exactly a second apart.
+    // Otherwise the period covered flickers when the replay buffer is full.
+    const maxAgeMs = this.bufferSeconds * 1000 + this.sampleIntervalMs / 2;
+    const oldest = performance.now() - maxAgeMs;
+    this.history = this.history.filter((s) => s.time >= oldest);
+  }
+
+  /**
+   * Get the period of time the history covers. This grows as the replay buffer
+   * fills up, or for as long as a recording lasts.
+   */
+  private getHistorySeconds() {
     const first = this.history.at(0)?.time ?? 0;
     const last = this.history.at(-1)?.time ?? 0;
     return Math.max(1, Math.round((last - first) / 1000));
