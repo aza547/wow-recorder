@@ -594,6 +594,15 @@ enum Phrase {
   CustomResolutionRange,
   ResolutionWidth,
   ResolutionHeight,
+  PerformanceHeading,
+  PerformanceFpsLabel,
+  PerformanceFpsDescription,
+  PerformanceRenderTimeLabel,
+  PerformanceRenderTimeDescription,
+  PerformanceMissedFramesLabel,
+  PerformanceMissedFramesDescription,
+  PerformanceSkippedFramesLabel,
+  PerformanceSkippedFramesDescription,
 }
 
 enum Language {

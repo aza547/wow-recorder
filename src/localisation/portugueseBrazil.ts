@@ -596,6 +596,15 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.CustomResolutionRange]: 'Intervalo compatível',
   [Phrase.ResolutionWidth]: 'Largura',
   [Phrase.ResolutionHeight]: 'Altura',
+  [Phrase.PerformanceHeading]: 'Desempenho',
+  [Phrase.PerformanceFpsLabel]: 'Meta de FPS',
+  [Phrase.PerformanceFpsDescription]: 'A taxa de quadros gravada, comparada à sua configuração de FPS.',
+  [Phrase.PerformanceRenderTimeLabel]: 'Tempo de renderização por quadro',
+  [Phrase.PerformanceRenderTimeDescription]: 'Quanto tempo cada quadro leva para renderizar, comparado ao tempo disponível.',
+  [Phrase.PerformanceMissedFramesLabel]: 'Quadros perdidos',
+  [Phrase.PerformanceMissedFramesDescription]: 'Quadros que nunca foram renderizados porque a GPU estava sobrecarregada. Tente limitar o FPS no jogo.',
+  [Phrase.PerformanceSkippedFramesLabel]: 'Quadros ignorados',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Quadros que foram renderizados, mas não salvos no vídeo porque o codificador estava sobrecarregado. Tente reduzir a qualidade de gravação.',
 };
 
 export default PORTUGUESE_BRAZIL;

@@ -250,7 +250,7 @@ export const configSchema = {
     description: Phrase.ObsFPSDescription,
     type: 'integer',
     default: 60,
-    minimum: 15,
+    minimum: 10,
     maximum: 60,
   },
   obsForceMono: {
