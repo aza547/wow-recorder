@@ -4,6 +4,7 @@ import {
   AudioSourceType,
   KillVideoAudio,
   KillVideoSegment,
+  RecorderPerformance,
   RendererVideo,
   SceneItem,
 } from 'main/types';
@@ -62,6 +63,8 @@ declare global {
             cropBottom: number;
           },
         ): void;
+
+        getPerformanceHistory(): Promise<RecorderPerformance[]>;
 
         audioSettingsOpen(): Promise<void>;
         audioSettingsClosed(): Promise<void>;

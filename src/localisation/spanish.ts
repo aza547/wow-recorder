@@ -596,6 +596,15 @@ const SPANISH: Translations = {
   [Phrase.CustomResolutionRange]: 'Rango admitido',
   [Phrase.ResolutionWidth]: 'Ancho',
   [Phrase.ResolutionHeight]: 'Alto',
+  [Phrase.PerformanceHeading]: 'Rendimiento',
+  [Phrase.PerformanceFpsLabel]: 'FPS objetivo',
+  [Phrase.PerformanceFpsDescription]: 'La tasa de fotogramas que el grabador alcanza actualmente y aquella para la que está configurado.',
+  [Phrase.PerformanceRenderTimeLabel]: 'Tiempo de renderizado por fotograma',
+  [Phrase.PerformanceRenderTimeDescription]: 'El tiempo medio que se tarda en renderizar un fotograma y el tiempo disponible por fotograma a la tasa configurada.',
+  [Phrase.PerformanceMissedFramesLabel]: 'Fotogramas perdidos',
+  [Phrase.PerformanceMissedFramesDescription]: 'Fotogramas perdidos porque la GPU estaba demasiado ocupada para renderizarlos, desde el último inicio del grabador. Si el valor es alto, prueba a limitar los fotogramas en el juego, o a reducir los FPS de grabación o la resolución del lienzo.',
+  [Phrase.PerformanceSkippedFramesLabel]: 'Fotogramas omitidos',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Fotogramas omitidos porque el codificador de vídeo no podía seguir el ritmo, desde el último inicio del grabador. Si el valor es alto, prueba un codificador por hardware, o reduce la calidad, los FPS o la resolución del lienzo.',
 };
 
 export default SPANISH;

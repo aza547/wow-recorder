@@ -597,6 +597,15 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.CustomResolutionRange]: '支持范围',
   [Phrase.ResolutionWidth]: '宽度',
   [Phrase.ResolutionHeight]: '高度',
+  [Phrase.PerformanceHeading]: '性能',
+  [Phrase.PerformanceFpsLabel]: '目标帧率 (FPS)',
+  [Phrase.PerformanceFpsDescription]: '录制器当前达到的帧率，以及所配置的帧率。',
+  [Phrase.PerformanceRenderTimeLabel]: '每帧渲染时间',
+  [Phrase.PerformanceRenderTimeDescription]: '渲染一帧所需的平均时间，以及在所配置帧率下每帧可用的时间。',
+  [Phrase.PerformanceMissedFramesLabel]: '丢失帧',
+  [Phrase.PerformanceMissedFramesDescription]: '自录制器上次启动以来，因 GPU 过于繁忙而未能渲染的帧。如果该值较高，请尝试限制游戏内帧率，或降低录制 FPS 或画布分辨率。',
+  [Phrase.PerformanceSkippedFramesLabel]: '跳过帧',
+  [Phrase.PerformanceSkippedFramesDescription]: '自录制器上次启动以来，因视频编码器跟不上而跳过的帧。如果该值较高，请尝试使用硬件编码器，或降低录制质量、FPS 或画布分辨率。',
 };
 
 export default CHINESE_SIMPLIFIED;

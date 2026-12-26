@@ -597,6 +597,15 @@ const ENGLISH: Translations = {
   [Phrase.CustomResolutionRange]: 'Supported range',
   [Phrase.ResolutionWidth]: 'Width',
   [Phrase.ResolutionHeight]: 'Height',
+  [Phrase.PerformanceHeading]: 'Performance',
+  [Phrase.PerformanceFpsLabel]: 'FPS Target',
+  [Phrase.PerformanceFpsDescription]: 'The frame rate the recorder is currently achieving, and the frame rate it is configured for.',
+  [Phrase.PerformanceRenderTimeLabel]: 'Render Time Per Frame',
+  [Phrase.PerformanceRenderTimeDescription]: 'The average time taken to render a frame, and the time available for each frame at the configured frame rate.',
+  [Phrase.PerformanceMissedFramesLabel]: 'Missed Frames',
+  [Phrase.PerformanceMissedFramesDescription]: 'Frames missed because the GPU was too busy to render them, since the recorder last started. If this is high, try limiting the frame rate in game, or lowering the recording FPS or canvas resolution.',
+  [Phrase.PerformanceSkippedFramesLabel]: 'Skipped Frames',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Frames skipped because the video encoder could not keep up, since the recorder last started. If this is high, try a hardware encoder, or lowering the recording quality, FPS or canvas resolution.',
 };
 
 export default ENGLISH;

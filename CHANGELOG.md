@@ -11,9 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - [Issue 956](https://github.com/aza547/wow-recorder/issues/956) - Add a reminder to update and review settings when a new season starts.
 - [Issue 781](https://github.com/aza547/wow-recorder/issues/781) - Allow a custom canvas resolution to be set.
+- [Issue 763](https://github.com/aza547/wow-recorder/issues/763) - Add a performance tab to the scene editor, and log how many frames were lost in each recording.
 ### Fixed
 - Fix the clip handles swapping with the playhead when dragged past it.
 - Fix the clipping hotkey not selecting a clip around the current position.
+- Fix videos being recorded at 60 FPS when 10 FPS is selected.
 
 ## [7.16.2] - 2026-12-22
 ### Changed

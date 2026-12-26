@@ -747,6 +747,23 @@ type InstantReplayState = {
   open: InstantReplayData | null;
 };
 
+/**
+ * How well the recorder is keeping up, for display in the UI.
+ */
+type RecorderPerformance = {
+  activeFps: number;
+  targetFps: number;
+  renderTimeMs: number; // Average time to render a frame.
+
+  // Counts since the recorder last started, null if it isn't running.
+  frames: {
+    rendered: number; // Includes missed frames.
+    missed: number; // Not rendered in time, i.e. GPU overload.
+    encoded: number; // Includes skipped frames.
+    skipped: number; // Not encoded in time, i.e. encoder overload.
+  } | null;
+};
+
 enum DialogType {
   NONE,
   LOCK,
@@ -757,6 +774,7 @@ enum DialogType {
 
 export {
   RecStatus,
+  RecorderPerformance,
   SaveStatus,
   UnitFlags,
   PlayerDeathType,

@@ -596,6 +596,15 @@ const ITALIAN: Translations = {
   [Phrase.CustomResolutionRange]: 'Intervallo supportato',
   [Phrase.ResolutionWidth]: 'Larghezza',
   [Phrase.ResolutionHeight]: 'Altezza',
+  [Phrase.PerformanceHeading]: 'Prestazioni',
+  [Phrase.PerformanceFpsLabel]: 'FPS obiettivo',
+  [Phrase.PerformanceFpsDescription]: 'La frequenza dei fotogrammi attualmente raggiunta dal registratore e quella per cui è configurato.',
+  [Phrase.PerformanceRenderTimeLabel]: 'Tempo di rendering per fotogramma',
+  [Phrase.PerformanceRenderTimeDescription]: 'Il tempo medio necessario per il rendering di un fotogramma e il tempo disponibile per ogni fotogramma alla frequenza configurata.',
+  [Phrase.PerformanceMissedFramesLabel]: 'Fotogrammi persi',
+  [Phrase.PerformanceMissedFramesDescription]: 'Fotogrammi persi perché la GPU era troppo occupata per renderizzarli, dall\'ultimo avvio del registratore. Se il valore è alto, prova a limitare la frequenza dei fotogrammi in gioco, o a ridurre gli FPS di registrazione o la risoluzione del canvas.',
+  [Phrase.PerformanceSkippedFramesLabel]: 'Fotogrammi saltati',
+  [Phrase.PerformanceSkippedFramesDescription]: 'Fotogrammi saltati perché l\'encoder video non riusciva a stare al passo, dall\'ultimo avvio del registratore. Se il valore è alto, prova un encoder hardware, o riduci la qualità, gli FPS o la risoluzione del canvas.',
 };
 
 export default ITALIAN;
