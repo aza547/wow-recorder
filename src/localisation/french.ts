@@ -591,6 +591,11 @@ const FRENCH: Translations = {
   [Phrase.NewSeasonTitle]: 'Nouvelle saison',
   [Phrase.NewSeasonText]: 'Une nouvelle saison de World of Warcraft a commencé. Vérifiez que vos paramètres de niveau de clé minimum et de difficulté de raid minimale vous conviennent toujours.',
   [Phrase.NewSeasonUpdateWarning]: 'Vous n’utilisez pas la dernière version de Warcraft Recorder. Mettez-la à jour pour que la nouvelle saison soit enregistrée correctement.',
+  [Phrase.CustomResolutionLabel]: 'Résolution personnalisée',
+  [Phrase.CustomResolutionDescription]: 'Définir une résolution personnalisée au lieu d’en choisir une dans la liste.',
+  [Phrase.CustomResolutionRange]: 'Plage prise en charge',
+  [Phrase.ResolutionWidth]: 'Largeur',
+  [Phrase.ResolutionHeight]: 'Hauteur',
 };
 
 export default FRENCH;

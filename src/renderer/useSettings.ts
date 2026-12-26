@@ -49,6 +49,8 @@ export const getSettings = (): ConfigurationSchema => {
     recordSoloShuffle: getConfigValue<boolean>('recordSoloShuffle'),
     recordBattlegrounds: getConfigValue<boolean>('recordBattlegrounds'),
     obsOutputResolution: getConfigValue<string>('obsOutputResolution'),
+    customResolution: getConfigValue<boolean>('customResolution'),
+    customOutputResolution: getConfigValue<string>('customOutputResolution'),
     obsFPS: getConfigValue<number>('obsFPS'),
     obsForceMono: getConfigValue<boolean>('obsForceMono'),
     obsQuality: getConfigValue<string>('obsQuality'),

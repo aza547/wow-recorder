@@ -589,6 +589,11 @@ enum Phrase {
   NewSeasonTitle,
   NewSeasonText,
   NewSeasonUpdateWarning,
+  CustomResolutionLabel,
+  CustomResolutionDescription,
+  CustomResolutionRange,
+  ResolutionWidth,
+  ResolutionHeight,
 }
 
 enum Language {

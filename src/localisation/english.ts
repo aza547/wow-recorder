@@ -592,6 +592,11 @@ const ENGLISH: Translations = {
   [Phrase.NewSeasonTitle]: 'New Season',
   [Phrase.NewSeasonText]: 'Good luck out there! Before you dive in, check that your minimum keystone level and minimum raid difficulty settings are still right for you.',
   [Phrase.NewSeasonUpdateWarning]: 'You are not on the latest version of Warcraft Recorder. Update to make sure the new season is recorded correctly.',
+  [Phrase.CustomResolutionLabel]: 'Custom Resolution',
+  [Phrase.CustomResolutionDescription]: 'Set a custom canvas resolution instead of choosing one from the list.',
+  [Phrase.CustomResolutionRange]: 'Supported range',
+  [Phrase.ResolutionWidth]: 'Width',
+  [Phrase.ResolutionHeight]: 'Height',
 };
 
 export default ENGLISH;

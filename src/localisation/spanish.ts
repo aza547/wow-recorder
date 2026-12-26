@@ -591,6 +591,11 @@ const SPANISH: Translations = {
   [Phrase.NewSeasonTitle]: 'Nueva temporada',
   [Phrase.NewSeasonText]: 'Ha comenzado una nueva temporada de World of Warcraft. Comprueba que tus ajustes de nivel mínimo de piedra angular y dificultad mínima de banda sigan siendo adecuados.',
   [Phrase.NewSeasonUpdateWarning]: 'No tienes la última versión de Warcraft Recorder. Actualiza para que la nueva temporada se grabe correctamente.',
+  [Phrase.CustomResolutionLabel]: 'Resolución personalizada',
+  [Phrase.CustomResolutionDescription]: 'Establece una resolución personalizada en lugar de elegir una de la lista.',
+  [Phrase.CustomResolutionRange]: 'Rango admitido',
+  [Phrase.ResolutionWidth]: 'Ancho',
+  [Phrase.ResolutionHeight]: 'Alto',
 };
 
 export default SPANISH;

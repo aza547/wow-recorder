@@ -592,6 +592,11 @@ const KOREAN: Translations = {
   [Phrase.NewSeasonTitle]: '새 시즌',
   [Phrase.NewSeasonText]: '새로운 월드 오브 워크래프트 시즌이 시작되었습니다. 최소 쐐기돌 단수와 최소 레이드 난이도 설정이 여전히 적절한지 확인하세요.',
   [Phrase.NewSeasonUpdateWarning]: '최신 버전의 Warcraft Recorder를 사용하고 있지 않습니다. 새 시즌이 올바르게 녹화되도록 업데이트하세요.',
+  [Phrase.CustomResolutionLabel]: '사용자 지정 해상도',
+  [Phrase.CustomResolutionDescription]: '목록에서 선택하는 대신 사용자 지정 해상도를 설정합니다.',
+  [Phrase.CustomResolutionRange]: '지원 범위',
+  [Phrase.ResolutionWidth]: '너비',
+  [Phrase.ResolutionHeight]: '높이',
 };
 
 export default KOREAN;

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Select a longer clip by default when clipping videos of 10 minutes or more.
 ### Added
 - [Issue 956](https://github.com/aza547/wow-recorder/issues/956) - Add a reminder to update and review settings when a new season starts.
+- [Issue 781](https://github.com/aza547/wow-recorder/issues/781) - Allow a custom canvas resolution to be set.
 ### Fixed
 - Fix the clip handles swapping with the playhead when dragged past it.
 - Fix the clipping hotkey not selecting a clip around the current position.

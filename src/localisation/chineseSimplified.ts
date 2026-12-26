@@ -592,6 +592,11 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.NewSeasonTitle]: '新赛季',
   [Phrase.NewSeasonText]: '《魔兽世界》新赛季已开始。请检查您的最低钥石等级和最低团队副本难度设置是否仍然合适。',
   [Phrase.NewSeasonUpdateWarning]: '您使用的不是最新版本的 Warcraft Recorder。请更新以确保正确录制新赛季。',
+  [Phrase.CustomResolutionLabel]: '自定义分辨率',
+  [Phrase.CustomResolutionDescription]: '设置自定义分辨率，而不是从列表中选择。',
+  [Phrase.CustomResolutionRange]: '支持范围',
+  [Phrase.ResolutionWidth]: '宽度',
+  [Phrase.ResolutionHeight]: '高度',
 };
 
 export default CHINESE_SIMPLIFIED;

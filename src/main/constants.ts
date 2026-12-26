@@ -9,7 +9,8 @@ import {
 } from './types';
 
 /**
- * The set of resolutions we allow users to select.
+ * The preset resolutions we offer. Users can also set a custom resolution for
+ * recording, so do not assume the configured resolution is one of these.
  */
 const obsResolutions = {
   '1024x768': { width: 1024, height: 768 },

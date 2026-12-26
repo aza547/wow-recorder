@@ -21,6 +21,8 @@ export type ConfigurationSchema = {
   startUp: boolean;
   startMinimized: boolean;
   obsOutputResolution: string;
+  customResolution: boolean;
+  customOutputResolution: string;
   obsFPS: number;
   obsForceMono: boolean;
   obsQuality: string;
@@ -231,6 +233,16 @@ export const configSchema = {
   },
   obsOutputResolution: {
     description: Phrase.ObsOutputResolutionDescription,
+    type: 'string',
+    default: '1920x1080',
+  },
+  customResolution: {
+    description: Phrase.CustomResolutionDescription,
+    type: 'boolean',
+    default: false,
+  },
+  customOutputResolution: {
+    description: Phrase.CustomResolutionDescription,
     type: 'string',
     default: '1920x1080',
   },

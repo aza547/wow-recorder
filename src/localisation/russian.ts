@@ -591,6 +591,11 @@ const RUSSIAN: Translations = {
   [Phrase.NewSeasonTitle]: 'Новый сезон',
   [Phrase.NewSeasonText]: 'Начался новый сезон World of Warcraft. Проверьте, подходят ли вам текущие настройки минимального уровня ключа и минимальной сложности рейда.',
   [Phrase.NewSeasonUpdateWarning]: 'У вас не последняя версия Warcraft Recorder. Обновите приложение, чтобы новый сезон записывался правильно.',
+  [Phrase.CustomResolutionLabel]: 'Своё разрешение',
+  [Phrase.CustomResolutionDescription]: 'Задать своё разрешение вместо выбора из списка.',
+  [Phrase.CustomResolutionRange]: 'Поддерживаемый диапазон',
+  [Phrase.ResolutionWidth]: 'Ширина',
+  [Phrase.ResolutionHeight]: 'Высота',
 };
 
 export default RUSSIAN;

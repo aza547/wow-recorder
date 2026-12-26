@@ -592,6 +592,11 @@ const GERMAN: Translations = {
   [Phrase.NewSeasonTitle]: 'Neue Saison',
   [Phrase.NewSeasonText]: 'Eine neue World of Warcraft-Saison hat begonnen. Prüfe, ob deine Einstellungen für die Mindeste Schlüsselsteinstufe und die Mindeste Schlachtzug Schwierigkeitsstufe noch passen.',
   [Phrase.NewSeasonUpdateWarning]: 'Du verwendest nicht die neueste Version von Warcraft Recorder. Aktualisiere, damit die neue Saison korrekt aufgezeichnet wird.',
+  [Phrase.CustomResolutionLabel]: 'Benutzerdefinierte Auflösung',
+  [Phrase.CustomResolutionDescription]: 'Lege eine eigene Auflösung fest, statt eine aus der Liste zu wählen.',
+  [Phrase.CustomResolutionRange]: 'Unterstützter Bereich',
+  [Phrase.ResolutionWidth]: 'Breite',
+  [Phrase.ResolutionHeight]: 'Höhe',
 };
 
 export default GERMAN;

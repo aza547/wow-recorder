@@ -25,6 +25,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from './components/ToggleGroup/ToggleGroup';
+import Switch from './components/Switch/Switch';
 import { Tooltip } from './components/Tooltip/Tooltip';
 import {
   Select,
@@ -36,6 +37,8 @@ import {
 import TextBanner from './components/TextBanner/TextBanner';
 import { Phrase } from 'localisation/phrases';
 import { Button } from './components/Button/Button';
+import CustomResolutionInput from './CustomResolutionInput';
+import { getOutputResolution, resolutionRange } from 'utils/resolution';
 
 const ipc = window.electron.ipcRenderer;
 
@@ -65,7 +68,8 @@ const VideoBaseControls: FC<IProps> = (props: IProps) => {
     props;
   const { language } = appState;
   const initialRender = useRef(true);
-  const highRes = isHighRes(config.obsOutputResolution);
+  const outputResolution = getOutputResolution(config);
+  const highRes = isHighRes(outputResolution);
   const [encoders, setEncoders] = useState<Encoder[]>([]);
 
   // This is the current value the app was launched with.
@@ -100,7 +104,6 @@ const VideoBaseControls: FC<IProps> = (props: IProps) => {
     }
 
     setConfigValues({
-      obsOutputResolution: config.obsOutputResolution,
       obsFPS: config.obsFPS,
       obsQuality: config.obsQuality,
       obsRecEncoder: config.obsRecEncoder,
@@ -108,7 +111,7 @@ const VideoBaseControls: FC<IProps> = (props: IProps) => {
 
     ipc.reconfigureBase();
   }, [
-    config.obsOutputResolution,
+    outputResolution,
     config.obsFPS,
     config.obsQuality,
     config.obsRecEncoder,
@@ -121,25 +124,21 @@ const VideoBaseControls: FC<IProps> = (props: IProps) => {
     return isRecording || isOverrunning;
   };
 
-  const setCanvasResolution = (value: string) => {
-    const selectedhighRes = isHighRes(value);
+  const updateResolution = (changes: Partial<ConfigurationSchema>) => {
+    // Save now, as if this doesn't change the resolution in use then the
+    // effect above won't run, and there's no need to reconfigure.
+    setConfigValues(changes);
 
-    if (selectedhighRes) {
-      setConfig((prevState) => {
-        return {
-          ...prevState,
-          obsOutputResolution: value,
-          obsRecEncoder: ESupportedEncoders.OBS_X264,
-        };
-      });
-    } else {
-      setConfig((prevState) => {
-        return {
-          ...prevState,
-          obsOutputResolution: value,
-        };
-      });
-    }
+    setConfig((prevState) => {
+      const next = { ...prevState, ...changes };
+      const nextHighRes = isHighRes(getOutputResolution(next));
+
+      if (nextHighRes && !encoderFilter(next.obsRecEncoder, true)) {
+        next.obsRecEncoder = ESupportedEncoders.OBS_X264;
+      }
+
+      return next;
+    });
   };
 
   const getCanvasResolutionSelect = () => {
@@ -163,9 +162,11 @@ const VideoBaseControls: FC<IProps> = (props: IProps) => {
         </Label>
         <Select
           value={config.obsOutputResolution}
-          onValueChange={setCanvasResolution}
+          onValueChange={(value) =>
+            updateResolution({ obsOutputResolution: value })
+          }
           onOpenChange={(open) => setPreviewEnabled(!open)}
-          disabled={isComponentDisabled()}
+          disabled={config.customResolution}
         >
           <SelectTrigger className="w-full">
             <SelectValue
@@ -180,6 +181,53 @@ const VideoBaseControls: FC<IProps> = (props: IProps) => {
             ))}
           </SelectContent>
         </Select>
+      </div>
+    );
+  };
+
+  const getCustomResolutionControls = () => {
+    if (isComponentDisabled()) {
+      return <></>;
+    }
+
+    const description = getLocalePhrase(
+      language,
+      configSchema.customResolution.description,
+    );
+
+    const range = getLocalePhrase(language, Phrase.CustomResolutionRange);
+
+    return (
+      <div className="flex flex-col">
+        <Label htmlFor="customResolution" className="flex items-center">
+          {getLocalePhrase(language, Phrase.CustomResolutionLabel)}
+          <Tooltip
+            content={`${description}\n\n${range}: ${resolutionRange}`}
+            side="right"
+            className="whitespace-pre-line"
+          >
+            <Info size={20} className="inline-flex ml-2" />
+          </Tooltip>
+        </Label>
+        <div className="grid min-h-10 grid-cols-[auto_1fr] items-center gap-x-4">
+          <Switch
+            checked={config.customResolution}
+            id="customResolution"
+            name="customResolution"
+            onCheckedChange={(checked) =>
+              updateResolution({ customResolution: checked })
+            }
+          />
+          {config.customResolution && (
+            <CustomResolutionInput
+              language={language}
+              resolution={outputResolution}
+              onApply={(value) =>
+                updateResolution({ customOutputResolution: value })
+              }
+            />
+          )}
+        </div>
       </div>
     );
   };
@@ -426,9 +474,12 @@ const VideoBaseControls: FC<IProps> = (props: IProps) => {
       {getDisabledText()}
       <div className="flex items-center w-full gap-x-8">
         {getFPSToggle()}
-        {getCanvasResolutionSelect()}
         {getQualitySelect()}
         {getEncoderSelect()}
+      </div>
+      <div className="flex items-start w-full gap-x-8">
+        {getCanvasResolutionSelect()}
+        {getCustomResolutionControls()}
       </div>
       {getHardwareAccelerationWarning()}
     </div>

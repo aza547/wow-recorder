@@ -41,8 +41,9 @@ import {
   FileSortDirection,
 } from './types';
 import ConfigService from '../config/ConfigService';
-import { defaultAudioTrack, obsResolutions } from './constants';
+import { defaultAudioTrack } from './constants';
 import {
+  getConfiguredResolution,
   getObsAudioConfig,
   getObsVideoConfig,
   getOverlayConfig,
@@ -59,6 +60,7 @@ import Poller from 'utils/Poller';
 import AsyncQueue from 'utils/AsyncQueue';
 import assert from 'assert';
 import { isHighRes } from 'renderer/rendererutils';
+import { parseResolution } from 'utils/resolution';
 import { configSchema } from 'config/configSchema';
 
 const moov = Buffer.from('moov');
@@ -120,11 +122,9 @@ export default class Recorder extends EventEmitter {
   private findWindowAttemptLimit = 10;
 
   /**
-   * Resolution selected by the user in settings.
+   * Resolution selected by the user in settings, either a preset or custom.
    */
-  private resolution: keyof typeof obsResolutions = this.cfg.get<string>(
-    'obsOutputResolution',
-  ) as keyof typeof obsResolutions;
+  private resolution = getConfiguredResolution(this.cfg);
 
   /**
    * Active audio sources.
@@ -627,8 +627,18 @@ export default class Recorder extends EventEmitter {
       throw new Error('[Recorder] OBS must be offline to reconfigure base');
     }
 
-    this.resolution = obsOutputResolution as keyof typeof obsResolutions;
-    const { height, width } = obsResolutions[this.resolution];
+    this.resolution = obsOutputResolution;
+    let dimensions = parseResolution(this.resolution);
+
+    if (!dimensions) {
+      // The UI prevents this, but the config file can be edited by hand.
+      console.warn('[Recorder] Invalid resolution', this.resolution);
+      this.resolution = configSchema.obsOutputResolution.default;
+      this.cfg.set('obsOutputResolution', this.resolution);
+      dimensions = { width: 1920, height: 1080 };
+    }
+
+    const { height, width } = dimensions;
     console.info('[Recorder] Configure OBS video context');
 
     const canvas = noobs.GetPreviewInfo();
