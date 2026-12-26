@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix the clip handles swapping with the playhead when dragged past it.
 - Fix the clipping hotkey not selecting a clip around the current position.
 - Fix videos being recorded at 60 FPS when 10 FPS is selected.
+- Fix a race condition where the app could end up in an invalid state whilst reconfiguring.
 
 ## [7.16.2] - 2026-12-22
 ### Changed
