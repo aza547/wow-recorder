@@ -38,7 +38,7 @@ import TextBanner from './components/TextBanner/TextBanner';
 import { Phrase } from 'localisation/phrases';
 import { Button } from './components/Button/Button';
 import CustomResolutionInput from './CustomResolutionInput';
-import { getOutputResolution, resolutionRange } from 'utils/resolution';
+import { formatResolutionRange, getOutputResolution } from 'utils/resolution';
 
 const ipc = window.electron.ipcRenderer;
 
@@ -195,17 +195,15 @@ const VideoBaseControls: FC<IProps> = (props: IProps) => {
       configSchema.customResolution.description,
     );
 
-    const range = getLocalePhrase(language, Phrase.CustomResolutionRange);
+    const range = formatResolutionRange(
+      getLocalePhrase(language, Phrase.CustomResolutionRange),
+    );
 
     return (
       <div className="flex flex-col">
         <Label htmlFor="customResolution" className="flex items-center">
           {getLocalePhrase(language, Phrase.CustomResolutionLabel)}
-          <Tooltip
-            content={`${description}\n\n${range}: ${resolutionRange}`}
-            side="right"
-            className="whitespace-pre-line"
-          >
+          <Tooltip content={`${description} ${range}`} side="right">
             <Info size={20} className="inline-flex ml-2" />
           </Tooltip>
         </Label>

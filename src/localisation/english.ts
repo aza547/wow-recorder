@@ -594,7 +594,7 @@ const ENGLISH: Translations = {
   [Phrase.NewSeasonUpdateWarning]: 'You are not on the latest version of Warcraft Recorder. Update to make sure the new season is recorded correctly.',
   [Phrase.CustomResolutionLabel]: 'Custom Resolution',
   [Phrase.CustomResolutionDescription]: 'Set a custom canvas resolution instead of choosing one from the list.',
-  [Phrase.CustomResolutionRange]: 'Supported range',
+  [Phrase.CustomResolutionRange]: 'Supports resolutions from {min} to {max}.',
   [Phrase.ResolutionWidth]: 'Width',
   [Phrase.ResolutionHeight]: 'Height',
   [Phrase.PerformanceHeading]: 'Performance',

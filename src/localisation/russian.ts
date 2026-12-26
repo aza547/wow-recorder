@@ -593,7 +593,7 @@ const RUSSIAN: Translations = {
   [Phrase.NewSeasonUpdateWarning]: 'У вас не последняя версия Warcraft Recorder. Обновите приложение, чтобы новый сезон записывался правильно.',
   [Phrase.CustomResolutionLabel]: 'Своё разрешение',
   [Phrase.CustomResolutionDescription]: 'Задать своё разрешение вместо выбора из списка.',
-  [Phrase.CustomResolutionRange]: 'Поддерживаемый диапазон',
+  [Phrase.CustomResolutionRange]: 'Поддерживаются разрешения от {min} до {max}.',
   [Phrase.ResolutionWidth]: 'Ширина',
   [Phrase.ResolutionHeight]: 'Высота',
   [Phrase.PerformanceHeading]: 'Производительность',

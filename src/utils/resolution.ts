@@ -11,11 +11,13 @@ const minResolution: Dimensions = { width: 640, height: 480 };
 const maxResolution: Dimensions = { width: 7680, height: 4320 };
 
 /**
- * The bounds above, formatted for display.
+ * Fill in the {min} and {max} placeholders of a localised phrase with the
+ * bounds above.
  */
-const resolutionRange =
-  `${minResolution.width}×${minResolution.height} - ` +
-  `${maxResolution.width}×${maxResolution.height}`;
+const formatResolutionRange = (phrase: string) =>
+  phrase
+    .replace('{min}', `${minResolution.width}×${minResolution.height}`)
+    .replace('{max}', `${maxResolution.width}×${maxResolution.height}`);
 
 /**
  * Parse a resolution string like "1920x1080". Returns null if it's malformed
@@ -68,7 +70,7 @@ const getOutputResolution = (
 };
 
 export {
-  resolutionRange,
+  formatResolutionRange,
   parseResolution,
   alignResolution,
   getOutputResolution,

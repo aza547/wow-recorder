@@ -593,7 +593,7 @@ const ITALIAN: Translations = {
   [Phrase.NewSeasonUpdateWarning]: 'Non stai usando l’ultima versione di Warcraft Recorder. Aggiorna per registrare correttamente la nuova stagione.',
   [Phrase.CustomResolutionLabel]: 'Risoluzione personalizzata',
   [Phrase.CustomResolutionDescription]: 'Imposta una risoluzione personalizzata invece di sceglierne una dall’elenco.',
-  [Phrase.CustomResolutionRange]: 'Intervallo supportato',
+  [Phrase.CustomResolutionRange]: 'Supporta risoluzioni da {min} a {max}.',
   [Phrase.ResolutionWidth]: 'Larghezza',
   [Phrase.ResolutionHeight]: 'Altezza',
   [Phrase.PerformanceHeading]: 'Prestazioni',

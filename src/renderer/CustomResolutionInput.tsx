@@ -6,7 +6,7 @@ import { obsResolutions } from 'main/constants';
 import {
   alignResolution,
   parseResolution,
-  resolutionRange,
+  formatResolutionRange,
 } from 'utils/resolution';
 import { Button } from './components/Button/Button';
 import { Tooltip } from './components/Tooltip/Tooltip';
@@ -119,8 +119,9 @@ const CustomResolutionInput: FC<IProps> = (props: IProps) => {
       </div>
       {!parsed && (
         <span role="alert" className="col-span-2 mt-2 text-sm text-error">
-          {getLocalePhrase(language, Phrase.CustomResolutionRange)}
-          {`: ${resolutionRange}`}
+          {formatResolutionRange(
+            getLocalePhrase(language, Phrase.CustomResolutionRange),
+          )}
         </span>
       )}
     </form>

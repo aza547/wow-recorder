@@ -594,7 +594,7 @@ const KOREAN: Translations = {
   [Phrase.NewSeasonUpdateWarning]: '최신 버전의 Warcraft Recorder를 사용하고 있지 않습니다. 새 시즌이 올바르게 녹화되도록 업데이트하세요.',
   [Phrase.CustomResolutionLabel]: '사용자 지정 해상도',
   [Phrase.CustomResolutionDescription]: '목록에서 선택하는 대신 사용자 지정 해상도를 설정합니다.',
-  [Phrase.CustomResolutionRange]: '지원 범위',
+  [Phrase.CustomResolutionRange]: '{min}부터 {max}까지의 해상도를 지원합니다.',
   [Phrase.ResolutionWidth]: '너비',
   [Phrase.ResolutionHeight]: '높이',
   [Phrase.PerformanceHeading]: '성능',

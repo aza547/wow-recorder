@@ -594,7 +594,7 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.NewSeasonUpdateWarning]: '您使用的不是最新版本的 Warcraft Recorder。请更新以确保正确录制新赛季。',
   [Phrase.CustomResolutionLabel]: '自定义分辨率',
   [Phrase.CustomResolutionDescription]: '设置自定义分辨率，而不是从列表中选择。',
-  [Phrase.CustomResolutionRange]: '支持范围',
+  [Phrase.CustomResolutionRange]: '支持 {min} 到 {max} 的分辨率。',
   [Phrase.ResolutionWidth]: '宽度',
   [Phrase.ResolutionHeight]: '高度',
   [Phrase.PerformanceHeading]: '性能',
