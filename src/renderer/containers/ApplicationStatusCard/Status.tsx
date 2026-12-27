@@ -19,7 +19,7 @@ import {
   RecStatus,
   SaveStatus,
 } from 'main/types';
-import { ReactNode, useEffect, useState } from 'react';
+import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { Button } from 'renderer/components/Button/Button';
 import Separator from 'renderer/components/Separator/Separator';
 import { StatusLightVariant } from 'renderer/components/StatusLight/StatusLight';
@@ -66,6 +66,9 @@ const statusVariants: Record<RecStatus, StatusLightVariant> = {
   [RecStatus.Overrunning]: 'overrunning',
   [RecStatus.Reconfiguring]: 'waiting',
 };
+
+// Drop the "Error: " that comes from converting an Error to a string.
+const stripErrorPrefix = (text: string) => text.replace(/^Error:\s*/, '');
 
 const Status = ({
   status,
@@ -151,7 +154,10 @@ const Status = ({
       <CopyableError
         language={language}
         text={errorReports
-          .map((report) => `${report.date.toLocaleString()}: ${report.reason}`)
+          .map(
+            ({ date, reason }) =>
+              `${date.toLocaleString()}: ${stripErrorPrefix(reason)}`,
+          )
           .join('\n')}
       />
     </>
@@ -160,6 +166,15 @@ const Status = ({
   const renderText = (text: string) => (
     <p className="text-xs text-popover-foreground/60">{text}</p>
   );
+
+  // Prefer to wrap after a slash, rather than in the middle of a folder name.
+  const renderPath = (path: string) =>
+    path.split(/(?<=[\\/])/).map((part, index) => (
+      <Fragment key={`${index}-${part}`}>
+        {part}
+        <wbr />
+      </Fragment>
+    ));
 
   const renderFlavourNames = () => (
     <ul className="flex flex-wrap gap-1.5">
@@ -180,17 +195,16 @@ const Status = ({
     <ul className="flex flex-col gap-y-1.5">
       {flavours.map(({ name, path, advanced }) => (
         <li key={name} className="rounded-md bg-white/5 p-2 text-xs">
-          <p className="flex items-center gap-x-1.5 font-semibold">
-            {!advanced && (
-              <TriangleAlert size={14} className="shrink-0 text-warning" />
-            )}
-            {getLocalePhrase(language, name)}
-          </p>
-          <code className="select-text break-all text-popover-foreground/60">
-            {path}
+          <p className="font-semibold">{getLocalePhrase(language, name)}</p>
+          <code className="select-text break-words text-popover-foreground/60">
+            {renderPath(path)}
           </code>
           {!advanced && (
             <p className="mt-1 text-warning">
+              <TriangleAlert
+                size={12}
+                className="mr-1 inline-block align-[-2px]"
+              />
               {getLocalePhrase(language, Phrase.AdvancedCombatLoggingOff)}
             </p>
           )}
@@ -303,7 +317,10 @@ const Status = ({
                   Phrase.StatusDescriptionPleaseResolve,
                 ),
               )}
-              <CopyableError text={error} language={language} />
+              <CopyableError
+                text={stripErrorPrefix(error)}
+                language={language}
+              />
             </>
           ),
         };
@@ -319,7 +336,10 @@ const Status = ({
                   Phrase.StatusDescriptionPleaseResolve,
                 ),
               )}
-              <CopyableError text={error} language={language} />
+              <CopyableError
+                text={stripErrorPrefix(error)}
+                language={language}
+              />
               {renderText(
                 getLocalePhrase(language, Phrase.StatusDescriptionIfRecurring),
               )}
@@ -329,6 +349,7 @@ const Status = ({
 
       case RecStatus.Overrunning:
         return {
+          title: getLocalePhrase(language, Phrase.StatusDescriptionEnding),
           content: renderText(
             getLocalePhrase(language, Phrase.StatusDescriptionOverrunning),
           ),
@@ -340,9 +361,6 @@ const Status = ({
     }
   };
 
-  const showError =
-    status === RecStatus.InvalidConfig || status === RecStatus.FatalError;
-
   const details = getDetails();
 
   const renderHeader = (expanded: boolean, toggle: () => void) => (
@@ -351,7 +369,6 @@ const Status = ({
       toggle={toggle}
       label={getLocalePhrase(language, Phrase.StatusTitleRec)}
       disabled={!details}
-      className={showError ? 'pr-10' : undefined}
       labelExtra={
         <>
           <MicrophoneStatus micStatus={micStatus} appState={appState} />
@@ -364,17 +381,12 @@ const Status = ({
         </>
       }
     >
-      <span className={showError ? 'shrink-0' : 'truncate'}>
+      <span className="truncate">
         {getLocalePhrase(language, statusTitles[status])}
       </span>
       {recTimerSec > 0 && (
         <span className="shrink-0 tabular-nums text-foreground">
           {secToMmSs(recTimerSec)}
-        </span>
-      )}
-      {showError && !expanded && (
-        <span className="truncate text-xs font-normal text-foreground-lighter">
-          {error}
         </span>
       )}
     </StatusCardHeader>

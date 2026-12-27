@@ -606,6 +606,7 @@ enum Phrase {
   CloudUploading,
   CloudDownloading,
   StatusDescriptionInProgress, // Contains a {category} placeholder.
+  StatusDescriptionEnding,
   AdvancedCombatLoggingOff,
   StatusDescriptionConfiguredGameModes,
   CloudConnectionSummary, // Contains {guild}, {user} and {permissions} placeholders.
