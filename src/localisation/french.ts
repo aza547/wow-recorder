@@ -542,6 +542,8 @@ const FRENCH: Translations = {
   [Phrase.OpenLockDialog]: 'Ouvrir le menu de verrouillage',
   [Phrase.OpenTagDialog]: 'Ouvrir le menu des tags',
   [Phrase.InstantReplayLabel]: 'Replay instantané',
+  [Phrase.InstantReplayOnline]: 'Online',
+  [Phrase.InstantReplayOffline]: 'Offline',
   [Phrase.InstantReplayDisabled]: 'Le replay instantané n\'est disponible que pendant un enregistrement.',
   [Phrase.LatestCombatLogFileText]: 'Le journal de combat le plus récent dans ce dossier est :',
   [Phrase.LatestCombatLogFileNotFound]: 'aucun log trouvé',

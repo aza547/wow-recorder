@@ -543,6 +543,8 @@ const KOREAN: Translations = {
   [Phrase.OpenLockDialog]: '잠금 메뉴 열기',
   [Phrase.OpenTagDialog]: '태그 메뉴 열기',
   [Phrase.InstantReplayLabel]: '인스턴트 리플레이',
+  [Phrase.InstantReplayOnline]: 'Online',
+  [Phrase.InstantReplayOffline]: 'Offline',
   [Phrase.InstantReplayDisabled]: '녹화가 활성화되어 있을 때만 인스턴트 리플레이를 사용할 수 있습니다.',
   [Phrase.LatestCombatLogFileText]: '이 폴더의 가장 최근 전투 기록은:',
   [Phrase.LatestCombatLogFileNotFound]: '로그를 찾을 수 없음',

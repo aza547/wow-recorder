@@ -543,6 +543,8 @@ const ENGLISH: Translations = {
   [Phrase.OpenLockDialog]: 'Open Lock Menu',
   [Phrase.OpenTagDialog]: 'Open Tag Menu',
   [Phrase.InstantReplayLabel]: 'Instant Replay',
+  [Phrase.InstantReplayOnline]: 'Online',
+  [Phrase.InstantReplayOffline]: 'Offline',
   [Phrase.InstantReplayDisabled]: 'Instant replay is only available when a recording is active.',
   [Phrase.LatestCombatLogFileText]: 'Latest combat log in this folder is:',
   [Phrase.LatestCombatLogFileNotFound]: 'no logs found',

@@ -543,6 +543,8 @@ const GERMAN: Translations = {
   [Phrase.OpenLockDialog]: 'Sperrmenü öffnen',
   [Phrase.OpenTagDialog]: 'Tag-Menü öffnen',
   [Phrase.InstantReplayLabel]: 'Sofortwiedergabe',
+  [Phrase.InstantReplayOnline]: 'Online',
+  [Phrase.InstantReplayOffline]: 'Offline',
   [Phrase.InstantReplayDisabled]: 'Die Sofortwiedergabe ist nur verfügbar, wenn eine Aufnahme aktiv ist.',
   [Phrase.LatestCombatLogFileText]: 'Das neueste Kampflog in diesem Ordner ist:',
   [Phrase.LatestCombatLogFileNotFound]: 'keine Logs gefunden',

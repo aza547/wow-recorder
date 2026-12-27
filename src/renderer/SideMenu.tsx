@@ -55,6 +55,7 @@ import UpdateNotifier from './containers/UpdateNotifier/UpdateNotifier';
 import CloudStatusCard from './containers/ApplicationStatusCard/CloudStatusCard';
 import { Phrase } from 'localisation/phrases';
 import PatreonButton from './PatreonButton';
+import { Badge } from './components/Badge/Badge';
 import { Button } from './components/Button/Button';
 import { Tooltip } from './components/Tooltip/Tooltip';
 import DiagnosticsDialog from './DiagnosticsDialog';
@@ -291,29 +292,38 @@ const SideMenu = (props: IProps) => {
   };
 
   const renderInstantReplayTab = () => {
-    const disabled = !(
-      instantReplayState.current || appState.page === Pages.InstantReplay
-    );
-
-    const tooltip = disabled
-      ? getLocalePhrase(language, Phrase.InstantReplayDisabled)
-      : getLocalePhrase(language, Phrase.InstantReplayLabel);
+    const online = Boolean(instantReplayState.current);
+    const disabled = !online && appState.page !== Pages.InstantReplay;
 
     return (
-      <Tooltip content={tooltip}>
-        <div className="w-full">
-          <Menu.Item
-            value={Pages.InstantReplay}
-            className={cn('py-[4px]', !disabled && 'text-[#bb4420]')}
-            disabled={disabled}
+      <Menu.Item
+        value={Pages.InstantReplay}
+        className="py-[4px]"
+        disabled={disabled}
+      >
+        <Menu.Item.Icon>
+          <Radio />
+        </Menu.Item.Icon>
+        {/* Don't wrap, so the menu doesn't move when the badge changes. */}
+        <span className="min-w-0 truncate">
+          {getLocalePhrase(language, Phrase.InstantReplayLabel)}
+        </span>
+        {online ? (
+          <Badge variant="default" className="ml-auto shrink-0 px-2">
+            {getLocalePhrase(language, Phrase.InstantReplayOnline)}
+          </Badge>
+        ) : (
+          <Tooltip
+            content={getLocalePhrase(language, Phrase.InstantReplayDisabled)}
           >
-            <Menu.Item.Icon>
-              <Radio />
-            </Menu.Item.Icon>
-            {getLocalePhrase(language, Phrase.InstantReplayLabel)}
-          </Menu.Item>
-        </div>
-      </Tooltip>
+            <span className="ml-auto inline-flex shrink-0">
+              <Badge variant="secondary" className="px-2">
+                {getLocalePhrase(language, Phrase.InstantReplayOffline)}
+              </Badge>
+            </span>
+          </Tooltip>
+        )}
+      </Menu.Item>
     );
   };
 
@@ -407,17 +417,6 @@ const SideMenu = (props: IProps) => {
           />
         </div>
 
-        <Separator />
-        <Menu
-          className="my-2"
-          initialValue={
-            appState.page === Pages.InstantReplay ? appState.page : false
-          }
-          onChange={handleChangePage}
-        >
-          {renderInstantReplayTab()}
-        </Menu>
-
         <Menu
           initialValue={appState.page === Pages.None ? category : false}
           onChange={handleChangeCategory}
@@ -436,6 +435,15 @@ const SideMenu = (props: IProps) => {
           {renderCategoryTab(VideoCategory.Battlegrounds, <Goal />)}
           {renderCategoryTab(VideoCategory.Manual, <HardHat />)}
           {renderCategoryTab(VideoCategory.Clips, <Clapperboard />)}
+          {/* A page rather than a category, so needs its own menu. */}
+          <Menu
+            initialValue={
+              appState.page === Pages.InstantReplay ? appState.page : false
+            }
+            onChange={handleChangePage}
+          >
+            {renderInstantReplayTab()}
+          </Menu>
         </Menu>
         <Separator className="my-5" />
         <Menu

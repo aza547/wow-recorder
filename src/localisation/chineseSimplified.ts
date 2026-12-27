@@ -543,6 +543,8 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.OpenLockDialog]: '打开锁定菜单',
   [Phrase.OpenTagDialog]: '打开标签菜单',
   [Phrase.InstantReplayLabel]: '即时回放',
+  [Phrase.InstantReplayOnline]: '在线',
+  [Phrase.InstantReplayOffline]: '离线',
   [Phrase.InstantReplayDisabled]: '只有在录制进行时才能使用即时回放功能。',
   [Phrase.LatestCombatLogFileText]: '此文件夹中的最新战斗日志是：',
   [Phrase.LatestCombatLogFileNotFound]: '未找到日志',

@@ -542,6 +542,8 @@ const RUSSIAN: Translations = {
   [Phrase.OpenLockDialog]: 'Открыть меню блокировки',
   [Phrase.OpenTagDialog]: 'Открыть меню меток',
   [Phrase.InstantReplayLabel]: 'Мгновенный повтор',
+  [Phrase.InstantReplayOnline]: 'Online',
+  [Phrase.InstantReplayOffline]: 'Offline',
   [Phrase.InstantReplayDisabled]: 'Мгновенный повтор доступен только во время записи.',
   [Phrase.LatestCombatLogFileText]: 'Последний журнал боя в этой папке:',
   [Phrase.LatestCombatLogFileNotFound]: 'журналы не найдены',

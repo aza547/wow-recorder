@@ -542,6 +542,8 @@ const ITALIAN: Translations = {
   [Phrase.OpenLockDialog]: 'Apri menu blocco',
   [Phrase.OpenTagDialog]: 'Apri menu tag',
   [Phrase.InstantReplayLabel]: 'Replay istantaneo',
+  [Phrase.InstantReplayOnline]: 'Online',
+  [Phrase.InstantReplayOffline]: 'Offline',
   [Phrase.InstantReplayDisabled]: 'Il replay istantaneo è disponibile solo quando è attiva una registrazione.',
   [Phrase.LatestCombatLogFileText]: 'Il registro di combattimento più recente in questa cartella è:',
   [Phrase.LatestCombatLogFileNotFound]: 'nessun log trovato',

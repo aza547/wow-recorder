@@ -542,6 +542,8 @@ const SPANISH: Translations = {
   [Phrase.OpenLockDialog]: 'Abrir menú de bloqueo',
   [Phrase.OpenTagDialog]: 'Abrir menú de etiquetas',
   [Phrase.InstantReplayLabel]: 'Repetición instantánea',
+  [Phrase.InstantReplayOnline]: 'Online',
+  [Phrase.InstantReplayOffline]: 'Offline',
   [Phrase.InstantReplayDisabled]: 'La repetición instantánea solo está disponible cuando hay una grabación activa.',
   [Phrase.LatestCombatLogFileText]: 'El registro de combate más reciente en esta carpeta es:',
   [Phrase.LatestCombatLogFileNotFound]: 'no se encontraron registros',

@@ -540,6 +540,8 @@ enum Phrase {
   OpenLockDialog,
   OpenTagDialog,
   InstantReplayLabel,
+  InstantReplayOnline,
+  InstantReplayOffline,
   InstantReplayDisabled,
   LatestCombatLogFileText,
   LatestCombatLogFileNotFound,
