@@ -1128,6 +1128,27 @@ const countUniqueViewpoints = (video: RendererVideo) => {
   return unique.length;
 };
 
+/**
+ * Get how many of the roster we have a viewpoint for. In arena the roster is
+ * just the player's team, except in solo shuffle where the teams change.
+ */
+const getRosterCoverage = (video: RendererVideo) => {
+  // Use the same video as the viewpoint selection to get the combatants.
+  const povs = [video, ...video.multiPov].sort(povDiskFirstNameSort);
+  const { player, combatants } = povs[0];
+  const teamOnly =
+    player && isArenaUtil(povs[0]) && !isSoloShuffleUtil(povs[0]);
+
+  const roster = teamOnly
+    ? combatants.filter((c) => c._teamID === player._teamID)
+    : combatants;
+
+  const names = new Set(povs.map((rv) => rv.player?._name));
+  const covered = roster.filter((c) => c._name && names.has(c._name));
+
+  return { covered: covered.length, total: roster.length };
+};
+
 const raidResultToPercent = (video: RendererVideo) => {
   if (video.result) {
     // For the sake of sorting. A kill should win over a 0% wipe.
@@ -1333,6 +1354,7 @@ export {
   getPullNumber,
   combatantNameSort,
   countUniqueViewpoints,
+  getRosterCoverage,
   videoToDate,
   dateToHumanReadable,
   getSpecClass,

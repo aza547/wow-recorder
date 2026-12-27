@@ -25,6 +25,7 @@ import {
   CloudDownload,
   ArrowLeftFromLine,
   ArrowRightToLine,
+  Users,
   Cloud,
 } from 'lucide-react';
 import { getLocalePhrase } from 'localisation/translations';
@@ -35,6 +36,7 @@ import { useSettings } from './useSettings';
 import {
   findClipParent,
   getFriendlyCodecName,
+  getRosterCoverage,
   getVideoCategoryFilter,
   getVideoParent,
   getVideoStorageFilter,
@@ -292,20 +294,15 @@ const CategoryPage = (props: IProps) => {
     playerHeightRef.current = height;
   };
 
+  // Only the first row in the selection is relevant for the drawer display.
+  const getActiveParentVideo = (): RendererVideo | undefined =>
+    table.getSelectedRowModel().rows[0]?.original ?? filteredState[0];
+
   const renderDrawerOpen = (
     appVersion: string | undefined,
     encoder: string | undefined,
   ) => {
-    // Only the first row in the selection is relevant for the drawer display.
-    const selectedRows = table.getSelectedRowModel().rows;
-    const selectedRow = selectedRows[0];
-    let activeParentVideo = null;
-
-    if (selectedRow) {
-      activeParentVideo = selectedRow.original;
-    } else if (filteredState.length > 0) {
-      activeParentVideo = filteredState[0];
-    }
+    const activeParentVideo = getActiveParentVideo();
 
     // Only try to find a chat video if we have a video with cloud storage,
     // a start time and a hash, else we cannot find the chat correlator.
@@ -371,15 +368,22 @@ const CategoryPage = (props: IProps) => {
   };
 
   const renderDrawerClosed = () => {
+    const video = getActiveParentVideo();
+    const roster = video ? getRosterCoverage(video) : null;
+
     return (
       <div className="h-full relative">
         <Button
           onClick={() => setAppState((prev) => ({ ...prev, chatOpen: true }))}
           variant="ghost"
-          className="absolute top-0 right-0 m-2"
+          className="absolute top-0 right-0 m-2 h-auto flex-col gap-y-2"
           size="xs"
         >
           <ArrowLeftFromLine size={18} />
+          <span className="flex flex-col items-center gap-y-0.5 font-semibold tabular-nums">
+            <Users size={18} />
+            {roster && roster.total > 0 && `${roster.covered}/${roster.total}`}
+          </span>
         </Button>
       </div>
     );
