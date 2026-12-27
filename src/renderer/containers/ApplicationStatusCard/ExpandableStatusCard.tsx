@@ -57,7 +57,8 @@ const ExpandableStatusCard = ({
         // Stops the hidden details from being focusable.
         inert={!expanded}
       >
-        <div className="min-h-0 overflow-hidden">
+        {/* No drag, as this can overlap with the title bar. */}
+        <div className="min-h-0 overflow-hidden [-webkit-app-region:no-drag]">
           <div className="flex flex-col gap-y-2 pb-3 pl-[22px] pr-3 font-sans text-popover-foreground">
             <Separator />
             {title && <h2 className="text-xs font-semibold">{title}</h2>}

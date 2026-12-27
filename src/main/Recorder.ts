@@ -463,7 +463,11 @@ export default class Recorder extends EventEmitter {
         (source) => source.id !== id,
       );
 
-      this.resetMicState(this.cfg.get<boolean>('pushToTalk'));
+      // Leave any remaining mics as they are, or we would mute them if the
+      // push to talk key is currently held.
+      if (!this.hasMicConfigured()) {
+        this.resetMicState(this.cfg.get<boolean>('pushToTalk'));
+      }
     });
 
     ipcMain.on('setAudioSourceDevice', (_event, id: string, value: string) => {
@@ -1578,16 +1582,23 @@ export default class Recorder extends EventEmitter {
   }
 
   /**
+   * True if there is a mic audio source currently configured.
+   */
+  private hasMicConfigured() {
+    return this.audioSources.some((src) => src.type === AudioSourceType.INPUT);
+  }
+
+  /**
    * Put the mics in their initial state, which is muted if using push to talk
    * and otherwise always listening. Sets the state regardless of what it was
    * before, unlike the mute and unmute functions which only act on a change.
    */
   private resetMicState(pushToTalk: boolean) {
-    const hasMic = this.audioSources.some(
-      (src) => src.type === AudioSourceType.INPUT,
-    );
+    // A pending push to talk release would mute the mics after this reset.
+    clearTimeout(this.pttReleaseDelayTimer);
+    this.pttReleaseDelayTimer = undefined;
 
-    if (hasMic) {
+    if (this.hasMicConfigured()) {
       noobs.SetMuteAudioInputs(pushToTalk);
       this.inputDevicesMuted = pushToTalk;
       this.obsMicState = pushToTalk ? MicStatus.MUTED : MicStatus.LISTENING;
@@ -1603,7 +1614,7 @@ export default class Recorder extends EventEmitter {
    * Mute the mic audio sources.
    */
   private muteInputDevices() {
-    if (this.inputDevicesMuted) {
+    if (this.inputDevicesMuted || !this.hasMicConfigured()) {
       return;
     }
 
@@ -1618,7 +1629,7 @@ export default class Recorder extends EventEmitter {
    * Unmute the mic audio sources.
    */
   private unmuteInputDevices() {
-    if (!this.inputDevicesMuted) {
+    if (!this.inputDevicesMuted || !this.hasMicConfigured()) {
       return;
     }
 

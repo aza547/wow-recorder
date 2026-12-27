@@ -417,74 +417,78 @@ const SideMenu = (props: IProps) => {
           />
         </div>
 
-        <Menu
-          initialValue={appState.page === Pages.None ? category : false}
-          onChange={handleChangeCategory}
-        >
-          <Separator className="mb-4" />
-          <Menu.Label>
-            {getLocalePhrase(language, Phrase.RecordingsHeading)}
-          </Menu.Label>
-          {renderCategoryTab(VideoCategory.TwoVTwo, <Dice2 />)}
-          {renderCategoryTab(VideoCategory.ThreeVThree, <Dice3 />)}
-          {renderCategoryTab(VideoCategory.FiveVFive, <Dice5 />)}
-          {renderCategoryTab(VideoCategory.Skirmish, <Sword />)}
-          {renderCategoryTab(VideoCategory.SoloShuffle, <Swords />)}
-          {renderCategoryTab(VideoCategory.MythicPlus, mythicPlusIcon)}
-          {renderCategoryTab(VideoCategory.Raids, raidsIcon)}
-          {renderCategoryTab(VideoCategory.Battlegrounds, <Goal />)}
-          {renderCategoryTab(VideoCategory.Manual, <HardHat />)}
-          {renderCategoryTab(VideoCategory.Clips, <Clapperboard />)}
-          {/* A page rather than a category, so needs its own menu. */}
+        {/* The menu can be scrolled underneath the title bar, and its drag
+            region would otherwise swallow the clicks. */}
+        <div className="flex flex-1 flex-col [-webkit-app-region:no-drag]">
+          <Menu
+            initialValue={appState.page === Pages.None ? category : false}
+            onChange={handleChangeCategory}
+          >
+            <Separator className="mb-4" />
+            <Menu.Label>
+              {getLocalePhrase(language, Phrase.RecordingsHeading)}
+            </Menu.Label>
+            {renderCategoryTab(VideoCategory.TwoVTwo, <Dice2 />)}
+            {renderCategoryTab(VideoCategory.ThreeVThree, <Dice3 />)}
+            {renderCategoryTab(VideoCategory.FiveVFive, <Dice5 />)}
+            {renderCategoryTab(VideoCategory.Skirmish, <Sword />)}
+            {renderCategoryTab(VideoCategory.SoloShuffle, <Swords />)}
+            {renderCategoryTab(VideoCategory.MythicPlus, mythicPlusIcon)}
+            {renderCategoryTab(VideoCategory.Raids, raidsIcon)}
+            {renderCategoryTab(VideoCategory.Battlegrounds, <Goal />)}
+            {renderCategoryTab(VideoCategory.Manual, <HardHat />)}
+            {renderCategoryTab(VideoCategory.Clips, <Clapperboard />)}
+            {/* A page rather than a category, so needs its own menu. */}
+            <Menu
+              initialValue={
+                appState.page === Pages.InstantReplay ? appState.page : false
+              }
+              onChange={handleChangePage}
+            >
+              {renderInstantReplayTab()}
+            </Menu>
+          </Menu>
+          <Separator className="my-5" />
           <Menu
             initialValue={
-              appState.page === Pages.InstantReplay ? appState.page : false
+              appState.page === Pages.Settings ||
+              appState.page === Pages.SceneEditor
+                ? appState.page
+                : false
             }
             onChange={handleChangePage}
           >
-            {renderInstantReplayTab()}
+            <Menu.Label>
+              {getLocalePhrase(language, Phrase.SettingsHeading)}
+            </Menu.Label>
+            {renderSettingsTab()}
+            {renderSceneTab()}
           </Menu>
-        </Menu>
-        <Separator className="my-5" />
-        <Menu
-          initialValue={
-            appState.page === Pages.Settings ||
-            appState.page === Pages.SceneEditor
-              ? appState.page
-              : false
-          }
-          onChange={handleChangePage}
-        >
-          <Menu.Label>
-            {getLocalePhrase(language, Phrase.SettingsHeading)}
-          </Menu.Label>
-          {renderSettingsTab()}
-          {renderSceneTab()}
-        </Menu>
-        <div className="mt-auto pt-5">
-          <Separator className="mb-4" />
-          <div className="flex items-center justify-center gap-x-4">
-            <UpdateNotifier
-              updateAvailable={updateAvailable}
-              appState={appState}
-            />
-            <DiagnosticsDialog
-              appState={appState}
-              setPreviewEnabled={setPreviewEnabled}
-            >
-              <Button variant="ghost" size="icon">
-                <FileText size={20} />
-              </Button>
-            </DiagnosticsDialog>
-            <TestButton recorderStatus={recorderStatus} appState={appState} />
-            <DiscordButton appState={appState} />
-            <PatreonButton appState={appState} />
-          </div>
-          {!!appVersion && (
-            <div className="w-full mt-1 text-foreground font-sans text-[11px] font-bold text-center opacity-75">
-              {getLocalePhrase(language, Phrase.Version)} {appVersion}
+          <div className="mt-auto pt-5">
+            <Separator className="mb-4" />
+            <div className="flex items-center justify-center gap-x-4">
+              <UpdateNotifier
+                updateAvailable={updateAvailable}
+                appState={appState}
+              />
+              <DiagnosticsDialog
+                appState={appState}
+                setPreviewEnabled={setPreviewEnabled}
+              >
+                <Button variant="ghost" size="icon">
+                  <FileText size={20} />
+                </Button>
+              </DiagnosticsDialog>
+              <TestButton recorderStatus={recorderStatus} appState={appState} />
+              <DiscordButton appState={appState} />
+              <PatreonButton appState={appState} />
             </div>
-          )}
+            {!!appVersion && (
+              <div className="w-full mt-1 text-foreground font-sans text-[11px] font-bold text-center opacity-75">
+                {getLocalePhrase(language, Phrase.Version)} {appVersion}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </ScrollArea>
