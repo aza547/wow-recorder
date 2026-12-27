@@ -24,6 +24,8 @@ type ApplicationStatusCardProps = ExpandableProps & {
   appState: AppState;
   activityStatus: ActivityStatus | null;
   combatLoggingStatus: CombatLoggingStatus;
+  replayBufferSeconds: number;
+  replayBufferSizeMb: number;
 };
 
 const ApplicationStatusCard = ({
@@ -36,6 +38,8 @@ const ApplicationStatusCard = ({
   appState,
   activityStatus,
   combatLoggingStatus,
+  replayBufferSeconds,
+  replayBufferSizeMb,
   open,
   setOpen,
 }: ApplicationStatusCardProps) => {
@@ -56,6 +60,8 @@ const ApplicationStatusCard = ({
           appState={appState}
           activityStatus={activityStatus}
           combatLoggingStatus={combatLoggingStatus}
+          replayBufferSeconds={replayBufferSeconds}
+          replayBufferSizeMb={replayBufferSizeMb}
           open={open}
           setOpen={setOpen}
         />

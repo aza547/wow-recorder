@@ -1,4 +1,5 @@
 import { ReactElement, ReactNode, useEffect } from 'react';
+import Separator from 'renderer/components/Separator/Separator';
 import StatusLight, {
   StatusLightVariant,
 } from 'renderer/components/StatusLight/StatusLight';
@@ -57,7 +58,8 @@ const ExpandableStatusCard = ({
         inert={!expanded}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="flex flex-col gap-y-2 pb-3 pl-[22px] pr-3 pt-2 font-sans text-popover-foreground">
+          <div className="flex flex-col gap-y-2 pb-3 pl-[22px] pr-3 font-sans text-popover-foreground">
+            <Separator />
             {title && <h2 className="text-xs font-semibold">{title}</h2>}
             {children}
           </div>

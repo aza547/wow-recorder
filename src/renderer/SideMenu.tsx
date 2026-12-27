@@ -1,6 +1,5 @@
 import {
   Clapperboard,
-  ClockArrowDown,
   Cog,
   Dice2,
   Dice3,
@@ -66,6 +65,7 @@ const ipc = window.electron.ipcRenderer;
 interface IProps {
   recorderStatus: RecStatus;
   replayBufferSeconds: number;
+  replayBufferSizeMb: number;
   videoCounters: Record<VideoCategory, number>;
   appState: AppState;
   setAppState: React.Dispatch<React.SetStateAction<AppState>>;
@@ -88,6 +88,7 @@ const SideMenu = (props: IProps) => {
   const {
     recorderStatus,
     replayBufferSeconds,
+    replayBufferSizeMb,
     recorderCategory,
     videoCounters,
     appState,
@@ -109,7 +110,6 @@ const SideMenu = (props: IProps) => {
   const [appVersion, setAppVersion] = useState<string>();
   const { category, language } = appState;
   const lastManualStartStopClickRef = useRef(0);
-  const lastSaveReplayClickRef = useRef(0);
 
   // Counts videos saved to each category while the app is open, so its
   // badge can briefly animate and make it clear where the video went.
@@ -223,83 +223,6 @@ const SideMenu = (props: IProps) => {
     );
   };
 
-  // Always MM:SS, e.g. "00:45" or "01:30".
-  const formatBufferDuration = (secs: number) => {
-    const mins = String(Math.floor(secs / 60)).padStart(2, '0');
-    const rem = String(secs % 60).padStart(2, '0');
-    return `${mins}:${rem}`;
-  };
-
-  const renderSaveBufferButton = () => {
-    const recording =
-      recorderStatus === RecStatus.Recording ||
-      recorderStatus === RecStatus.Overrunning;
-
-    const disabled = recorderStatus !== RecStatus.ReadyToRecord;
-
-    let tooltip: string;
-
-    if (recording) {
-      tooltip = getLocalePhrase(language, Phrase.SaveReplayBufferDisabled);
-    } else if (disabled) {
-      // Not recording, but the buffer isn't running, e.g. WoW is closed.
-      tooltip = getLocalePhrase(language, Phrase.SaveReplayBufferInactive);
-    } else {
-      tooltip = getLocalePhrase(
-        language,
-        Phrase.SaveReplayBufferTooltip,
-      ).replace('{seconds}', String(replayBufferSeconds));
-    }
-
-    return (
-      <Tooltip content={tooltip}>
-        <div className="w-full h-full min-w-0">
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={disabled}
-            className={cn(
-              // Override the Button defaults to match the menu items, and allow
-              // the label to wrap as we only have half the row width.
-              'justify-center gap-x-2 w-full h-full min-w-0 py-1 whitespace-normal transition-all',
-              'text-foreground font-semibold font-sans',
-              '[text-shadow:_0px_1px_1px_rgba(0,0,0,66)]',
-              !disabled &&
-                cn(
-                  // Same glow and pulse as the active instant replay tab.
-                  'hover:bg-card/60 cursor-pointer',
-                  'text-[#bb4420] hover:text-[#bb4420]',
-                  'drop-shadow-[0_0_6px_rgba(187,68,32,0.35)]',
-                ),
-            )}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              // Drops spam clicks, only let one click per second.
-              const now = Date.now();
-              if (now - lastSaveReplayClickRef.current < 1000) return;
-              lastSaveReplayClickRef.current = now;
-              ipc.saveReplayBuffer();
-            }}
-          >
-            {/* Duration sits under the icon to leave the width for the label. */}
-            <span className="flex flex-col items-center shrink-0">
-              <ClockArrowDown size={20} />
-              {!disabled && (
-                <span className="text-[10px] leading-none opacity-75 font-mono tabular-nums mt-0.5">
-                  {formatBufferDuration(replayBufferSeconds)}
-                </span>
-              )}
-            </span>
-            <span className="min-w-0 text-left leading-tight break-words">
-              {getLocalePhrase(language, Phrase.SaveBufferLabel)}
-            </span>
-          </Button>
-        </div>
-      </Tooltip>
-    );
-  };
-
   const renderCategoryTab = (
     tabCategory: VideoCategory,
     tabIcon: string | React.ReactNode,
@@ -372,38 +295,25 @@ const SideMenu = (props: IProps) => {
       instantReplayState.current || appState.page === Pages.InstantReplay
     );
 
-    const spanClassName =
-      'inline-flex items-center justify-center w-full min-w-0';
-    let radioClassName = '';
-    let textClassName =
-      'font-semibold min-w-0 text-center leading-tight break-words ';
-
-    if (!disabled) {
-      radioClassName = 'text-[#bb4420]';
-      textClassName += ' text-[#bb4420]';
-      textClassName += ' drop-shadow-[0_0_6px_rgba(187,68,32,0.35)]';
-    }
-
     const tooltip = disabled
       ? getLocalePhrase(language, Phrase.InstantReplayDisabled)
       : getLocalePhrase(language, Phrase.InstantReplayLabel);
 
     return (
-      <Menu.Item
-        value={Pages.InstantReplay}
-        className="h-full px-2 py-1"
-        disabled={disabled}
-      >
-        <Tooltip content={tooltip}>
-          <span className={spanClassName}>
-            <Radio className={cn('shrink-0', radioClassName)} />
-
-            <span className={textClassName}>
-              {getLocalePhrase(language, Phrase.InstantReplayLabel)}
-            </span>
-          </span>
-        </Tooltip>
-      </Menu.Item>
+      <Tooltip content={tooltip}>
+        <div className="w-full">
+          <Menu.Item
+            value={Pages.InstantReplay}
+            className={cn('py-[4px]', !disabled && 'text-[#bb4420]')}
+            disabled={disabled}
+          >
+            <Menu.Item.Icon>
+              <Radio />
+            </Menu.Item.Icon>
+            {getLocalePhrase(language, Phrase.InstantReplayLabel)}
+          </Menu.Item>
+        </div>
+      </Tooltip>
     );
   };
 
@@ -484,6 +394,8 @@ const SideMenu = (props: IProps) => {
             config={config}
             appState={appState}
             combatLoggingStatus={combatLoggingStatus}
+            replayBufferSeconds={replayBufferSeconds}
+            replayBufferSizeMb={replayBufferSizeMb}
             open={openCard === 'recorder'}
             setOpen={(open) => setOpenCard(open ? 'recorder' : null)}
           />
@@ -495,25 +407,16 @@ const SideMenu = (props: IProps) => {
           />
         </div>
 
-        <>
-          <Separator />
-          <div className="grid grid-cols-[1fr_auto_1fr] gap-x-1 w-full my-1">
-            <Menu
-              className="min-w-0"
-              initialValue={
-                appState.page === Pages.InstantReplay ? appState.page : false
-              }
-              onChange={handleChangePage}
-            >
-              {renderInstantReplayTab()}
-            </Menu>
-            <Separator
-              orientation="vertical"
-              className="h-auto self-stretch my-1.5"
-            />
-            {renderSaveBufferButton()}
-          </div>
-        </>
+        <Separator />
+        <Menu
+          className="my-2"
+          initialValue={
+            appState.page === Pages.InstantReplay ? appState.page : false
+          }
+          onChange={handleChangePage}
+        >
+          {renderInstantReplayTab()}
+        </Menu>
 
         <Menu
           initialValue={appState.page === Pages.None ? category : false}

@@ -575,6 +575,7 @@ const WarcraftRecorder = () => {
               <SideMenu
                 recorderStatus={recorderStatus}
                 replayBufferSeconds={replayBufferSeconds}
+                replayBufferSizeMb={replayBufferSizeMb}
                 videoCounters={videoCounters}
                 appState={appState}
                 setAppState={setAppState}

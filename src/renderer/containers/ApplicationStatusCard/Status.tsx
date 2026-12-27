@@ -27,6 +27,7 @@ import { secToMmSs } from 'renderer/rendererutils';
 import CopyableError from './CopyableError';
 import ExpandableStatusCard, { ExpandableProps } from './ExpandableStatusCard';
 import MicrophoneStatus from './MicStatus';
+import SaveBuffer from './SaveBuffer';
 import StatusCardHeader from './StatusCardHeader';
 
 type StatusProps = ExpandableProps & {
@@ -39,6 +40,8 @@ type StatusProps = ExpandableProps & {
   appState: AppState;
   activityStatus: ActivityStatus | null;
   combatLoggingStatus: CombatLoggingStatus;
+  replayBufferSeconds: number;
+  replayBufferSizeMb: number;
 };
 
 type StatusDetails = {
@@ -80,6 +83,8 @@ const Status = ({
   appState,
   activityStatus,
   combatLoggingStatus,
+  replayBufferSeconds,
+  replayBufferSizeMb,
   open,
   setOpen,
 }: StatusProps) => {
@@ -301,6 +306,13 @@ const Status = ({
                   Phrase.StatusDescriptionIfNoRecording,
                 ),
               )}
+              <Separator />
+              <SaveBuffer
+                language={language}
+                config={config}
+                seconds={replayBufferSeconds}
+                sizeMb={replayBufferSizeMb}
+              />
             </>
           ),
         };
