@@ -437,10 +437,36 @@ const checkAdvancedCombatLogging = async (
   }
 };
 
+const errorReportPauseMs = 60 * 1000;
+let errorReportPauseTimer: NodeJS.Timeout | undefined;
+
+/**
+ * Briefly stop showing error reports to the user, they are still logged. For
+ * use around Windows sleeping and waking, which can upset OBS harmlessly.
+ */
+const pauseErrorReports = () => {
+  clearTimeout(errorReportPauseTimer);
+  const start = Date.now();
+
+  errorReportPauseTimer = setTimeout(() => {
+    errorReportPauseTimer = undefined;
+
+    if (Date.now() - start > errorReportPauseMs * 2) {
+      // Fired very late, so we slept through it and have only just woken up.
+      pauseErrorReports();
+    }
+  }, errorReportPauseMs);
+};
+
 /**
  * Adds an error to the error report component.
  */
 const emitErrorReport = (data: unknown) => {
+  if (errorReportPauseTimer) {
+    console.error('[Util] Not reporting error due to sleep', String(data));
+    return;
+  }
+
   console.error('[Util] Emitting error report', String(data));
 
   const report: ErrorReport = {
@@ -1397,6 +1423,7 @@ export {
   convertUioHookEvent,
   getPromiseBomb,
   emitErrorReport,
+  pauseErrorReports,
   buildClipMetadata,
   buildKillVideoMetadata,
   isSinglePovKillVideo,
@@ -1432,3 +1459,5 @@ export {
   startWatchingConfigWtf,
   redactSignedUrls,
 };
+
+setInterval(() => emitErrorReport('Test error'), 10 * 1000); // TEMP

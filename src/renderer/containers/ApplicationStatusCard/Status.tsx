@@ -2,7 +2,7 @@ import {
   getLocaleCategoryLabel,
   getLocalePhrase,
 } from 'localisation/translations';
-import { Phrase } from 'localisation/phrases';
+import { Language, Phrase } from 'localisation/phrases';
 import {
   HardDriveDownload,
   ShieldAlert,
@@ -19,10 +19,12 @@ import {
   RecStatus,
   SaveStatus,
 } from 'main/types';
+import { errorReportRetentionHours } from 'main/constants';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { Button } from 'renderer/components/Button/Button';
 import Separator from 'renderer/components/Separator/Separator';
 import { StatusLightVariant } from 'renderer/components/StatusLight/StatusLight';
+import { Tooltip } from 'renderer/components/Tooltip/Tooltip';
 import { secToMmSs } from 'renderer/rendererutils';
 import CopyableError from './CopyableError';
 import ExpandableStatusCard, { ExpandableProps } from './ExpandableStatusCard';
@@ -71,6 +73,19 @@ const statusVariants: Record<RecStatus, StatusLightVariant> = {
 };
 
 // Drop the "Error: " that comes from converting an Error to a string.
+// So that the month name matches the language of the text around it.
+const dateLocales: Record<Language, string> = {
+  [Language.ENGLISH]: 'en-GB',
+  [Language.KOREAN]: 'ko-KR',
+  [Language.GERMAN]: 'de-DE',
+  [Language.CHINESE_SIMPLIFIED]: 'zh-CN',
+  [Language.FRENCH]: 'fr-FR',
+  [Language.SPANISH]: 'es-ES',
+  [Language.RUSSIAN]: 'ru-RU',
+  [Language.PORTUGUESE_BRAZIL]: 'pt-BR',
+  [Language.ITALIAN]: 'it-IT',
+};
+
 const stripErrorPrefix = (text: string) => text.replace(/^Error:\s*/, '');
 
 const Status = ({
@@ -147,24 +162,43 @@ const Status = ({
     },
   ].filter((flavour) => flavour.enabled);
 
-  const hasErrorReports = errorReports.length > 0;
+  const latestErrorReport = errorReports.at(-1);
+
+  // Fills in the {placeholders} of a phrase, emphasising the values.
+  const renderEmphasised = (phrase: Phrase, values: Record<string, string>) =>
+    getLocalePhrase(language, phrase)
+      .split(/\{(\w+)\}/)
+      .map((part, index) =>
+        // Odd entries are the captured placeholder names.
+        index % 2 === 0 ? (
+          part
+        ) : (
+          <span key={part} className="text-popover-foreground">
+            {values[part]}
+          </span>
+        ),
+      );
 
   // Errors which have been recovered from, so can be present in any status.
-  const renderErrorReports = () => (
+  const renderErrorReports = (latest: ErrorReport) => (
     <>
-      <p className="flex gap-x-1.5 text-xs text-popover-foreground/60">
-        <ShieldAlert size={14} className="shrink-0 text-error-text" />
-        {getLocalePhrase(language, Phrase.CrashHappenedText)}
+      <h2 className="text-xs font-semibold">
+        {getLocalePhrase(language, Phrase.ErrorReportsTitle)}
+      </h2>
+      <p className="text-xs text-popover-foreground/60">
+        {renderEmphasised(Phrase.ErrorReportsCount, {
+          count: String(errorReports.length),
+          hours: String(errorReportRetentionHours),
+        })}{' '}
+        {renderEmphasised(Phrase.ErrorReportsLatest, {
+          time: latest.date.toLocaleTimeString(),
+          date: latest.date.toLocaleDateString(dateLocales[language], {
+            day: 'numeric',
+            month: 'long',
+          }),
+        })}
       </p>
-      <CopyableError
-        language={language}
-        text={errorReports
-          .map(
-            ({ date, reason }) =>
-              `${date.toLocaleString()}: ${stripErrorPrefix(reason)}`,
-          )
-          .join('\n')}
-      />
+      {renderText(getLocalePhrase(language, Phrase.ErrorReportsText))}
     </>
   );
 
@@ -374,7 +408,7 @@ const Status = ({
 
       default:
         // Nothing to add to what's on the card, unless there are errors.
-        return hasErrorReports ? { content: null } : null;
+        return latestErrorReport ? { content: null } : null;
     }
   };
 
@@ -392,8 +426,13 @@ const Status = ({
           {savingStatus === SaveStatus.Saving && (
             <HardDriveDownload size={14} className="animate-pulse" />
           )}
-          {hasErrorReports && (
-            <ShieldAlert size={14} className="text-error-text" />
+          {latestErrorReport && (
+            <Tooltip
+              content={getLocalePhrase(language, Phrase.ErrorReportsTitle)}
+              side="bottom"
+            >
+              <ShieldAlert size={14} className="text-error-text" />
+            </Tooltip>
           )}
         </>
       }
@@ -420,8 +459,8 @@ const Status = ({
       {details && (
         <>
           {details.content}
-          {details.content && hasErrorReports && <Separator />}
-          {hasErrorReports && renderErrorReports()}
+          {details.content && latestErrorReport && <Separator />}
+          {latestErrorReport && renderErrorReports(latestErrorReport)}
         </>
       )}
     </ExpandableStatusCard>

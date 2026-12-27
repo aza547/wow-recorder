@@ -19,6 +19,7 @@ import {
   startWatchingConfigWtf,
   redactSignedUrls,
   exists,
+  pauseErrorReports,
 } from './util';
 import { VideoCategory } from '../types/VideoCategory';
 import Poller from '../utils/Poller';
@@ -1115,6 +1116,7 @@ export default class Manager {
     // activity, all we can do is drop the activity and stop the recorder.
     powerMonitor.on('suspend', async () => {
       console.info('[Manager] Detected Windows is going to sleep.');
+      pauseErrorReports();
       LogHandler.dropActivity();
       this.poller.stop();
       await this.recorder.forceStop(false); // No timeout on this.
@@ -1122,6 +1124,7 @@ export default class Manager {
 
     powerMonitor.on('resume', async () => {
       console.info('[Manager] Detected Windows waking up from a sleep.');
+      pauseErrorReports();
       await this.recorder.forceStop(true);
       this.poller.start();
     });

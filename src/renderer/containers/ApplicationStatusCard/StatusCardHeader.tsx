@@ -55,7 +55,10 @@ const StatusCardHeader = ({
             { 'rotate-180': expanded },
           )}
         />
-        {labelExtra}
+        {/* Not draggable, or the title bar would block the icon tooltips. */}
+        <span className="flex items-center gap-x-1 [-webkit-app-region:no-drag]">
+          {labelExtra}
+        </span>
       </span>
       <span className="flex min-w-0 items-center gap-x-2 text-sm font-semibold text-popover-foreground">
         {children}
