@@ -36,6 +36,9 @@ const StatusCardHeader = ({
     className={cn(
       'group relative flex h-[54px] w-full rounded-md border-t border-[rgba(255,255,255,10%)] text-left font-sans transition-colors',
       'enabled:cursor-pointer',
+      // The title bar's drag region overlaps the top of the card, and would
+      // otherwise swallow the clicks.
+      'enabled:[-webkit-app-region:no-drag]',
       'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground',
       // No highlight when expanded, so the header blends into the details.
       expanded ? 'rounded-b-none' : 'enabled:hover:bg-white/5',

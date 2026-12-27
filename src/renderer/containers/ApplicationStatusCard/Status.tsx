@@ -251,35 +251,37 @@ const Status = ({
           ),
         };
 
-      case RecStatus.WaitingForWoW: {
-        const intro = getLocalePhrase(
-          language,
-          Phrase.StatusDescriptionConfiguredToRecord,
-        );
-
-        const nothing = getLocalePhrase(
-          language,
-          Phrase.StatusDescriptionNothing,
-        );
+      case RecStatus.WaitingForWoW:
+        // Starting the game won't record anything, so don't say we're waiting.
+        if (flavours.length === 0) {
+          return {
+            title: getLocalePhrase(
+              language,
+              Phrase.StatusDescriptionNoGameModes,
+            ),
+            content: renderText(
+              getLocalePhrase(
+                language,
+                Phrase.StatusDescriptionEnableGameModes,
+              ),
+            ),
+          };
+        }
 
         return {
           title: getLocalePhrase(language, Phrase.StatusDescriptionWaiting),
-          content:
-            flavours.length > 0 ? (
-              <>
-                {renderText(
-                  getLocalePhrase(
-                    language,
-                    Phrase.StatusDescriptionConfiguredGameModes,
-                  ),
-                )}
-                {renderFlavourNames()}
-              </>
-            ) : (
-              renderText(`${intro} ${nothing}`)
-            ),
+          content: (
+            <>
+              {renderText(
+                getLocalePhrase(
+                  language,
+                  Phrase.StatusDescriptionConfiguredGameModes,
+                ),
+              )}
+              {renderFlavourNames()}
+            </>
+          ),
         };
-      }
 
       case RecStatus.ReadyToRecord:
         return {
