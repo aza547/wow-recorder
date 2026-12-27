@@ -1459,5 +1459,3 @@ export {
   startWatchingConfigWtf,
   redactSignedUrls,
 };
-
-setInterval(() => emitErrorReport('Test error'), 10 * 1000); // TEMP
