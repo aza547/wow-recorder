@@ -575,28 +575,25 @@ const CategoryPage = (props: IProps) => {
       ];
 
       return (
-        <Tooltip content={tooltip}>
-          <div>
-            <DeleteDialog
-              open={dialog === DialogType.DELETE}
-              onOpenChange={setDeleteDialog}
-              targetVideoIds={ids}
-              parentLookupMap={parentLookupMap}
-              setVideoState={setVideoState}
-              language={language}
-              appState={appState}
-            >
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={disabled}
-                className="border border-background"
-              >
-                <Trash size={18} />
-              </Button>
-            </DeleteDialog>
-          </div>
-        </Tooltip>
+        <DeleteDialog
+          tooltip={tooltip}
+          open={dialog === DialogType.DELETE}
+          onOpenChange={setDeleteDialog}
+          targetVideoIds={ids}
+          parentLookupMap={parentLookupMap}
+          setVideoState={setVideoState}
+          language={language}
+          appState={appState}
+        >
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={disabled}
+            className="border border-background"
+          >
+            <Trash size={18} />
+          </Button>
+        </DeleteDialog>
       );
     };
 
@@ -634,25 +631,22 @@ const CategoryPage = (props: IProps) => {
       );
 
       return (
-        <Tooltip content={tooltip}>
-          <div>
-            <BulkTransferDialog
-              key={toTransfer.map((v) => v.videoName).join(',')} // Forces a remount on selection change.
-              inScope={toTransfer}
-              appState={appState}
-              upload={upload}
-            >
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={disabled}
-                className="border border-background"
-              >
-                {icon}
-              </Button>
-            </BulkTransferDialog>
-          </div>
-        </Tooltip>
+        <BulkTransferDialog
+          tooltip={tooltip}
+          key={toTransfer.map((v) => v.videoName).join(',')} // Forces a remount on selection change.
+          inScope={toTransfer}
+          appState={appState}
+          upload={upload}
+        >
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={disabled}
+            className="border border-background"
+          >
+            {icon}
+          </Button>
+        </BulkTransferDialog>
       );
     };
 

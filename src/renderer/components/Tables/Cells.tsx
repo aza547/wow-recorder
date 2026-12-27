@@ -262,6 +262,34 @@ export const populateAffixesCell = (
   );
 };
 
+/**
+ * Get the name, color and icon to show for the player of a video. Multi
+ * viewpoint videos have a placeholder player, so are given a friendly name.
+ */
+const getPlayerDisplay = (video: RendererVideo) => {
+  const playerName = getPlayerName(video);
+
+  if (playerName === 'WCR Multipov Name') {
+    return {
+      playerName: 'Multi Viewpoint',
+      playerClassColor: '#bb4420',
+      specIcon: specImages[0],
+    };
+  }
+
+  const playerClass = getPlayerClass(video);
+  const playerSpecID = getPlayerSpecID(video);
+
+  return {
+    playerName,
+    playerClassColor: getWoWClassColor(playerClass),
+    specIcon:
+      video.flavour === Flavour.Forever
+        ? classImages[playerClass]
+        : specImages[playerSpecID as keyof typeof specImages],
+  };
+};
+
 export const populateViewpointCell = (
   info: CellContext<typeof stockFeatures, RendererVideo, unknown>,
   language: Language,
@@ -301,24 +329,7 @@ export const populateViewpointCell = (
     );
   }
 
-  const playerClass = getPlayerClass(first);
-  let playerName = getPlayerName(first);
-  let playerClassColor = getWoWClassColor(playerClass);
-
-  let specIcon;
-
-  if (video.flavour === Flavour.Forever) {
-    specIcon = classImages[playerClass];
-  } else {
-    const playerSpecID = getPlayerSpecID(first);
-    specIcon = specImages[playerSpecID as keyof typeof specImages];
-  }
-
-  if (playerName === 'WCR Multipov Name') {
-    playerName = 'Multi Viewpoint';
-    playerClassColor = '#bb4420';
-    specIcon = specImages[0];
-  }
+  const { playerName, playerClassColor, specIcon } = getPlayerDisplay(first);
 
   const renderSpecAndName = () => {
     return (
@@ -426,18 +437,7 @@ export const populatePlayerCell = (
     );
   }
 
-  const playerClass = getPlayerClass(video);
-  const playerName = getPlayerName(video);
-  const playerClassColor = getWoWClassColor(playerClass);
-
-  let specIcon;
-
-  if (video.flavour === Flavour.Forever) {
-    specIcon = classImages[playerClass];
-  } else {
-    const playerSpecID = getPlayerSpecID(video);
-    specIcon = specImages[playerSpecID as keyof typeof specImages];
-  }
+  const { playerName, playerClassColor, specIcon } = getPlayerDisplay(video);
 
   const renderSpecAndName = () => {
     return (
