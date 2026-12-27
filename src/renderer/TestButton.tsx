@@ -8,10 +8,11 @@ import {
 } from 'localisation/translations';
 import { Button } from './components/Button/Button';
 import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from './components/HoverCard/HoverCard';
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverTrigger,
+} from './components/Popover/Popover';
 import Separator from './components/Separator/Separator';
 import { Phrase } from 'localisation/phrases';
 
@@ -57,15 +58,16 @@ const TestButton: React.FC<IProps> = (props: IProps) => {
           <Separator className="my-1" />
           {testCategories.map((category: VideoCategory) => {
             return (
-              <Button
-                key={`test-button-${category}`}
-                variant="ghost"
-                onClick={(e) => {
-                  runTest(e, category);
-                }}
-              >
-                {getLocaleCategoryLabel(appState.language, category)}
-              </Button>
+              <PopoverClose key={`test-button-${category}`} asChild>
+                <Button
+                  variant="ghost"
+                  onClick={(e) => {
+                    runTest(e, category);
+                  }}
+                >
+                  {getLocaleCategoryLabel(appState.language, category)}
+                </Button>
+              </PopoverClose>
             );
           })}
         </div>
@@ -81,14 +83,23 @@ const TestButton: React.FC<IProps> = (props: IProps) => {
   };
 
   return (
-    <HoverCard openDelay={300}>
-      <HoverCardTrigger>
-        <Button variant="ghost" size="icon">
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={getLocalePhrase(
+            appState.language,
+            Phrase.TestButtonHeading,
+          )}
+        >
           <FlaskConical size={20} />
         </Button>
-      </HoverCardTrigger>
-      <HoverCardContent>{getPopover()}</HoverCardContent>
-    </HoverCard>
+      </PopoverTrigger>
+      <PopoverContent className="w-64 bg-popover font-sans text-popover-foreground">
+        {getPopover()}
+      </PopoverContent>
+    </Popover>
   );
 };
 

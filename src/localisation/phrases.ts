@@ -602,6 +602,13 @@ enum Phrase {
   PerformanceSkippedFramesLabel,
   PerformanceSkippedFramesDescription,
   PerformanceInactive,
+  CopyToClipboard,
+  CloudUploading,
+  CloudDownloading,
+  StatusDescriptionInProgress, // Contains a {category} placeholder.
+  AdvancedCombatLoggingOff,
+  StatusDescriptionConfiguredGameModes,
+  CloudConnectionSummary, // Contains {guild}, {user} and {permissions} placeholders.
 }
 
 enum Language {

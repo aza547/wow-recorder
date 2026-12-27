@@ -441,6 +441,11 @@ export default class Recorder extends EventEmitter {
           volume: 1,
           tracks: defaultAudioTrack,
         });
+
+        if (type === AudioSourceType.INPUT) {
+          this.resetMicState(this.cfg.get<boolean>('pushToTalk'));
+        }
+
         return name;
       },
     );
@@ -457,6 +462,8 @@ export default class Recorder extends EventEmitter {
       this.audioSources = this.audioSources.filter(
         (source) => source.id !== id,
       );
+
+      this.resetMicState(this.cfg.get<boolean>('pushToTalk'));
     });
 
     ipcMain.on('setAudioSourceDevice', (_event, id: string, value: string) => {
@@ -987,10 +994,6 @@ export default class Recorder extends EventEmitter {
       this.audioSources.push({ ...src, id: name });
     });
 
-    const mics = this.audioSources.filter(
-      (src) => src.type === AudioSourceType.INPUT,
-    );
-
     if (config.pushToTalk) {
       this.pushToTalkKeyListener = (e: UiohookKeyboardEvent) =>
         this.pushToTalkHandler(e, config);
@@ -1004,11 +1007,7 @@ export default class Recorder extends EventEmitter {
       uIOhook.on('mouseup', this.pushToTalkMouseListener);
     }
 
-    if (mics.length !== 0 && config.pushToTalk) {
-      this.muteInputDevices();
-    } else if (mics.length !== 0) {
-      this.unmuteInputDevices();
-    }
+    this.resetMicState(config.pushToTalk);
   }
 
   /**
@@ -1576,6 +1575,28 @@ export default class Recorder extends EventEmitter {
       console.info('[Recorder] Using custom overlay');
       this.configureOwnOverlay(config);
     }
+  }
+
+  /**
+   * Put the mics in their initial state, which is muted if using push to talk
+   * and otherwise always listening. Sets the state regardless of what it was
+   * before, unlike the mute and unmute functions which only act on a change.
+   */
+  private resetMicState(pushToTalk: boolean) {
+    const hasMic = this.audioSources.some(
+      (src) => src.type === AudioSourceType.INPUT,
+    );
+
+    if (hasMic) {
+      noobs.SetMuteAudioInputs(pushToTalk);
+      this.inputDevicesMuted = pushToTalk;
+      this.obsMicState = pushToTalk ? MicStatus.MUTED : MicStatus.LISTENING;
+    } else {
+      this.inputDevicesMuted = false;
+      this.obsMicState = MicStatus.NONE;
+    }
+
+    this.emit('state-change');
   }
 
   /**

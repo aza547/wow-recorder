@@ -453,32 +453,48 @@ const SideMenu = (props: IProps) => {
     });
   };
 
+  // Only one status card can be expanded at a time.
+  const [openCard, setOpenCard] = useState<'recorder' | 'cloud' | null>(null);
+
   const mythicPlusIcon = <FontAwesomeIcon icon={faDungeon} size="xl" />;
   const raidsIcon = <FontAwesomeIcon icon={faDragon} size="lg" />;
 
   return (
-    <div className="flex flex-col h-full bg-background w-[260px] shrink-0 px-4 items-center pt-4 pb-2">
-      <ApplicationStatusCard
-        recorderStatus={recorderStatus}
-        activityStatus={activityStatus}
-        error={error}
-        micStatus={micStatus}
-        errorReports={errorReports}
-        savingStatus={savingStatus}
-        config={config}
-        appState={appState}
-        combatLoggingStatus={combatLoggingStatus}
-        setPreviewEnabled={setPreviewEnabled}
-      />
-      <CloudStatusCard
-        appState={appState}
-        setPreviewEnabled={setPreviewEnabled}
-      />
+    <ScrollArea
+      // Radix wraps the content in a table, which grows to fit long text and
+      // can't fill the height, so make it a flexbox instead.
+      // The scrollbar is inset to line up with the top of the first card.
+      className={cn(
+        'h-full w-[284px] shrink-0 bg-background',
+        '[&>[data-radix-scroll-area-viewport]>div]:!flex [&>[data-radix-scroll-area-viewport]>div]:min-h-full',
+        '[&>[data-orientation=vertical]]:mr-0.5 [&>[data-orientation=vertical]]:pb-1 [&>[data-orientation=vertical]]:pt-4',
+      )}
+      withScrollIndicators={false}
+    >
+      <div className="flex w-full min-w-0 flex-col px-4 pb-2 pt-4">
+        {/* The cards sit slightly closer to the edges than the menu. */}
+        <div className="-mx-1">
+          <ApplicationStatusCard
+            recorderStatus={recorderStatus}
+            activityStatus={activityStatus}
+            error={error}
+            micStatus={micStatus}
+            errorReports={errorReports}
+            savingStatus={savingStatus}
+            config={config}
+            appState={appState}
+            combatLoggingStatus={combatLoggingStatus}
+            open={openCard === 'recorder'}
+            setOpen={(open) => setOpenCard(open ? 'recorder' : null)}
+          />
+          <CloudStatusCard
+            appState={appState}
+            config={config}
+            open={openCard === 'cloud'}
+            setOpen={(open) => setOpenCard(open ? 'cloud' : null)}
+          />
+        </div>
 
-      <ScrollArea
-        className="w-full h-[calc(100%-80px)]"
-        withScrollIndicators={false}
-      >
         <>
           <Separator />
           <div className="grid grid-cols-[1fr_auto_1fr] gap-x-1 w-full my-1">
@@ -534,33 +550,33 @@ const SideMenu = (props: IProps) => {
           {renderSettingsTab()}
           {renderSceneTab()}
         </Menu>
-      </ScrollArea>
-      <div className="mt-auto w-full">
-        <Separator className="mb-4" />
-        <div className="flex items-center justify-center gap-x-4">
-          <UpdateNotifier
-            updateAvailable={updateAvailable}
-            appState={appState}
-          />
-          <DiagnosticsDialog
-            appState={appState}
-            setPreviewEnabled={setPreviewEnabled}
-          >
-            <Button variant="ghost" size="icon">
-              <FileText size={20} />
-            </Button>
-          </DiagnosticsDialog>
-          <TestButton recorderStatus={recorderStatus} appState={appState} />
-          <DiscordButton appState={appState} />
-          <PatreonButton appState={appState} />
-        </div>
-        {!!appVersion && (
-          <div className="w-full mt-1 text-foreground font-sans text-[11px] font-bold text-center opacity-75">
-            {getLocalePhrase(language, Phrase.Version)} {appVersion}
+        <div className="mt-auto pt-5">
+          <Separator className="mb-4" />
+          <div className="flex items-center justify-center gap-x-4">
+            <UpdateNotifier
+              updateAvailable={updateAvailable}
+              appState={appState}
+            />
+            <DiagnosticsDialog
+              appState={appState}
+              setPreviewEnabled={setPreviewEnabled}
+            >
+              <Button variant="ghost" size="icon">
+                <FileText size={20} />
+              </Button>
+            </DiagnosticsDialog>
+            <TestButton recorderStatus={recorderStatus} appState={appState} />
+            <DiscordButton appState={appState} />
+            <PatreonButton appState={appState} />
           </div>
-        )}
+          {!!appVersion && (
+            <div className="w-full mt-1 text-foreground font-sans text-[11px] font-bold text-center opacity-75">
+              {getLocalePhrase(language, Phrase.Version)} {appVersion}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </ScrollArea>
   );
 };
 

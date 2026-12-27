@@ -227,7 +227,7 @@ const KOREAN: Translations = {
   [Phrase.StatusTitleOverrunning]: '오버런 중',
   [Phrase.StatusTitleReconfiguring]: '대기 중',
   [Phrase.StatusDescriptionRecording]: '현재 기록 중입니다.',
-  [Phrase.StatusDescriptionForceEnd]: '기록을 강제로 종료할 수 있습니다. 일반적으로 이 선택은 필요하지 않습니다. 실패한 쐐기+를 강제 종료하는 데 도움이 될 수 있습니다.',
+  [Phrase.StatusDescriptionForceEnd]: '녹화가 자동으로 중지되지 않을 때만 사용하세요. 영상은 그대로 저장되지만 결과 정보가 정확하지 않을 수 있습니다.',
   [Phrase.StatusDescriptionWaiting]: '게임이 시작되기를 기다리는 중.',
   [Phrase.StatusDescriptionConfiguredToRecord]: '프로그램이 녹화하도록 구성되었습니다.',
   [Phrase.StatusDescriptionMisconfigured]: '프로그램이 잘못 구성되었습니다.',
@@ -240,7 +240,7 @@ const KOREAN: Translations = {
   [Phrase.StatusDescriptionIfRecurring]: '이 문제가 반복되면 재설치 또는 도움을 요청하세요.',
   [Phrase.StatusDescriptionOverrunning]: '기록 활동이 성공적으로 완료되었음을 감지했습니다. 기록을 파악하기 위해 몇 초 더 필요합니다.',
   [Phrase.StatusDescriptionNothing]: '아무것도 없습니다. 설정에서 게임 모드를 활성화할 수 있습니다.',
-  [Phrase.StatusButtonForceEndLabel]: '강제 중지',
+  [Phrase.StatusButtonForceEndLabel]: '녹화 중지',
   [Phrase.Retail]: '본섭',
   [Phrase.Classic]: '클래식',
   [Phrase.Era]: '시대',
@@ -605,6 +605,13 @@ const KOREAN: Translations = {
   [Phrase.PerformanceSkippedFramesLabel]: '건너뛴 프레임',
   [Phrase.PerformanceSkippedFramesDescription]: '렌더링은 되었지만 인코더 과부하로 영상에 저장되지 못한 프레임입니다.',
   [Phrase.PerformanceInactive]: '녹화가 활성화되어 있을 때만 성능 통계를 확인할 수 있습니다.',
+  [Phrase.CopyToClipboard]: '클립보드에 복사',
+  [Phrase.CloudUploading]: '업로드 중',
+  [Phrase.CloudDownloading]: '다운로드 중',
+  [Phrase.StatusDescriptionInProgress]: '{category} 녹화 진행 중...',
+  [Phrase.AdvancedCombatLoggingOff]: '고급 전투 기록 꺼짐.',
+  [Phrase.StatusDescriptionConfiguredGameModes]: '다음 게임 모드를 녹화하도록 구성되었습니다.',
+  [Phrase.CloudConnectionSummary]: '{guild}에 {user}(으)로 연결됨. 권한: {permissions}.',
 };
 
 export default KOREAN;
