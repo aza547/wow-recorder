@@ -457,7 +457,7 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.StartManualRecordingTooltip]: '开始手动录制',
   [Phrase.StopManualRecordingTooltip]: '停止手动录制',
   [Phrase.SaveBufferLabel]: '保存缓冲区',
-  [Phrase.SaveBufferDescription]: '保存最近未被自动录制的游戏画面。',
+  [Phrase.SaveBufferDescription]: '将当前回放缓冲区保存为手动录制。',
   [Phrase.SaveReplayBufferHotKeyLabel]: '保存缓冲区快捷键',
   [Phrase.SaveReplayBufferHotKeyDescription]: '将回放缓冲区中的当前画面作为手动录制保存到磁盘的快捷键。',
   [Phrase.StartFromReplayBufferHotKeyLabel]: '从缓冲区开始快捷键',

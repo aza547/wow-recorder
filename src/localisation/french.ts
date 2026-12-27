@@ -456,7 +456,7 @@ const FRENCH: Translations = {
   [Phrase.StartManualRecordingTooltip]: 'Démarrer un enregistrement manuel.',
   [Phrase.StopManualRecordingTooltip]: 'Arrêter l\'enregistrement manuel en cours.',
   [Phrase.SaveBufferLabel]: 'Sauvegarder le tampon',
-  [Phrase.SaveBufferDescription]: 'Sauvegardez les derniers instants de jeu qui n\'ont pas été enregistrés automatiquement.',
+  [Phrase.SaveBufferDescription]: 'Sauvegardez le tampon de relecture actif en tant qu\'enregistrement manuel.',
   [Phrase.SaveReplayBufferHotKeyLabel]: 'Raccourci sauvegarde du tampon',
   [Phrase.SaveReplayBufferHotKeyDescription]: 'Raccourci pour sauvegarder sur le disque le contenu actuel du tampon de relecture en tant qu\'enregistrement manuel.',
   [Phrase.StartFromReplayBufferHotKeyLabel]: 'Raccourci démarrer depuis le tampon',

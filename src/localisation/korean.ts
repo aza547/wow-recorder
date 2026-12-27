@@ -457,7 +457,7 @@ const KOREAN: Translations = {
   [Phrase.StartManualRecordingTooltip]: '수동 녹화 시작',
   [Phrase.StopManualRecordingTooltip]: '수동 녹화 중지',
   [Phrase.SaveBufferLabel]: '버퍼 저장',
-  [Phrase.SaveBufferDescription]: '자동으로 녹화되지 않은 최근 플레이를 저장합니다.',
+  [Phrase.SaveBufferDescription]: '활성 리플레이 버퍼를 수동 녹화로 저장합니다.',
   [Phrase.SaveReplayBufferHotKeyLabel]: '버퍼 저장 단축키',
   [Phrase.SaveReplayBufferHotKeyDescription]: '현재 리플레이 버퍼에 있는 영상을 수동 녹화로 디스크에 저장하는 단축키입니다.',
   [Phrase.StartFromReplayBufferHotKeyLabel]: '버퍼부터 시작 단축키',

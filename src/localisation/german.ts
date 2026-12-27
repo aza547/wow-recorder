@@ -457,7 +457,7 @@ const GERMAN: Translations = {
   [Phrase.StartManualRecordingTooltip]: 'Starte eine manuelle Aufnahme',
   [Phrase.StopManualRecordingTooltip]: 'Beende die manuelle Aufnahme',
   [Phrase.SaveBufferLabel]: 'Puffer speichern',
-  [Phrase.SaveBufferDescription]: 'Speichere die letzten Spielmomente, die nicht automatisch aufgenommen wurden.',
+  [Phrase.SaveBufferDescription]: 'Speichere den aktiven Replay-Puffer als manuelle Aufnahme.',
   [Phrase.SaveReplayBufferHotKeyLabel]: 'Hotkey: Puffer speichern',
   [Phrase.SaveReplayBufferHotKeyDescription]: 'Hotkey, um das aktuelle Material im Replay-Puffer als manuelle Aufnahme auf der Festplatte zu speichern.',
   [Phrase.StartFromReplayBufferHotKeyLabel]: 'Hotkey: Ab Puffer starten',

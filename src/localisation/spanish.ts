@@ -456,7 +456,7 @@ const SPANISH: Translations = {
   [Phrase.StartManualRecordingTooltip]: 'Iniciar una grabación manual.',
   [Phrase.StopManualRecordingTooltip]: 'Detener la grabación manual actual.',
   [Phrase.SaveBufferLabel]: 'Guardar búfer',
-  [Phrase.SaveBufferDescription]: 'Guarda los últimos momentos de juego que no se grabaron automáticamente.',
+  [Phrase.SaveBufferDescription]: 'Guarda el búfer de repetición activo como una grabación manual.',
   [Phrase.SaveReplayBufferHotKeyLabel]: 'Atajo de guardar búfer',
   [Phrase.SaveReplayBufferHotKeyDescription]: 'Atajo para guardar en disco el contenido actual del búfer de repetición como una grabación manual.',
   [Phrase.StartFromReplayBufferHotKeyLabel]: 'Atajo de iniciar desde búfer',

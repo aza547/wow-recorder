@@ -456,7 +456,7 @@ const RUSSIAN: Translations = {
   [Phrase.StartManualRecordingTooltip]: 'Начать ручную запись.',
   [Phrase.StopManualRecordingTooltip]: 'Остановить текущую ручную запись.',
   [Phrase.SaveBufferLabel]: 'Сохранить буфер',
-  [Phrase.SaveBufferDescription]: 'Сохраните последние моменты игры, которые не были записаны автоматически.',
+  [Phrase.SaveBufferDescription]: 'Сохраните активный буфер повтора в виде ручной записи.',
   [Phrase.SaveReplayBufferHotKeyLabel]: 'Клавиша сохранения буфера',
   [Phrase.SaveReplayBufferHotKeyDescription]: 'Горячая клавиша для сохранения содержимого буфера повтора на диск в виде ручной записи.',
   [Phrase.StartFromReplayBufferHotKeyLabel]: 'Клавиша старта из буфера',

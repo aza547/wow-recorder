@@ -312,6 +312,9 @@ const Status = ({
                 config={config}
                 seconds={replayBufferSeconds}
                 sizeMb={replayBufferSizeMb}
+                // Saving briefly changes the status to recording and back, so
+                // close the card to avoid the layout jumping around.
+                onSave={() => setOpen(false)}
               />
             </>
           ),

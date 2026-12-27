@@ -593,15 +593,21 @@ const AudioSourceControls = (props: IProps) => {
       <ToggleGroup
         type="multiple"
         variant="outline"
-        size="default"
+        size="xs"
+        className="h-10 justify-start gap-x-0.5 pr-1.5"
         value={selectedTracks}
         onValueChange={(values) => setSourceAudioTracks(src, values)}
+        aria-label={getLocalePhrase(language, Phrase.AudioTracksLabel)}
       >
+        {/* Labelled inline, as there isn't the height for column headings. */}
+        <span className="mr-1 flex h-full cursor-default items-center border-r border-popover-border px-3 text-xs text-foreground-lighter">
+          {getLocalePhrase(language, Phrase.AudioTracksLabel)}
+        </span>
         {obsAudioTracks.map((track, index) => (
           <ToggleGroupItem
             key={track}
             value={String(track)}
-            className="h-10 w-10 flex-none px-0 tabular-nums"
+            className="h-7 w-7 flex-none px-0 tabular-nums"
           >
             {index + 1}
           </ToggleGroupItem>
@@ -756,20 +762,6 @@ const AudioSourceControls = (props: IProps) => {
   const renderSourceTable = () => {
     return (
       <table className="table-auto w-max">
-        <thead>
-          <tr className="h-6">
-            <th></th>
-            <th className="px-2 text-center text-xs font-normal text-foreground-lighter">
-              {getLocalePhrase(language, Phrase.SourceHeading)}
-            </th>
-            <th className="px-2 text-center text-xs font-normal text-foreground-lighter">
-              {getLocalePhrase(language, Phrase.AudioTracksLabel)}
-            </th>
-            <th></th>
-            <th></th>
-            <th></th>
-          </tr>
-        </thead>
         <tbody>
           {config.audioSources.map(renderSourceRow)}
           <tr>

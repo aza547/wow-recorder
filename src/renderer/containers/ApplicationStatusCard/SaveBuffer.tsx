@@ -13,13 +13,20 @@ type SaveBufferProps = {
   config: ConfigurationSchema;
   seconds: number;
   sizeMb: number;
+  onSave: () => void;
 };
 
 /**
  * Shows how full the replay buffer is, with a button to save it to disk. Only
  * makes sense while the buffer is running, i.e. when ready to record.
  */
-const SaveBuffer = ({ language, config, seconds, sizeMb }: SaveBufferProps) => {
+const SaveBuffer = ({
+  language,
+  config,
+  seconds,
+  sizeMb,
+  onSave,
+}: SaveBufferProps) => {
   const lastClickRef = useRef(0);
 
   const save = () => {
@@ -28,6 +35,7 @@ const SaveBuffer = ({ language, config, seconds, sizeMb }: SaveBufferProps) => {
     if (now - lastClickRef.current < 1000) return;
     lastClickRef.current = now;
     ipc.saveReplayBuffer();
+    onSave();
   };
 
   return (

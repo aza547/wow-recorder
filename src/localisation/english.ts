@@ -457,7 +457,7 @@ const ENGLISH: Translations = {
   [Phrase.StartManualRecordingTooltip]: 'Start a manual recording.',
   [Phrase.StopManualRecordingTooltip]: 'Stop the current manual recording.',
   [Phrase.SaveBufferLabel]: 'Save Buffer',
-  [Phrase.SaveBufferDescription]: 'Save recent gameplay that wasn\'t recorded automatically.',
+  [Phrase.SaveBufferDescription]: 'Save the active replay buffer as a manual recording.',
   [Phrase.SaveReplayBufferHotKeyLabel]: 'Save Buffer Hotkey',
   [Phrase.SaveReplayBufferHotKeyDescription]: 'Hotkey to save the footage currently in the replay buffer to disk as a manual recording.',
   [Phrase.StartFromReplayBufferHotKeyLabel]: 'Start From Buffer Hotkey',

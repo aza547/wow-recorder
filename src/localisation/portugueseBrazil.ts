@@ -456,7 +456,7 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.StartManualRecordingTooltip]: 'Iniciar uma gravação manual.',
   [Phrase.StopManualRecordingTooltip]: 'Parar a gravação manual atual.',
   [Phrase.SaveBufferLabel]: 'Salvar Buffer',
-  [Phrase.SaveBufferDescription]: 'Salve os últimos momentos de jogo que não foram gravados automaticamente.',
+  [Phrase.SaveBufferDescription]: 'Salve o buffer de replay ativo como uma gravação manual.',
   [Phrase.SaveReplayBufferHotKeyLabel]: 'Atalho Salvar Buffer',
   [Phrase.SaveReplayBufferHotKeyDescription]: 'Atalho para salvar em disco, como gravação manual, o conteúdo atual do buffer de replay.',
   [Phrase.StartFromReplayBufferHotKeyLabel]: 'Atalho Iniciar do Buffer',
