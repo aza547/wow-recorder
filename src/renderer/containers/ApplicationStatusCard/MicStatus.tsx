@@ -17,7 +17,7 @@ const MicrophoneStatus = ({
         content={getLocalePhrase(appState.language, Phrase.MicListeningTooltip)}
         side="right"
       >
-        <Mic size={20} />
+        <Mic size={14} />
       </Tooltip>
     );
   }
@@ -28,7 +28,7 @@ const MicrophoneStatus = ({
         content={getLocalePhrase(appState.language, Phrase.MicMutedTooltip)}
         side="right"
       >
-        <MicOff size={20} />
+        <MicOff size={14} />
       </Tooltip>
     );
   }

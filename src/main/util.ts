@@ -437,10 +437,37 @@ const checkAdvancedCombatLogging = async (
   }
 };
 
+let errorReportsPaused = false;
+let errorReportResumeTimer: NodeJS.Timeout | undefined;
+
+/**
+ * Stop showing error reports to the user, they are still logged.
+ */
+const pauseErrorReports = () => {
+  clearTimeout(errorReportResumeTimer);
+  errorReportsPaused = true;
+};
+
+/**
+ * Start showing error reports again, after a delay in milliseconds.
+ */
+const resumeErrorReports = (delayMs: number) => {
+  clearTimeout(errorReportResumeTimer);
+
+  errorReportResumeTimer = setTimeout(() => {
+    errorReportsPaused = false;
+  }, delayMs);
+};
+
 /**
  * Adds an error to the error report component.
  */
 const emitErrorReport = (data: unknown) => {
+  if (errorReportsPaused) {
+    console.error('[Util] Not reporting error due to sleep', String(data));
+    return;
+  }
+
   console.error('[Util] Emitting error report', String(data));
 
   const report: ErrorReport = {
@@ -1334,6 +1361,7 @@ const refreshInstantReplayState = (activity: Activity) => {
 
   const current: InstantReplayData = {
     path: instantReplayFile,
+    flavour: activity.flavour,
     deaths: activity.deaths,
     category,
   };
@@ -1397,6 +1425,8 @@ export {
   convertUioHookEvent,
   getPromiseBomb,
   emitErrorReport,
+  pauseErrorReports,
+  resumeErrorReports,
   buildClipMetadata,
   buildKillVideoMetadata,
   isSinglePovKillVideo,

@@ -5,7 +5,7 @@ import Battleground from '../activitys/Battleground';
 import { Flavour } from '../main/types';
 import LogLine from './LogLine';
 import { VideoCategory } from '../types/VideoCategory';
-import { isUnitSelf } from './logutils';
+import { ambiguateForever, isUnitSelf } from './logutils';
 import RaidEncounter from 'activitys/RaidEncounter';
 
 export default class ForeverLogHandler extends LogHandler {
@@ -104,6 +104,13 @@ export default class ForeverLogHandler extends LogHandler {
     } else {
       console.info('[ForeverLogHandler] Uninteresting zone change');
     }
+  }
+
+  /**
+   * Forever players can have a last name, so are formatted differently.
+   */
+  protected parsePlayerName(nameRealm: string) {
+    return ambiguateForever(nameRealm);
   }
 
   private handleCombatantInfoLine(line: LogLine): void {

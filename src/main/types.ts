@@ -736,6 +736,7 @@ enum SoundAlerts {
 
 type InstantReplayData = {
   path: string;
+  flavour: Flavour;
   category: VideoCategory;
   deaths: PlayerDeathType[];
   challengeModeTimeline?: RawChallengeModeTimelineSegment[];

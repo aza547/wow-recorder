@@ -1,7 +1,6 @@
 import { MemoryRouter as Router, Routes, Route } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ErrorReport,
   MicStatus,
   Pages,
   RecStatus,
@@ -50,7 +49,6 @@ const WarcraftRecorder = () => {
   const [config, setConfig] = useSettings();
   const [error, setError] = useState<string>('');
   const [micStatus, setMicStatus] = useState<MicStatus>(MicStatus.NONE);
-  const [errorReports, setErrorReports] = useState<ErrorReport[]>([]);
   const updateNotified = useRef(false);
   const { toast } = useToast();
   const [combatLoggingStatus, setCombatLoggingStatus] =
@@ -217,10 +215,6 @@ const WarcraftRecorder = () => {
 
   const updateMicStatus = (status: unknown) => {
     setMicStatus(status as MicStatus);
-  };
-
-  const updateErrorReports = (report: unknown) => {
-    setErrorReports((prevArray) => [...prevArray, report as ErrorReport]);
   };
 
   const updateDiskStatus = (status: unknown) => {
@@ -498,7 +492,6 @@ const WarcraftRecorder = () => {
     ipc.on('updateActivityStatus', updateActivityStatus);
     ipc.on('updateSaveStatus', updateSaveStatus);
     ipc.on('updateMicStatus', updateMicStatus);
-    ipc.on('updateErrorReport', updateErrorReports);
     ipc.on('updateDiskStatus', updateDiskStatus);
     ipc.on('updateCloudStatus', updateCloudStatus);
     ipc.on('updateAvailable', onUpdateAvailable);
@@ -521,7 +514,6 @@ const WarcraftRecorder = () => {
       ipc.removeAllListeners('updateActivityStatus');
       ipc.removeAllListeners('updateSaveStatus');
       ipc.removeAllListeners('updateMicStatus');
-      ipc.removeAllListeners('updateErrorReport');
       ipc.removeAllListeners('updateDiskStatus');
       ipc.removeAllListeners('updateCloudStatus');
       ipc.removeAllListeners('updateAvailable');
@@ -575,13 +567,13 @@ const WarcraftRecorder = () => {
               <SideMenu
                 recorderStatus={recorderStatus}
                 replayBufferSeconds={replayBufferSeconds}
+                replayBufferSizeMb={replayBufferSizeMb}
                 videoCounters={videoCounters}
                 appState={appState}
                 setAppState={setAppState}
                 persistentProgressRef={persistentProgressRef}
                 error={error}
                 micStatus={micStatus}
-                errorReports={errorReports}
                 savingStatus={savingStatus}
                 config={config}
                 updateAvailable={updateAvailable}
