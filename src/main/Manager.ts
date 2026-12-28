@@ -20,6 +20,7 @@ import {
   redactSignedUrls,
   exists,
   pauseErrorReports,
+  resumeErrorReports,
 } from './util';
 import { VideoCategory } from '../types/VideoCategory';
 import Poller from '../utils/Poller';
@@ -1124,7 +1125,7 @@ export default class Manager {
 
     powerMonitor.on('resume', async () => {
       console.info('[Manager] Detected Windows waking up from a sleep.');
-      pauseErrorReports();
+      resumeErrorReports(60 * 1000); // Give OBS time to settle.
       await this.recorder.forceStop(true);
       this.poller.start();
     });

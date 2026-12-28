@@ -599,7 +599,6 @@ const AudioSourceControls = (props: IProps) => {
         onValueChange={(values) => setSourceAudioTracks(src, values)}
         aria-label={getLocalePhrase(language, Phrase.AudioTracksLabel)}
       >
-        {/* Labelled inline, as there isn't the height for column headings. */}
         <span className="mr-1 flex h-full cursor-default items-center border-r border-popover-border px-3 text-xs text-foreground-lighter">
           {getLocalePhrase(language, Phrase.AudioTracksLabel)}
         </span>

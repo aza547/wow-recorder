@@ -2,7 +2,6 @@ import {
   ActivityStatus,
   AppState,
   CombatLoggingStatus,
-  ErrorReport,
   MicStatus,
   RecStatus,
   SaveStatus,
@@ -18,7 +17,6 @@ type ApplicationStatusCardProps = ExpandableProps & {
   recorderStatus: RecStatus;
   error: string;
   micStatus: MicStatus;
-  errorReports: ErrorReport[];
   savingStatus: SaveStatus;
   config: ConfigurationSchema;
   appState: AppState;
@@ -32,7 +30,6 @@ const ApplicationStatusCard = ({
   recorderStatus,
   error,
   micStatus,
-  errorReports,
   savingStatus,
   config,
   appState,
@@ -54,7 +51,6 @@ const ApplicationStatusCard = ({
           status={recorderStatus}
           error={error}
           micStatus={micStatus}
-          errorReports={errorReports}
           savingStatus={savingStatus}
           config={config}
           appState={appState}

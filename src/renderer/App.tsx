@@ -1,7 +1,6 @@
 import { MemoryRouter as Router, Routes, Route } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ErrorReport,
   MicStatus,
   Pages,
   RecStatus,
@@ -38,7 +37,6 @@ import { RotateCcw } from 'lucide-react';
 import { VideoCategory } from 'types/VideoCategory';
 import { Phrase } from 'localisation/phrases';
 import _ from 'lodash';
-import { errorReportRetentionHours } from 'main/constants';
 import { playAudio } from './sounds';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import KillVideoProgress from './KillVideoProgress';
@@ -51,7 +49,6 @@ const WarcraftRecorder = () => {
   const [config, setConfig] = useSettings();
   const [error, setError] = useState<string>('');
   const [micStatus, setMicStatus] = useState<MicStatus>(MicStatus.NONE);
-  const [errorReports, setErrorReports] = useState<ErrorReport[]>([]);
   const updateNotified = useRef(false);
   const { toast } = useToast();
   const [combatLoggingStatus, setCombatLoggingStatus] =
@@ -218,10 +215,6 @@ const WarcraftRecorder = () => {
 
   const updateMicStatus = (status: unknown) => {
     setMicStatus(status as MicStatus);
-  };
-
-  const updateErrorReports = (report: unknown) => {
-    setErrorReports((prevArray) => [...prevArray, report as ErrorReport]);
   };
 
   const updateDiskStatus = (status: unknown) => {
@@ -499,7 +492,6 @@ const WarcraftRecorder = () => {
     ipc.on('updateActivityStatus', updateActivityStatus);
     ipc.on('updateSaveStatus', updateSaveStatus);
     ipc.on('updateMicStatus', updateMicStatus);
-    ipc.on('updateErrorReport', updateErrorReports);
     ipc.on('updateDiskStatus', updateDiskStatus);
     ipc.on('updateCloudStatus', updateCloudStatus);
     ipc.on('updateAvailable', onUpdateAvailable);
@@ -522,7 +514,6 @@ const WarcraftRecorder = () => {
       ipc.removeAllListeners('updateActivityStatus');
       ipc.removeAllListeners('updateSaveStatus');
       ipc.removeAllListeners('updateMicStatus');
-      ipc.removeAllListeners('updateErrorReport');
       ipc.removeAllListeners('updateDiskStatus');
       ipc.removeAllListeners('updateCloudStatus');
       ipc.removeAllListeners('updateAvailable');
@@ -539,22 +530,6 @@ const WarcraftRecorder = () => {
       ipc.removeAllListeners('updateInstantReplayState');
     };
   }, [onUpdateAvailable]);
-
-  useEffect(() => {
-    // Forget about old errors. Checked regularly rather than with a timeout per
-    // error, so that it behaves if the PC sleeps.
-    const interval = setInterval(() => {
-      const retentionMs = errorReportRetentionHours * 60 * 60 * 1000;
-      const cutoff = Date.now() - retentionMs;
-
-      setErrorReports((prev) => {
-        const recent = prev.filter(({ date }) => date.getTime() > cutoff);
-        return recent.length === prev.length ? prev : recent;
-      });
-    }, 60 * 1000);
-
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     // Purely for testing the new season dialog from the dev console.
@@ -599,7 +574,6 @@ const WarcraftRecorder = () => {
                 persistentProgressRef={persistentProgressRef}
                 error={error}
                 micStatus={micStatus}
-                errorReports={errorReports}
                 savingStatus={savingStatus}
                 config={config}
                 updateAvailable={updateAvailable}

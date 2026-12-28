@@ -21,7 +21,6 @@ import {
   ActivityStatus,
   CombatLoggingStatus,
   AppState,
-  ErrorReport,
   InstantReplayState,
   MicStatus,
   Pages,
@@ -73,7 +72,6 @@ interface IProps {
   persistentProgressRef: RefObject<number>;
   error: string;
   micStatus: MicStatus;
-  errorReports: ErrorReport[];
   savingStatus: SaveStatus;
   config: ConfigurationSchema;
   updateAvailable: boolean;
@@ -97,7 +95,6 @@ const SideMenu = (props: IProps) => {
     persistentProgressRef,
     error,
     micStatus,
-    errorReports,
     savingStatus,
     config,
     updateAvailable,
@@ -399,7 +396,6 @@ const SideMenu = (props: IProps) => {
             activityStatus={activityStatus}
             error={error}
             micStatus={micStatus}
-            errorReports={errorReports}
             savingStatus={savingStatus}
             config={config}
             appState={appState}

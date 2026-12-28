@@ -2072,11 +2072,6 @@ const killVideoPeaksPerSecond = 50;
 // here in the run up to a new season, should be updated on the API on launch.
 const latestSeasonName = 'Midnight Season 2';
 
-/**
- * How long to show an error report to the user for.
- */
-const errorReportRetentionHours = 24;
-
 export {
   months,
   categoryTabSx,
@@ -2128,5 +2123,4 @@ export {
   killVideoMusicVolumeScale,
   killVideoPeaksPerSecond,
   latestSeasonName,
-  errorReportRetentionHours,
 };

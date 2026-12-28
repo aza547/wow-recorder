@@ -437,32 +437,33 @@ const checkAdvancedCombatLogging = async (
   }
 };
 
-const errorReportPauseMs = 60 * 1000;
-let errorReportPauseTimer: NodeJS.Timeout | undefined;
+let errorReportsPaused = false;
+let errorReportResumeTimer: NodeJS.Timeout | undefined;
 
 /**
- * Briefly stop showing error reports to the user, they are still logged. For
- * use around Windows sleeping and waking, which can upset OBS harmlessly.
+ * Stop showing error reports to the user, they are still logged.
  */
 const pauseErrorReports = () => {
-  clearTimeout(errorReportPauseTimer);
-  const start = Date.now();
+  clearTimeout(errorReportResumeTimer);
+  errorReportsPaused = true;
+};
 
-  errorReportPauseTimer = setTimeout(() => {
-    errorReportPauseTimer = undefined;
+/**
+ * Start showing error reports again, after a delay in milliseconds.
+ */
+const resumeErrorReports = (delayMs: number) => {
+  clearTimeout(errorReportResumeTimer);
 
-    if (Date.now() - start > errorReportPauseMs * 2) {
-      // Fired very late, so we slept through it and have only just woken up.
-      pauseErrorReports();
-    }
-  }, errorReportPauseMs);
+  errorReportResumeTimer = setTimeout(() => {
+    errorReportsPaused = false;
+  }, delayMs);
 };
 
 /**
  * Adds an error to the error report component.
  */
 const emitErrorReport = (data: unknown) => {
-  if (errorReportPauseTimer) {
+  if (errorReportsPaused) {
     console.error('[Util] Not reporting error due to sleep', String(data));
     return;
   }
@@ -1424,6 +1425,7 @@ export {
   getPromiseBomb,
   emitErrorReport,
   pauseErrorReports,
+  resumeErrorReports,
   buildClipMetadata,
   buildKillVideoMetadata,
   isSinglePovKillVideo,

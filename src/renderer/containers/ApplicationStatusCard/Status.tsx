@@ -19,7 +19,6 @@ import {
   RecStatus,
   SaveStatus,
 } from 'main/types';
-import { errorReportRetentionHours } from 'main/constants';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { Button } from 'renderer/components/Button/Button';
 import Separator from 'renderer/components/Separator/Separator';
@@ -32,11 +31,12 @@ import MicrophoneStatus from './MicStatus';
 import SaveBuffer from './SaveBuffer';
 import StatusCardHeader from './StatusCardHeader';
 
+const ipc = window.electron.ipcRenderer;
+
 type StatusProps = ExpandableProps & {
   status: RecStatus;
   error: string;
   micStatus: MicStatus;
-  errorReports: ErrorReport[];
   savingStatus: SaveStatus;
   config: ConfigurationSchema;
   appState: AppState;
@@ -72,7 +72,9 @@ const statusVariants: Record<RecStatus, StatusLightVariant> = {
   [RecStatus.Reconfiguring]: 'waiting',
 };
 
-// Drop the "Error: " that comes from converting an Error to a string.
+// How long to show an error report to the user for.
+const errorReportRetentionHours = 24;
+
 // So that the month name matches the language of the text around it.
 const dateLocales: Record<Language, string> = {
   [Language.ENGLISH]: 'en-GB',
@@ -86,13 +88,13 @@ const dateLocales: Record<Language, string> = {
   [Language.ITALIAN]: 'it-IT',
 };
 
+// Drop the "Error: " that comes from converting an Error to a string.
 const stripErrorPrefix = (text: string) => text.replace(/^Error:\s*/, '');
 
 const Status = ({
   status,
   error,
   micStatus,
-  errorReports,
   savingStatus,
   config,
   appState,
@@ -105,6 +107,31 @@ const Status = ({
 }: StatusProps) => {
   const { language } = appState;
   const [recTimerSec, setRecTimerSec] = useState(0);
+  const [errorReports, setErrorReports] = useState<ErrorReport[]>([]);
+
+  useEffect(() => {
+    ipc.on('updateErrorReport', (report) => {
+      setErrorReports((prev) => [...prev, report as ErrorReport]);
+    });
+
+    return () => ipc.removeAllListeners('updateErrorReport');
+  }, []);
+
+  useEffect(() => {
+    // Forget about old errors. Checked regularly rather than with a timeout per
+    // error, so that it behaves if the PC sleeps.
+    const interval = setInterval(() => {
+      const retentionMs = errorReportRetentionHours * 60 * 60 * 1000;
+      const cutoff = Date.now() - retentionMs;
+
+      setErrorReports((prev) => {
+        const recent = prev.filter(({ date }) => date.getTime() > cutoff);
+        return recent.length === prev.length ? prev : recent;
+      });
+    }, 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     if (!activityStatus) return;

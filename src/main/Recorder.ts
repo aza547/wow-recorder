@@ -463,9 +463,9 @@ export default class Recorder extends EventEmitter {
         (source) => source.id !== id,
       );
 
-      // Leave any remaining mics as they are, or we would mute them if the
-      // push to talk key is currently held.
       if (!this.hasMicConfigured()) {
+        // Leave any remaining mics as they are, or we would mute them if the
+        // push to talk key is currently held.
         this.resetMicState(this.cfg.get<boolean>('pushToTalk'));
       }
     });
@@ -1594,7 +1594,6 @@ export default class Recorder extends EventEmitter {
    * before, unlike the mute and unmute functions which only act on a change.
    */
   private resetMicState(pushToTalk: boolean) {
-    // A pending push to talk release would mute the mics after this reset.
     clearTimeout(this.pttReleaseDelayTimer);
     this.pttReleaseDelayTimer = undefined;
 
