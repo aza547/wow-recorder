@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Make the button to open the viewpoint drawer more obvious, and show how many of the roster have a viewpoint.
 - Replace the test menu with a dialog, with separate tests for retail, classic and Forever.
 - Label the audio tracks inline in the scene editor, and remove the column headings.
+- Show how many videos are locked and tagged under the lock and tag icons, e.g. 1/2, replacing the folder icons.
+- Sort the lock and tag columns separately, by the number of locked or tagged videos.
+- Show a spinner on the tag icon while a tag is saving, and on the lock icon while locking multiple viewpoints.
 ### Added
 - [Issue 956](https://github.com/aza547/wow-recorder/issues/956) - Add a reminder to update and review settings when a new season starts.
 - [Issue 781](https://github.com/aza547/wow-recorder/issues/781) - Allow a custom canvas resolution to be set.
@@ -31,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix the scene preview staying hidden after opening the log folder or bundle location from the diagnostics dialog.
 - Fix multi viewpoint videos showing a placeholder player name in the Tag, Lock and Delete dialogs.
 - Fix button tooltips appearing behind the Delete, Upload and Download dialogs, or when closing a dialog.
+- Fix the lock icon showing a spinner when tagging or deleting a video.
+- Fix the locked and tagged counts not updating when only some viewpoints of a video changed.
 
 ## [7.16.2] - 2026-12-22
 ### Changed
