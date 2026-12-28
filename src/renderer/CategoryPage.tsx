@@ -637,7 +637,9 @@ const CategoryPage = (props: IProps) => {
       return (
         <BulkTransferDialog
           tooltip={tooltip}
-          key={toTransfer.map((v) => v.videoName).join(',')} // Forces a remount on selection change.
+          // Forces a remount on selection change. The prefix keeps the upload and
+          // download buttons distinct, as they are siblings and both can be empty.
+          key={`${upload ? 'upload' : 'download'}:${toTransfer.map((v) => v.videoName).join(',')}`}
           inScope={toTransfer}
           appState={appState}
           upload={upload}
