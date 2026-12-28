@@ -20,31 +20,17 @@ export const isUnitPlayer = (flags: number) => {
   return isPlayerControlled && isPlayerType;
 };
 
-export const ambiguate = (nameRealm: string): string[] => {
-  const split = nameRealm.split('-');
+export const ambiguate = (nameRealmRegion: string): string[] => {
+  const split = nameRealmRegion.split('-');
   const name = split[0];
   const realm = split[1];
-  const region = split[3];
+  const region = split[2];
   return [name, realm, region];
 };
 
-const regions = ['US', 'EU', 'KR', 'TW', 'CN'];
-
-/**
- * As above, but for Forever where players can have a last name, which we
- * include in the name. The format is First-Last-Realm-Region, where the last
- * name and region are treated as optional.
- */
-export const ambiguateForever = (
-  nameRealm: string,
-): [name: string, realm?: string, region?: string] => {
-  const split = nameRealm.split('-');
-
-  // Take the region off first. Without it, a third part means a last name.
-  const hasRegion =
-    split.length > 2 && regions.includes(split[split.length - 1]);
-  const region = hasRegion ? split.pop() : undefined;
-
-  const realm = split.length > 1 ? split.pop() : undefined;
-  return [split.join(' '), realm, region];
+export const ambiguateForever = (nameRealmRegion: string): string[] => {
+  const split = nameRealmRegion.split('-');
+  const name = split.slice(0, -2).join(' '); // Forever has two names.
+  const [realm, region] = split.slice(-2);
+  return [name, realm, region];
 };

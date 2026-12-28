@@ -579,11 +579,8 @@ export default abstract class LogHandler {
   /**
    * Get the name, realm and region of a player from their name in the log.
    */
-  protected parsePlayerName(
-    nameRealm: string,
-  ): [name: string, realm?: string, region?: string] {
-    const [name, realm, region] = ambiguate(nameRealm);
-    return [name, realm, region];
+  protected parsePlayerName(nameRealm: string) {
+    return ambiguate(nameRealm);
   }
 
   protected processCombatant(
