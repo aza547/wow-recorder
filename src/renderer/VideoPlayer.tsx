@@ -274,7 +274,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
       return marks;
     }
 
-    const deaths = instantReplay ? instantReplay.deaths : videos[0].deaths;
+    const { deaths, flavour } = instantReplay ?? videos[0];
     const deathMarkerConfig = convertNumToDeathMarkers(config.deathMarkers);
 
     if (!deaths) {
@@ -282,14 +282,14 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     }
 
     if (instantReplay || deathMarkerConfig === DeathMarkers.ALL) {
-      getAllDeathMarkers(deaths, language)
+      getAllDeathMarkers(deaths, flavour, language)
         .map(getDeathMark)
         .forEach((m) => marks.push(m));
     } else if (deathMarkerConfig === DeathMarkers.OWN) {
       const { player } = videos[0];
 
       if (player) {
-        getOwnDeathMarkers(deaths, player, language)
+        getOwnDeathMarkers(deaths, player, flavour, language)
           .map(getDeathMark)
           .forEach((m) => marks.push(m));
       }

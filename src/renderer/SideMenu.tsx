@@ -5,6 +5,7 @@ import {
   Dice3,
   Dice5,
   FileText,
+  FlaskConical,
   Goal,
   HardHat,
   CircleFadingPlay,
@@ -46,7 +47,6 @@ import { setConfigValue } from './useSettings';
 import { getCategoryIndex } from './rendererutils';
 import Menu from './components/Menu';
 import Separator from './components/Separator/Separator';
-import TestButton from './TestButton';
 import DiscordButton from './DiscordButton';
 import ApplicationStatusCard from './containers/ApplicationStatusCard/ApplicationStatusCard';
 import { ScrollArea } from './components/ScrollArea/ScrollArea';
@@ -58,6 +58,7 @@ import { Badge } from './components/Badge/Badge';
 import { Button } from './components/Button/Button';
 import { Tooltip } from './components/Tooltip/Tooltip';
 import DiagnosticsDialog from './DiagnosticsDialog';
+import TestDialog from './TestDialog';
 import { cn } from './components/utils';
 
 const ipc = window.electron.ipcRenderer;
@@ -475,7 +476,20 @@ const SideMenu = (props: IProps) => {
                   <FileText size={20} />
                 </Button>
               </DiagnosticsDialog>
-              <TestButton recorderStatus={recorderStatus} appState={appState} />
+              <TestDialog
+                recorderStatus={recorderStatus}
+                config={config}
+                appState={appState}
+                setPreviewEnabled={setPreviewEnabled}
+              >
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={getLocalePhrase(language, Phrase.TestDialogTitle)}
+                >
+                  <FlaskConical size={20} />
+                </Button>
+              </TestDialog>
               <DiscordButton appState={appState} />
               <PatreonButton appState={appState} />
             </div>

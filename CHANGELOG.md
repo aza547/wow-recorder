@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Move the save buffer button into the recorder status card, alongside the replay buffer usage.
 - Move instant replay to the end of the recordings list, with a badge to show if it's online.
 - Make the button to open the viewpoint drawer more obvious, and show how many of the roster have a viewpoint.
-- Open the test menu on click rather than on hover.
+- Replace the test menu with a dialog, with separate tests for retail, classic and Forever.
 - Label the audio tracks inline in the scene editor, and remove the column headings.
 ### Added
 - [Issue 956](https://github.com/aza547/wow-recorder/issues/956) - Add a reminder to update and review settings when a new season starts.
@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix videos being recorded at 60 FPS when 10 FPS is selected.
 - Fix a race condition where the app could end up in an invalid state whilst reconfiguring.
 - Fix the microphone status not updating when adding or removing a microphone.
+- Fix the last name of Forever characters being treated as their realm.
 - Fix the scene preview staying hidden after opening the log folder or bundle location from the diagnostics dialog.
 - Fix multi viewpoint videos showing a placeholder player name in the Tag, Lock and Delete dialogs.
 - Fix button tooltips appearing behind the Delete, Upload and Download dialogs, or when closing a dialog.

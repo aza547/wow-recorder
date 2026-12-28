@@ -40,7 +40,7 @@ import {
   AppState,
   RendererClip,
 } from 'main/types';
-import { ambiguate } from 'parsing/logutils';
+import { ambiguate, ambiguateForever } from 'parsing/logutils';
 import { VideoCategory } from 'types/VideoCategory';
 import { ESupportedEncoders, QualityPresets } from 'main/obsEnums';
 import {
@@ -77,6 +77,15 @@ const getFormattedDuration = (video: RendererVideo) => {
   return `${formattedMinutes}:${formattedSeconds}`;
 };
 
+const getDeathName = (death: PlayerDeathType, flavour: Flavour) => {
+  const [name] =
+    flavour === Flavour.Forever
+      ? ambiguateForever(death.name)
+      : ambiguate(death.name);
+
+  return name;
+};
+
 /**
  * Return an array of death markers for a video.
  * @param video the RendereVideo data type for the video
@@ -84,12 +93,13 @@ const getFormattedDuration = (video: RendererVideo) => {
 const getOwnDeathMarkers = (
   deaths: PlayerDeathType[],
   player: RawCombatant,
+  flavour: Flavour,
   language: Language,
 ) => {
   const videoMarkers: VideoMarker[] = [];
 
   deaths.forEach((death: PlayerDeathType) => {
-    const [name] = ambiguate(death.name);
+    const name = getDeathName(death, flavour);
 
     let markerText = getLocalePhrase(language, Phrase.Death);
     markerText += ` (${name})`;
@@ -105,7 +115,10 @@ const getOwnDeathMarkers = (
       return;
     }
 
-    if (player._name === name) {
+    // Older Forever recordings only have the first name saved for the player.
+    const [firstName] = ambiguate(death.name);
+
+    if (player._name === name || player._name === firstName) {
       videoMarkers.push({
         time: death.timestamp,
         text: markerText,
@@ -123,7 +136,11 @@ const getOwnDeathMarkers = (
  * @param video the RendereVideo data type for the video
  * @param ownOnly true if should only get the players deaths
  */
-const getAllDeathMarkers = (deaths: PlayerDeathType[], language: Language) => {
+const getAllDeathMarkers = (
+  deaths: PlayerDeathType[],
+  flavour: Flavour,
+  language: Language,
+) => {
   const videoMarkers: VideoMarker[] = [];
 
   const groupedDeathsByTimestamp = deaths.reduce(
@@ -153,7 +170,7 @@ const getAllDeathMarkers = (deaths: PlayerDeathType[], language: Language) => {
     .map((arr) => arr[0]);
 
   singleDeaths.forEach((death: PlayerDeathType) => {
-    const [name] = ambiguate(death.name);
+    const name = getDeathName(death, flavour);
     let markerText = getLocalePhrase(language, Phrase.Death);
     markerText += ` (${name})`;
     let color: string;

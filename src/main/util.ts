@@ -1361,6 +1361,7 @@ const refreshInstantReplayState = (activity: Activity) => {
 
   const current: InstantReplayData = {
     path: instantReplayFile,
+    flavour: activity.flavour,
     deaths: activity.deaths,
     category,
   };

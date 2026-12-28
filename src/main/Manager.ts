@@ -54,6 +54,7 @@ import { ERecordingState } from './obsEnums';
 import { killVideoMusicExtensions } from './constants';
 import {
   runClassicRecordingTest,
+  runForeverRecordingTest,
   runRetailRecordingTest,
 } from '../utils/testButtonUtils';
 import VideoProcessQueue from './VideoProcessQueue';
@@ -261,26 +262,37 @@ export default class Manager {
   }
 
   /**
-   * Run a test. We prefer retail here, if the user doesn't have a retail path
-   * configured, then fall back to classic. We only pass through the category
-   * for retail, any classic tests will default to 2v2. Probably should fix
-   * that.
+   * Run a test for the given flavour of WoW. The category is only used for
+   * retail, as the only classic test is a 2v2 and the only Forever one a raid.
    */
-  public test(category: VideoCategory, endTest: boolean) {
-    const retail = this.retailLogHandler || this.retailPtrLogHandler;
+  public test(flavour: Flavour, category: VideoCategory, endTest: boolean) {
+    if (flavour === Flavour.Retail) {
+      const retail = this.retailLogHandler || this.retailPtrLogHandler;
 
-    if (retail) {
-      console.info('[Manager] Running retail test');
-      const parser = retail.combatLogWatcher;
-      runRetailRecordingTest(category, parser, endTest);
+      if (retail) {
+        console.info('[Manager] Running retail test');
+        runRetailRecordingTest(category, retail.combatLogWatcher, endTest);
+        return;
+      }
+    }
+
+    if (flavour === Flavour.Classic) {
+      const classic = this.classicLogHandler || this.classicPtrLogHandler;
+
+      if (classic) {
+        console.info('[Manager] Running classic test');
+        runClassicRecordingTest(classic.combatLogWatcher, endTest);
+        return;
+      }
+    }
+
+    if (flavour === Flavour.Forever && this.foreverLogHandler) {
+      console.info('[Manager] Running forever test');
+      runForeverRecordingTest(this.foreverLogHandler.combatLogWatcher, endTest);
       return;
     }
 
-    if (this.classicLogHandler) {
-      console.info('[Manager] Running classic test');
-      const parser = this.classicLogHandler.combatLogWatcher;
-      runClassicRecordingTest(parser, endTest);
-    }
+    console.warn('[Manager] Unable to run a test for', flavour);
   }
 
   /**
@@ -829,11 +841,12 @@ export default class Manager {
       }
     });
 
-    // Test listener, to enable the test button to start a test.
+    // Test listener, to enable the test dialog to start a test.
     ipcMain.on('test', (_event, args) => {
-      const testCategory = args[0] as VideoCategory;
-      const endTest = Boolean(args[1]);
-      this.test(testCategory, endTest);
+      const flavour = args[0] as Flavour;
+      const testCategory = args[1] as VideoCategory;
+      const endTest = Boolean(args[2]);
+      this.test(flavour, testCategory, endTest);
     });
 
     // Clipping listener.
@@ -994,13 +1007,6 @@ export default class Manager {
     // Handles a click of the force stop button.
     ipcMain.on('forceStopRecording', async () => {
       LogHandler.forceEndActivity();
-    });
-
-    // Test listener, to enable the test button to start a test.
-    ipcMain.on('test', (_event, args) => {
-      const testCategory = args[0] as VideoCategory;
-      const endTest = Boolean(args[1]);
-      this.test(testCategory, endTest);
     });
 
     /**
