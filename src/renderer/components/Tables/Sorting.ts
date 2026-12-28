@@ -83,26 +83,32 @@ export const viewPointCountSort = (
   return playerB.localeCompare(playerA);
 };
 
-export const detailSort = (
+/**
+ * Sort by how many videos in the group match, then by the size of the group.
+ */
+const groupCountSort = (
+  a: RendererVideo,
+  b: RendererVideo,
+  matches: (rv: RendererVideo) => boolean,
+) => {
+  const groupA = [a, ...a.multiPov];
+  const groupB = [b, ...b.multiPov];
+
+  const countA = groupA.filter(matches).length;
+  const countB = groupB.filter(matches).length;
+
+  return countA - countB || groupA.length - groupB.length;
+};
+
+export const lockedCountSort = (
   a: Row<typeof stockFeatures, RendererVideo>,
   b: Row<typeof stockFeatures, RendererVideo>,
-) => {
-  const aProtected = a.original.isProtected;
-  const bProtected = b.original.isProtected;
+) => groupCountSort(a.original, b.original, (rv) => rv.isProtected);
 
-  const aTag = a.original.tag;
-  const bTag = b.original.tag;
-
-  if ((aProtected && !bProtected) || (aTag && !bTag)) {
-    return 1;
-  }
-
-  if ((!aProtected && bProtected) || (!aTag && bTag)) {
-    return -1;
-  }
-
-  return 0;
-};
+export const taggedCountSort = (
+  a: Row<typeof stockFeatures, RendererVideo>,
+  b: Row<typeof stockFeatures, RendererVideo>,
+) => groupCountSort(a.original, b.original, (rv) => Boolean(rv.tag));
 
 export const clipActivitySort = (
   a: Row<typeof stockFeatures, RendererVideo>,

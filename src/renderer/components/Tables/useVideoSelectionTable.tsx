@@ -32,7 +32,8 @@ import {
   populateDurationCell,
   populateDateCell,
   populateViewpointCell,
-  populateDetailsCell,
+  populateLockButtonCell,
+  populateTagButtonCell,
   populateMapCell,
   populateLevelCell,
   populateActivityCell,
@@ -61,7 +62,8 @@ import {
   durationSort,
   viewPointCountSort,
   levelSort,
-  detailSort,
+  lockedCountSort,
+  taggedCountSort,
   clipActivitySort,
 } from './Sorting';
 import { getLocaleCategoryLabel } from 'localisation/translations';
@@ -116,28 +118,54 @@ const useVideoSelectionTable = (
     pageSize: 100,
   });
 
+  /**
+   * The lock and tag button columns, which lead every category's table.
+   */
+  const lockAndTagColumns: ColumnDef<
+    typeof stockFeatures,
+    RendererVideo,
+    unknown
+  >[] = [
+    {
+      id: 'Lock',
+      size: 44,
+      minSize: 44,
+      accessorFn: (v) => v,
+      sortFn: lockedCountSort,
+      header: DetailsHeader,
+      cell: (ctx) =>
+        populateLockButtonCell(
+          ctx,
+          language,
+          cloudStatus,
+          setVideoState,
+          setDialog,
+          setLockDialogVideoTargetId,
+        ),
+    },
+    {
+      id: 'Tag',
+      size: 44,
+      minSize: 44,
+      accessorFn: (v) => v,
+      sortFn: taggedCountSort,
+      header: DetailsHeader,
+      cell: (ctx) =>
+        populateTagButtonCell(
+          ctx,
+          language,
+          cloudStatus,
+          setDialog,
+          setTagDialogVideoTargetId,
+        ),
+    },
+  ];
+
   // Tanstack table relies on stable references, so while we have the React
   // compiler enabled we still need useMemo here or weird stuff will happen.
   const raidColumns: ColumnDef<typeof stockFeatures, RendererVideo, unknown>[] =
     [
-      {
-        id: 'Details',
-        size: 90,
-        minSize: 90,
-        accessorFn: (v) => v,
-        sortFn: (a, b) => detailSort(a, b),
-        header: DetailsHeader,
-        cell: (ctx) =>
-          populateDetailsCell(
-            ctx,
-            language,
-            cloudStatus,
-            setVideoState,
-            setDialog,
-            setLockDialogVideoTargetId,
-            setTagDialogVideoTargetId,
-          ),
-      },
+      ...lockAndTagColumns,
       {
         id: 'Encounter',
         size: 300,
@@ -214,24 +242,7 @@ const useVideoSelectionTable = (
     RendererVideo,
     unknown
   >[] = [
-    {
-      id: 'Details',
-      size: 90,
-      minSize: 90,
-      accessorFn: (v) => v,
-      sortFn: (a, b) => detailSort(a, b),
-      header: DetailsHeader,
-      cell: (ctx) =>
-        populateDetailsCell(
-          ctx,
-          language,
-          cloudStatus,
-          setVideoState,
-          setDialog,
-          setLockDialogVideoTargetId,
-          setTagDialogVideoTargetId,
-        ),
-    },
+    ...lockAndTagColumns,
     {
       id: 'Map',
       size: 300,
@@ -281,24 +292,7 @@ const useVideoSelectionTable = (
     RendererVideo,
     unknown
   >[] = [
-    {
-      id: 'Details',
-      size: 90,
-      minSize: 90,
-      accessorFn: (v) => v,
-      sortFn: (a, b) => detailSort(a, b),
-      header: DetailsHeader,
-      cell: (ctx) =>
-        populateDetailsCell(
-          ctx,
-          language,
-          cloudStatus,
-          setVideoState,
-          setDialog,
-          setLockDialogVideoTargetId,
-          setTagDialogVideoTargetId,
-        ),
-    },
+    ...lockAndTagColumns,
     {
       id: 'Map',
       size: 300,
@@ -364,24 +358,7 @@ const useVideoSelectionTable = (
     RendererVideo,
     unknown
   >[] = [
-    {
-      id: 'Details',
-      size: 90,
-      minSize: 90,
-      accessorFn: (v) => v,
-      sortFn: (a, b) => detailSort(a, b),
-      header: DetailsHeader,
-      cell: (ctx) =>
-        populateDetailsCell(
-          ctx,
-          language,
-          cloudStatus,
-          setVideoState,
-          setDialog,
-          setLockDialogVideoTargetId,
-          setTagDialogVideoTargetId,
-        ),
-    },
+    ...lockAndTagColumns,
     {
       id: 'Map',
       size: 300,
@@ -431,24 +408,7 @@ const useVideoSelectionTable = (
     RendererVideo,
     unknown
   >[] = [
-    {
-      id: 'Details',
-      size: 90,
-      minSize: 90,
-      accessorFn: (v) => v,
-      sortFn: (a, b) => detailSort(a, b),
-      header: DetailsHeader,
-      cell: (ctx) =>
-        populateDetailsCell(
-          ctx,
-          language,
-          cloudStatus,
-          setVideoState,
-          setDialog,
-          setLockDialogVideoTargetId,
-          setTagDialogVideoTargetId,
-        ),
-    },
+    ...lockAndTagColumns,
     {
       id: 'Type',
       size: 160,
@@ -507,24 +467,7 @@ const useVideoSelectionTable = (
     RendererVideo,
     unknown
   >[] = [
-    {
-      id: 'Details',
-      size: 90,
-      minSize: 90,
-      accessorFn: (v) => v,
-      sortFn: (a, b) => detailSort(a, b),
-      header: DetailsHeader,
-      cell: (ctx) =>
-        populateDetailsCell(
-          ctx,
-          language,
-          cloudStatus,
-          setVideoState,
-          setDialog,
-          setLockDialogVideoTargetId,
-          setTagDialogVideoTargetId,
-        ),
-    },
+    ...lockAndTagColumns,
     {
       id: 'Type',
       size: 160,

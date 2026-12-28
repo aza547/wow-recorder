@@ -362,7 +362,11 @@ const VideoSelectionTable = (props: IProps) => {
   const renderBaseCell = (
     cell: Cell<typeof stockFeatures, RendererVideo, unknown>,
   ) => {
-    const className = isRigidColumn(cell.column) ? 'px-2' : 'px-2 truncate';
+    let className = isRigidColumn(cell.column) ? 'px-2' : 'px-2 truncate';
+
+    // The lock and tag buttons sit together, so have no padding between them.
+    if (cell.column.id === 'Lock') className = 'pl-2 pr-0';
+    if (cell.column.id === 'Tag') className = 'pl-0 pr-2';
 
     return (
       <td className={className} key={cell.id}>

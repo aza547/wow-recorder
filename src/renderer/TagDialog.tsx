@@ -168,11 +168,7 @@ export default function TagDialog(props: IProps) {
 
         return (
           <div className="truncate text-sm">
-            {tag || (
-              <span className="text-white/40">
-                {getLocalePhrase(language, Phrase.NoCustomTag)}
-              </span>
-            )}
+            {tag || getLocalePhrase(language, Phrase.NoCustomTag)}
           </div>
         );
       },

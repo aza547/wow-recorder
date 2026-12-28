@@ -100,53 +100,65 @@ export const populateActivityCell = (
   return <div className="truncate">{activity}</div>;
 };
 
-export const populateDetailsCell = (
+export const populateLockButtonCell = (
   ctx: CellContext<typeof stockFeatures, RendererVideo, unknown>,
   language: Language,
   cloudStatus: CloudStatus,
   setVideoState: Dispatch<SetStateAction<RendererVideo[]>>,
   setDialog: Dispatch<SetStateAction<DialogType>>,
   setLockDialogVideoTargetId: Dispatch<SetStateAction<string | null>>,
+) => {
+  const video = ctx.row.original;
+
+  if (video.multiPov.length > 0) {
+    return (
+      <MultiLockButton
+        language={language}
+        parent={video}
+        setDialog={setDialog}
+        setLockDialogVideoTargetId={setLockDialogVideoTargetId}
+      />
+    );
+  }
+
+  return (
+    <LockButton
+      language={language}
+      cloudStatus={cloudStatus}
+      video={video}
+      setVideoState={setVideoState}
+    />
+  );
+};
+
+export const populateTagButtonCell = (
+  ctx: CellContext<typeof stockFeatures, RendererVideo, unknown>,
+  language: Language,
+  cloudStatus: CloudStatus,
+  setDialog: Dispatch<SetStateAction<DialogType>>,
   setTagDialogVideoTargetId: Dispatch<SetStateAction<string | null>>,
 ) => {
   const video = ctx.row.original;
-  const group = [video, ...video.multiPov];
+
+  if (video.multiPov.length > 0) {
+    return (
+      <MultiTagButton
+        language={language}
+        parent={video}
+        setDialog={setDialog}
+        setTagDialogVideoTargetId={setTagDialogVideoTargetId}
+      />
+    );
+  }
 
   return (
-    <Box className="inline-flex">
-      {group.length > 1 ? (
-        <MultiLockButton
-          language={language}
-          parent={video}
-          setDialog={setDialog}
-          setLockDialogVideoTargetId={setLockDialogVideoTargetId}
-        />
-      ) : (
-        <LockButton
-          language={language}
-          cloudStatus={cloudStatus}
-          video={video}
-          setVideoState={setVideoState}
-        />
-      )}
-
-      {group.length > 1 ? (
-        <MultiTagButton
-          language={language}
-          parent={video}
-          setDialog={setDialog}
-          setTagDialogVideoTargetId={setTagDialogVideoTargetId}
-        />
-      ) : (
-        <TagButton
-          language={language}
-          cloudStatus={cloudStatus}
-          video={video}
-          setDialog={setDialog}
-          setTagDialogVideoTargetId={setTagDialogVideoTargetId}
-        />
-      )}
-    </Box>
+    <TagButton
+      language={language}
+      cloudStatus={cloudStatus}
+      video={video}
+      setDialog={setDialog}
+      setTagDialogVideoTargetId={setTagDialogVideoTargetId}
+    />
   );
 };
 
