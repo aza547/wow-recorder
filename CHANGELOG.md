@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix button tooltips appearing behind the Delete, Upload and Download dialogs, or when closing a dialog.
 - Fix the lock icon showing a spinner when tagging or deleting a video.
 - Fix the locked and tagged counts not updating when only some viewpoints of a video changed.
+- Fix death markers being placed at the moment of death rather than 2 seconds before it.
 
 ## [7.16.2] - 2026-12-22
 ### Changed
