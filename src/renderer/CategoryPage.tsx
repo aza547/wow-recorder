@@ -529,7 +529,12 @@ const CategoryPage = (props: IProps) => {
 
       const pending = isPending(toLock);
       const disabled = noPermission || toLock.length < 1 || pending;
-      const icon = lock ? <LockKeyhole size={18} /> : <LockOpen size={18} />;
+      let icon = lock ? <LockKeyhole size={18} /> : <LockOpen size={18} />;
+
+      // Other actions disable the button, but only locking should show progress.
+      if (isPending(toLock, 'protect')) {
+        icon = <CircularProgress color="inherit" size={18} />;
+      }
 
       let tooltip = '';
 
@@ -551,7 +556,7 @@ const CategoryPage = (props: IProps) => {
               onClick={() => run({ type: 'protect', value: lock }, toLock)}
               className="border border-background"
             >
-              {pending ? <CircularProgress color="inherit" size={18} /> : icon}
+              {icon}
             </Button>
           </div>
         </Tooltip>
