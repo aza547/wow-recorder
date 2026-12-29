@@ -1116,6 +1116,17 @@ export default class Manager {
         LogHandler.saveReplayBuffer(flavour);
         return;
       }
+
+      const isTimelineMarkerHotKey = isConfiguredHotKey(
+        event,
+        'timelineMarkerHotKey',
+        'timelineMarkerHotKeyModifiers',
+      );
+
+      if (isTimelineMarkerHotKey) {
+        console.info('[Manager] Timeline marker hotkey pressed');
+        LogHandler.addTimelineMarker();
+      }
     });
 
     // If Windows is going to sleep, we don't want to confuse OBS. It would be

@@ -1363,6 +1363,7 @@ const refreshInstantReplayState = (activity: Activity) => {
     path: instantReplayFile,
     flavour: activity.flavour,
     deaths: activity.deaths,
+    timelineMarkers: activity.timelineMarkers,
     category,
   };
 

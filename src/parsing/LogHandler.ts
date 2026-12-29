@@ -52,6 +52,11 @@ export default abstract class LogHandler {
 
   public static overrunning = false;
 
+  /**
+   * The activity in overrun, so it can still have timeline markers added.
+   */
+  private static overrunActivity?: Activity;
+
   public combatLogWatcher: CombatLogWatcher;
 
   protected player: Combatant | undefined;
@@ -360,6 +365,7 @@ export default abstract class LogHandler {
     // immediately starts a new activity while we're awaiting. See issue 291.
     const lastActivity = LogHandler.activity;
     LogHandler.overrunning = true;
+    LogHandler.overrunActivity = lastActivity;
     LogHandler.activity = undefined;
 
     const { overrun } = lastActivity;
@@ -372,6 +378,7 @@ export default abstract class LogHandler {
     }
 
     LogHandler.overrunning = false;
+    LogHandler.overrunActivity = undefined;
     const recorder = Recorder.getInstance();
     const poller = Poller.getInstance();
     const cfg = ConfigService.getInstance();
@@ -439,6 +446,7 @@ export default abstract class LogHandler {
       // Add the encoder field. Just do this directly from the config, as the
       // encoder can't be changed mid recording.`
       metadata.encoder = cfg.get<string>('obsRecEncoder') as ESupportedEncoders;
+      metadata.timelineMarkers = lastActivity.timelineMarkers;
 
       // This looks redundant as we also pass videoFile but this allows us to
       // share logic with clipping of remote videos where there is no file path.
@@ -514,6 +522,7 @@ export default abstract class LogHandler {
 
   public static dropActivity() {
     LogHandler.overrunning = false;
+    LogHandler.overrunActivity = undefined;
     LogHandler.activity = undefined;
   }
 
@@ -640,6 +649,21 @@ export default abstract class LogHandler {
       const raid = LogHandler.activity as RaidEncounter;
       raid.onSpellDamage(line);
     }
+  }
+
+  /**
+   * Handle the pressing of the timeline marker hotkey.
+   */
+  public static addTimelineMarker() {
+    const activity = LogHandler.activity ?? LogHandler.overrunActivity;
+
+    if (!activity) {
+      console.info('[LogHandler] No activity to add a timeline marker to');
+      return;
+    }
+
+    activity.addTimelineMarker();
+    refreshInstantReplayState(activity);
   }
 
   /**

@@ -575,8 +575,8 @@ const GERMAN: Translations = {
   [Phrase.ShortcutSeekForward]: '5 Sekunden vor',
   [Phrase.ShortcutFrameBackward]: 'Vorheriges Bild',
   [Phrase.ShortcutFrameForward]: 'Nächstes Bild',
-  [Phrase.ShortcutPreviousDeath]: 'Vorheriger Tod',
-  [Phrase.ShortcutNextDeath]: 'Nächster Tod',
+  [Phrase.ShortcutPreviousMarker]: 'Vorheriger Tod oder vorherige Markierung',
+  [Phrase.ShortcutNextMarker]: 'Nächster Tod oder nächste Markierung',
   [Phrase.ShortcutJumpToStart]: 'Zum Anfang springen',
   [Phrase.ShortcutJumpToEnd]: 'Zum Ende springen',
   [Phrase.ShortcutSlowDown]: 'Wiedergabegeschwindigkeit verringern',
@@ -619,6 +619,9 @@ const GERMAN: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: 'Erweitertes Kampflog ist aus.',
   [Phrase.StatusDescriptionConfiguredGameModes]: 'Warcraft Recorder ist so eingestellt, dass die folgenden Spielmodi aufgenommen werden.',
   [Phrase.CloudConnectionSummary]: 'Verbunden mit {guild} als {user} mit den Berechtigungen {permissions}.',
+  [Phrase.TimelineMarkerHotKeyLabel]: 'Markierungs-Hotkey',
+  [Phrase.TimelineMarkerHotKeyDescription]: 'Hotkey, um während der Aufnahme einen Moment zu markieren und später in der Zeitleiste des Videos dorthin zu springen.',
+  [Phrase.TimelineMarker]: 'Markierung',
 };
 
 export default GERMAN;

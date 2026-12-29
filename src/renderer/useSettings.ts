@@ -121,6 +121,8 @@ export const getSettings = (): ConfigurationSchema => {
     saveReplayBufferHotKeyModifiers: getConfigValue<string>('saveReplayBufferHotKeyModifiers'),
     startFromReplayBufferHotKey: getConfigValue<number>('startFromReplayBufferHotKey'),
     startFromReplayBufferHotKeyModifiers: getConfigValue<string>('startFromReplayBufferHotKeyModifiers'),
+    timelineMarkerHotKey: getConfigValue<number>('timelineMarkerHotKey'),
+    timelineMarkerHotKeyModifiers: getConfigValue<string>('timelineMarkerHotKeyModifiers'),
     manualRecordUpload: getConfigValue<boolean>('manualRecordUpload'),
     customReplayBuffer: getConfigValue<boolean>('customReplayBuffer'),
     customReplayBufferLength: getConfigValue<number>('customReplayBufferLength'),

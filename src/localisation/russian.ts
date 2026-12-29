@@ -574,8 +574,8 @@ const RUSSIAN: Translations = {
   [Phrase.ShortcutSeekForward]: 'Вперёд на 5 секунд',
   [Phrase.ShortcutFrameBackward]: 'Предыдущий кадр',
   [Phrase.ShortcutFrameForward]: 'Следующий кадр',
-  [Phrase.ShortcutPreviousDeath]: 'Предыдущая смерть',
-  [Phrase.ShortcutNextDeath]: 'Следующая смерть',
+  [Phrase.ShortcutPreviousMarker]: 'Предыдущая смерть или метка',
+  [Phrase.ShortcutNextMarker]: 'Следующая смерть или метка',
   [Phrase.ShortcutJumpToStart]: 'Перейти в начало',
   [Phrase.ShortcutJumpToEnd]: 'Перейти в конец',
   [Phrase.ShortcutSlowDown]: 'Уменьшить скорость воспроизведения',
@@ -618,6 +618,9 @@ const RUSSIAN: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: 'Расширенный журнал боя выключен.',
   [Phrase.StatusDescriptionConfiguredGameModes]: 'Warcraft Recorder настроен на запись следующих игровых режимов.',
   [Phrase.CloudConnectionSummary]: 'Подключено к {guild} как {user} с правами {permissions}.',
+  [Phrase.TimelineMarkerHotKeyLabel]: 'Клавиша метки',
+  [Phrase.TimelineMarkerHotKeyDescription]: 'Горячая клавиша, чтобы отметить момент во время записи и позже перейти к нему на временной шкале видео.',
+  [Phrase.TimelineMarker]: 'Метка',
 };
 
 export default RUSSIAN;

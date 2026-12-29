@@ -18,6 +18,8 @@ export default abstract class Activity {
 
   protected _deaths: PlayerDeathType[];
 
+  protected _timelineMarkers: number[] = [];
+
   protected _flavour: Flavour;
 
   protected _endDate?: Date;
@@ -76,6 +78,10 @@ export default abstract class Activity {
 
   get deaths() {
     return this._deaths;
+  }
+
+  get timelineMarkers() {
+    return this._timelineMarkers;
   }
 
   get playerGUID() {
@@ -160,6 +166,22 @@ export default abstract class Activity {
 
   addDeath(death: PlayerDeathType) {
     this.deaths.push(death);
+  }
+
+  /**
+   * Mark the current moment so the user can find it on the video timeline.
+   */
+  addTimelineMarker() {
+    const time = (Date.now() - this.startDate.getTime()) / 1000;
+    const last = this.timelineMarkers.at(-1);
+
+    // Holding the hotkey down repeats it, so ignore any in quick succession.
+    if (last !== undefined && time - last < 1) {
+      return;
+    }
+
+    console.info('[Activity] Adding timeline marker at', time);
+    this.timelineMarkers.push(time);
   }
 
   /**

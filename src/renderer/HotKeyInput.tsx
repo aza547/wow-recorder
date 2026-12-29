@@ -19,12 +19,14 @@ import {
 type HotKeyField =
   | 'manualRecordHotKey'
   | 'saveReplayBufferHotKey'
-  | 'startFromReplayBufferHotKey';
+  | 'startFromReplayBufferHotKey'
+  | 'timelineMarkerHotKey';
 
 type HotKeyModifiersField =
   | 'manualRecordHotKeyModifiers'
   | 'saveReplayBufferHotKeyModifiers'
-  | 'startFromReplayBufferHotKeyModifiers';
+  | 'startFromReplayBufferHotKeyModifiers'
+  | 'timelineMarkerHotKeyModifiers';
 
 interface HotKeyInputProps {
   appState: AppState;

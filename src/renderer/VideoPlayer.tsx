@@ -48,6 +48,7 @@ import {
   Link,
   Pencil,
   RotateCw,
+  Star,
 } from 'lucide-react';
 import CloudIcon from '@mui/icons-material/Cloud';
 import SaveIcon from '@mui/icons-material/Save';
@@ -249,6 +250,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   const getDeathMark = (marker: VideoMarker): SliderMark => {
     return {
       value: marker.time,
+      seekTime: getDeathSeekTime(marker.time),
       label: (
         <Tooltip content={marker.text}>
           <Box
@@ -261,6 +263,31 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
               width: '13px',
               objectFit: 'fill',
             }}
+          />
+        </Tooltip>
+      ),
+    };
+  };
+
+  /**
+   * Get the time to seek to for a marker added by the user. They press the
+   * hotkey after something happens, so go back further than for a death.
+   */
+  const getTimelineMarkerSeekTime = (time: number) => Math.max(0, time - 10);
+
+  /**
+   * Return a mark for a marker added by the user with the hotkey.
+   */
+  const getTimelineMark = (time: number): SliderMark => {
+    return {
+      value: time,
+      seekTime: getTimelineMarkerSeekTime(time),
+      label: (
+        <Tooltip content={getLocalePhrase(language, Phrase.TimelineMarker)}>
+          <Star
+            size={13}
+            className="text-yellow-400 fill-yellow-400"
+            onClick={() => seekAllPlayers(getTimelineMarkerSeekTime(time))}
           />
         </Tooltip>
       ),
@@ -281,11 +308,13 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
       return marks;
     }
 
-    const { deaths, flavour } = instantReplay ?? videos[0];
+    const { deaths, flavour, timelineMarkers } = instantReplay ?? videos[0];
     const deathMarkerConfig = convertNumToDeathMarkers(config.deathMarkers);
 
+    timelineMarkers?.map(getTimelineMark).forEach((m) => marks.push(m));
+
     if (!deaths) {
-      return marks;
+      return marks.filter((m) => m.value <= duration);
     }
 
     if (instantReplay || deathMarkerConfig === DeathMarkers.ALL) {
@@ -306,20 +335,20 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Jump to just before the next or previous death shown on the timeline.
+   * Jump to just before the next or previous mark shown on the timeline.
    */
-  const jumpToDeath = (next: boolean) => {
+  const jumpToMark = (next: boolean) => {
     if (!player1.current || clipMode) {
       return;
     }
 
     const current = player1.current.currentTime;
     const times = getMarks()
-      .map((m) => getDeathSeekTime(m.value))
+      .map((m) => m.seekTime)
       .sort((a, b) => a - b);
 
     // The video keeps playing after a jump, so allow some time to press the
-    // hotkey again and go further back, rather than to the same death.
+    // hotkey again and go further back, rather than to the same mark.
     const target = next
       ? times.find((t) => t > current + 0.1)
       : times.findLast((t) => t < current - 0.75);
@@ -1348,7 +1377,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     }
 
     if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-      jumpToDeath(e.key === 'ArrowRight');
+      jumpToMark(e.key === 'ArrowRight');
       return;
     }
 

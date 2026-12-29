@@ -14,6 +14,7 @@ import { Button } from './components/Button/Button';
 import Progress from './components/Progress/Progress';
 import TextBanner from './components/TextBanner/TextBanner';
 import { Phrase } from 'localisation/phrases';
+import HotKeyInput from './HotKeyInput';
 
 interface IProps {
   recorderStatus: RecStatus;
@@ -388,6 +389,18 @@ const GeneralSettings: React.FC<IProps> = (props: IProps) => {
       <div className="flex flex-row items-center gap-x-10">
         {getBufferSwitch()}
         {getBufferPathField()}
+      </div>
+
+      <div className="flex flex-row items-center gap-x-10">
+        <HotKeyInput
+          appState={appState}
+          config={config}
+          setConfig={setConfig}
+          keyField="timelineMarkerHotKey"
+          modifiersField="timelineMarkerHotKeyModifiers"
+          label={Phrase.TimelineMarkerHotKeyLabel}
+          description={Phrase.TimelineMarkerHotKeyDescription}
+        />
       </div>
     </div>
   );

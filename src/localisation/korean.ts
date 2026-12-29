@@ -575,8 +575,8 @@ const KOREAN: Translations = {
   [Phrase.ShortcutSeekForward]: '5초 앞으로',
   [Phrase.ShortcutFrameBackward]: '이전 프레임',
   [Phrase.ShortcutFrameForward]: '다음 프레임',
-  [Phrase.ShortcutPreviousDeath]: '이전 죽음',
-  [Phrase.ShortcutNextDeath]: '다음 죽음',
+  [Phrase.ShortcutPreviousMarker]: '이전 죽음 또는 마커',
+  [Phrase.ShortcutNextMarker]: '다음 죽음 또는 마커',
   [Phrase.ShortcutJumpToStart]: '처음으로 이동',
   [Phrase.ShortcutJumpToEnd]: '끝으로 이동',
   [Phrase.ShortcutSlowDown]: '재생 속도 감소',
@@ -619,6 +619,9 @@ const KOREAN: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: '고급 전투 기록 꺼짐.',
   [Phrase.StatusDescriptionConfiguredGameModes]: '다음 게임 모드를 녹화하도록 구성되었습니다.',
   [Phrase.CloudConnectionSummary]: '{guild}에 {user}(으)로 연결됨. 권한: {permissions}.',
+  [Phrase.TimelineMarkerHotKeyLabel]: '타임라인 마커 단축키',
+  [Phrase.TimelineMarkerHotKeyDescription]: '녹화 중 특정 순간을 표시하여 나중에 영상 타임라인에서 바로 이동할 수 있는 단축키입니다.',
+  [Phrase.TimelineMarker]: '마커',
 };
 
 export default KOREAN;

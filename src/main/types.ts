@@ -208,6 +208,7 @@ type Metadata = {
   player?: RawCombatant;
   teamMMR?: number;
   deaths?: PlayerDeathType[];
+  timelineMarkers?: number[]; // seconds into the video, added by hotkey
   upgradeLevel?: number;
   mapID?: number;
   challengeModeTimeline?: RawChallengeModeTimelineSegment[];
@@ -520,6 +521,7 @@ type VideoMarker = {
 
 type SliderMark = {
   value: number;
+  seekTime: number; // where to seek to, before the mark itself
   label: ReactNode;
 };
 
@@ -739,6 +741,7 @@ type InstantReplayData = {
   flavour: Flavour;
   category: VideoCategory;
   deaths: PlayerDeathType[];
+  timelineMarkers: number[];
   challengeModeTimeline?: RawChallengeModeTimelineSegment[];
   soloShuffleTimeline?: SoloShuffleTimelineSegment[];
 };
