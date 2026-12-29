@@ -22,6 +22,7 @@ import {
   getNextKeyOrMouseEvent,
   getPTTKeyPressEventFromConfig,
 } from './rendererutils';
+import { warnOnMarkerConflict } from './hotKeyConflicts';
 import { PTTKeyPressEvent, UiohookKeyMap } from '../types/KeyTypesUIOHook';
 import Label from './components/Label/Label';
 import { Tooltip } from './components/Tooltip/Tooltip';
@@ -171,14 +172,26 @@ const AudioSourceControls = (props: IProps) => {
       if (pttHotKeyFieldFocused) {
         const keyPressEvent = await getNextKeyOrMouseEvent();
         setPttHotKeyFieldFocused(false);
+        pttInputRef.current?.blur();
+
+        const conflict = warnOnMarkerConflict(
+          'pushToTalkKey',
+          keyPressEvent.keyCode,
+          getKeyModifiersString(keyPressEvent),
+          appState.language,
+        );
+
+        if (conflict) {
+          return;
+        }
+
         setPttHotKey(keyPressEvent);
         setPushToTalkKey(keyPressEvent);
-        pttInputRef.current?.blur();
       }
     };
 
     listenNextKeyPress();
-  }, [pttHotKeyFieldFocused, setConfig]);
+  }, [pttHotKeyFieldFocused, setConfig, appState.language]);
 
   useEffect(() => {
     initialRender.current = false;
@@ -249,6 +262,16 @@ const AudioSourceControls = (props: IProps) => {
         pushToTalk: checked,
       };
     });
+
+    if (checked) {
+      // The marker hotkey may have been bound to the same key while disabled.
+      warnOnMarkerConflict(
+        'pushToTalkKey',
+        config.pushToTalkKey,
+        config.pushToTalkModifiers,
+        appState.language,
+      );
+    }
   };
 
   const setAudioSuppression = (checked: boolean) => {

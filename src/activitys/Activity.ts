@@ -169,10 +169,11 @@ export default abstract class Activity {
   }
 
   /**
-   * Mark the current moment so the user can find it on the video timeline.
+   * Mark a moment so the user can find it on the video timeline.
    */
-  addTimelineMarker() {
-    const time = Math.max(0, (Date.now() - this.startDate.getTime()) / 1000);
+  addTimelineMarker(date: Date) {
+    const diff = date.getTime() - this.startDate.getTime();
+    const time = Math.max(0, diff / 1000);
     console.info('[Activity] Adding timeline marker at', time);
     this.timelineMarkers.push(time);
   }

@@ -144,9 +144,10 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
    * Seek to a mark, remembering it so the next jump moves on from it.
    */
   const seekToMark = (value: number, seekTime: number) => {
-    const jumped = [...jumpedMarks.current, value];
+    // If going back, the marks we jumped to after this point are ahead again.
+    const jumped = jumpedMarks.current.filter((m) => m.seekTime <= seekTime);
     seekAllPlayers(seekTime);
-    jumpedMarks.current = jumped;
+    jumpedMarks.current = [...jumped, { value, seekTime }];
   };
 
   // Allows triggering seek from outside the component.
@@ -161,7 +162,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
 
   // The marks jumped to since the last seek elsewhere. We stop short of a mark
   // when jumping to it, so without this it would look like it's still to come.
-  const jumpedMarks = useRef<number[]>([]);
+  const jumpedMarks = useRef<{ value: number; seekTime: number }[]>([]);
 
   // Progress is in seconds. Strictly it is the position of the
   // slider, which is usally the same as the video except for
@@ -356,7 +357,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
 
     const getJumpTime = ({ value, seekTime }: SliderMark) => {
       const tooClose = next && seekTime <= current + 0.1;
-      const jumped = jumpedMarks.current.includes(value);
+      const jumped = jumpedMarks.current.some((m) => m.value === value);
       return tooClose && !jumped ? value : seekTime;
     };
 

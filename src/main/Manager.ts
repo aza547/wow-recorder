@@ -730,8 +730,7 @@ export default class Manager {
   private async applyBaseConfig(config: BaseConfig, startup: boolean) {
     await this.recorder.configureBase(config, startup);
 
-    LogHandler.activity = undefined;
-    LogHandler.overrunning = false;
+    LogHandler.dropActivity();
     LogHandler.setStateChangeCallback(() => this.refreshStatus());
 
     if (!startup) {
@@ -1067,20 +1066,22 @@ export default class Manager {
         return;
       }
 
+      // If disabled, leave the manual hotkeys free for other shortcuts.
+      const manualEnabled = this.cfg.get<boolean>('manualRecord');
+
       const isManualRecordHotKey = isConfiguredHotKey(
         event,
         'manualRecordHotKey',
         'manualRecordHotKeyModifiers',
       );
 
-      if (isManualRecordHotKey) {
-        const manualEnabled = this.cfg.get<boolean>('manualRecord');
+      if (manualEnabled && isManualRecordHotKey) {
         const flavour = this.getManualRecordFlavour();
 
-        if (!manualEnabled || !flavour) {
+        if (!flavour) {
           console.info(
             '[Manager] Manual record hotkey pressed but conditions not met.',
-            { manualEnabled, flavour },
+            { flavour },
           );
 
           return;
@@ -1097,14 +1098,13 @@ export default class Manager {
         'startFromReplayBufferHotKeyModifiers',
       );
 
-      if (isStartFromReplayBufferHotKey) {
-        const manualEnabled = this.cfg.get<boolean>('manualRecord');
+      if (manualEnabled && isStartFromReplayBufferHotKey) {
         const flavour = this.getManualRecordFlavour();
 
-        if (!manualEnabled || !flavour) {
+        if (!flavour) {
           console.info(
             '[Manager] Start from replay buffer hotkey pressed but conditions not met.',
-            { manualEnabled, flavour },
+            { flavour },
           );
 
           return;

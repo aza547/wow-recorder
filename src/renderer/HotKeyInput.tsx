@@ -13,8 +13,7 @@ import { Phrase } from 'localisation/phrases';
 import { Info, X } from 'lucide-react';
 import { PTTEventType } from 'types/KeyTypesUIOHook';
 import { Button } from './components/Button/Button';
-import { toast } from './components/Toast/useToast';
-import { getConfigValue, setConfigValues } from './useSettings';
+import { setConfigValues } from './useSettings';
 import Label from './components/Label/Label';
 import { Tooltip } from './components/Tooltip/Tooltip';
 import { Input } from './components/Input/Input';
@@ -24,51 +23,15 @@ import {
   getHotKeyFromConfig,
   getNextKeyOrMouseEvent,
 } from './rendererutils';
+import { warnOnMarkerConflict } from './hotKeyConflicts';
 
-const hotKeyLabels = {
-  manualRecordHotKey: Phrase.ManualRecordHotKeyLabel,
-  startFromReplayBufferHotKey: Phrase.StartFromReplayBufferHotKeyLabel,
-  saveReplayBufferHotKey: Phrase.SaveReplayBufferHotKeyLabel,
-  timelineMarkerHotKey: Phrase.TimelineMarkerHotKeyLabel,
-};
+type HotKeyField =
+  | 'manualRecordHotKey'
+  | 'startFromReplayBufferHotKey'
+  | 'saveReplayBufferHotKey'
+  | 'timelineMarkerHotKey';
 
-type HotKeyField = keyof typeof hotKeyLabels;
 type HotKeyModifiersField = `${HotKeyField}Modifiers`;
-
-const markerField = 'timelineMarkerHotKey';
-const hotKeyFields = Object.keys(hotKeyLabels) as HotKeyField[];
-
-// Manager checks other shortcuts before the marker and accepts extra modifiers.
-const shadowsMarker = (shortcutModifiers: string, markerModifiers: string) => {
-  const pressed = markerModifiers.split(',');
-  return (
-    !shortcutModifiers ||
-    shortcutModifiers.split(',').every((mod) => pressed.includes(mod))
-  );
-};
-
-const getMarkerConflict = (
-  field: HotKeyField,
-  keyCode: number,
-  modifiers: string,
-) => {
-  const bindingMarker = field === markerField;
-  const candidates: HotKeyField[] = bindingMarker
-    ? hotKeyFields
-    : [markerField];
-
-  return candidates.find((candidate) => {
-    // Each settings section has its own local copy of the config.
-    if (candidate === field || getConfigValue<number>(candidate) !== keyCode) {
-      return false;
-    }
-
-    const savedModifiers = getConfigValue<string>(`${candidate}Modifiers`);
-    return bindingMarker
-      ? shadowsMarker(savedModifiers, modifiers)
-      : shadowsMarker(modifiers, savedModifiers);
-  });
-};
 
 interface HotKeyInputProps {
   appState: AppState;
@@ -135,22 +98,15 @@ const HotKeyInput = (props: HotKeyInputProps) => {
       setFocused(false);
       inputRef.current?.blur();
       const modifiers = getKeyModifiersString(keyPressEvent);
-      const conflict = getMarkerConflict(
+
+      const conflict = warnOnMarkerConflict(
         keyField,
         keyPressEvent.keyCode,
         modifiers,
+        appState.language,
       );
 
       if (conflict) {
-        toast({
-          title: getLocalePhrase(appState.language, Phrase.HotKeyConflict),
-          description: getLocalePhrase(
-            appState.language,
-            hotKeyLabels[conflict],
-          ),
-          variant: 'destructive',
-          duration: 5000,
-        });
         return;
       }
 
@@ -200,7 +156,7 @@ const HotKeyInput = (props: HotKeyInputProps) => {
           onBlur={() => setFocused(false)}
           readOnly
         />
-        {keyField === markerField && hotKey.keyCode > 0 && (
+        {hotKey.keyCode > 0 && (
           <Button
             variant="ghost"
             size="icon"

@@ -58,6 +58,13 @@ export default abstract class LogHandler {
    */
   private static overrunActivities: Activity[] = [];
 
+  /**
+   * When the timeline marker hotkey was pressed outside of an activity. The
+   * game is slow to write to the log, so we may only find out afterwards that
+   * an activity had already started.
+   */
+  private static pendingTimelineMarkers: Date[] = [];
+
   public combatLogWatcher: CombatLogWatcher;
 
   protected player: Combatant | undefined;
@@ -337,6 +344,7 @@ export default abstract class LogHandler {
 
     try {
       LogHandler.activity = activity;
+      LogHandler.claimPendingTimelineMarkers(activity);
       await Recorder.getInstance().startRecording(offset);
       LogHandler.stateChangeCallback();
     } catch (error) {
@@ -530,6 +538,7 @@ export default abstract class LogHandler {
   public static dropActivity() {
     LogHandler.overrunning = false;
     LogHandler.overrunActivities = [];
+    LogHandler.pendingTimelineMarkers = [];
     LogHandler.activity = undefined;
   }
 
@@ -662,15 +671,32 @@ export default abstract class LogHandler {
    * Handle the pressing of the timeline marker hotkey.
    */
   public static addTimelineMarker() {
+    const date = new Date();
     const activity = LogHandler.activity ?? LogHandler.overrunActivities.at(-1);
 
+    if (!LogHandler.activity) {
+      LogHandler.pendingTimelineMarkers.push(date);
+    }
+
     if (!activity) {
-      console.info('[LogHandler] No activity to add a timeline marker to');
+      console.info('[LogHandler] No activity to add a timeline marker to yet');
       return;
     }
 
-    activity.addTimelineMarker();
+    activity.addTimelineMarker(date);
     refreshInstantReplayState(activity);
+  }
+
+  /**
+   * Add the timeline markers from after the activity really started. Any
+   * activity in overrun keeps them too, as they're also in its recording.
+   */
+  private static claimPendingTimelineMarkers(activity: Activity) {
+    LogHandler.pendingTimelineMarkers
+      .filter((date) => date >= activity.startDate)
+      .forEach((date) => activity.addTimelineMarker(date));
+
+    LogHandler.pendingTimelineMarkers = [];
   }
 
   /**
