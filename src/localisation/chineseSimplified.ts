@@ -575,6 +575,8 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.ShortcutSeekForward]: '前进 5 秒',
   [Phrase.ShortcutFrameBackward]: '上一帧',
   [Phrase.ShortcutFrameForward]: '下一帧',
+  [Phrase.ShortcutPreviousDeath]: '上一次死亡',
+  [Phrase.ShortcutNextDeath]: '下一次死亡',
   [Phrase.ShortcutJumpToStart]: '跳到开头',
   [Phrase.ShortcutJumpToEnd]: '跳到结尾',
   [Phrase.ShortcutSlowDown]: '降低播放速度',

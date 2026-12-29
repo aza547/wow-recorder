@@ -574,6 +574,8 @@ const ITALIAN: Translations = {
   [Phrase.ShortcutSeekForward]: 'Avanti di 5 secondi',
   [Phrase.ShortcutFrameBackward]: 'Fotogramma precedente',
   [Phrase.ShortcutFrameForward]: 'Fotogramma successivo',
+  [Phrase.ShortcutPreviousDeath]: 'Morte precedente',
+  [Phrase.ShortcutNextDeath]: 'Morte successiva',
   [Phrase.ShortcutJumpToStart]: 'Vai all\'inizio',
   [Phrase.ShortcutJumpToEnd]: 'Vai alla fine',
   [Phrase.ShortcutSlowDown]: 'Riduci velocità di riproduzione',

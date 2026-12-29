@@ -575,6 +575,8 @@ const ENGLISH: Translations = {
   [Phrase.ShortcutSeekForward]: 'Seek forward 5 seconds',
   [Phrase.ShortcutFrameBackward]: 'Previous frame',
   [Phrase.ShortcutFrameForward]: 'Next frame',
+  [Phrase.ShortcutPreviousDeath]: 'Previous death',
+  [Phrase.ShortcutNextDeath]: 'Next death',
   [Phrase.ShortcutJumpToStart]: 'Jump to start',
   [Phrase.ShortcutJumpToEnd]: 'Jump to end',
   [Phrase.ShortcutSlowDown]: 'Decrease playback speed',

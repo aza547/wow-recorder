@@ -278,10 +278,7 @@ export default abstract class LogHandler {
     const playerSpecId =
       LogHandler.activity.getCombatant(playerGUID)?.specID ?? 0;
 
-    // Add player death and subtract 2 seconds from the time of death to allow the
-    // user to view a bit of the video before the death and not at the actual millisecond
-    // it happens.
-    const deathDate = (line.date().getTime() - 2) / 1000;
+    const deathDate = line.date().getTime() / 1000;
     const activityStartDate = LogHandler.activity.startDate.getTime() / 1000;
     let relativeTime = deathDate - activityStartDate;
 
