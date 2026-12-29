@@ -961,31 +961,41 @@ export default class Recorder extends EventEmitter {
           console.info('[Recorder] Fallback to matching audio device by name');
           match = available.items.find((d) => d.name === src.friendly);
 
-          if (!match) {
-            // Still no match after looking at both ID and friendly name,
-            // so give up trying to configure this source.
+          if (match) {
+            // Correct the device ID in the config.
+            console.info(
+              '[Recorder] Fix up audio device ID from',
+              src.device,
+              'to',
+              match.value,
+            );
+
+            src.device = match.value;
+            this.cfg.set('audioSources', config.audioSources);
+          } else if (src.device) {
+            // The device may not be available yet, e.g. a virtual microphone
+            // which is still starting up. OBS will keep retrying the device ID
+            // we give it, so configure the source anyway.
             console.warn(
-              '[Recorder] Failed to configure audio device',
+              '[Recorder] Audio device not available, OBS will retry',
               src,
               available.items,
             );
-            return;
           }
+        }
 
-          // Correct the device ID in the config.
-          console.info(
-            '[Recorder] Fix up audio device ID from',
-            src.device,
-            'to',
-            match.value,
+        const deviceId = match?.value ?? src.device;
+
+        if (!deviceId) {
+          console.warn(
+            '[Recorder] No device set for audio source, skipping',
+            src,
           );
-
-          src.device = match.value;
-          this.cfg.set('audioSources', config.audioSources);
+          return;
         }
 
         // Finish configuring the source.
-        settings['device_id'] = match.value;
+        settings['device_id'] = deviceId;
         noobs.SetSourceSettings(name, settings);
         noobs.SetSourceVolume(name, src.volume);
       } else {
