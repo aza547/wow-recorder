@@ -1278,7 +1278,8 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
 
       const typing =
         target?.isContentEditable ||
-        target instanceof HTMLInputElement ||
+        // The sliders are range inputs, and stay focused after being clicked.
+        (target instanceof HTMLInputElement && target.type !== 'range') ||
         target instanceof HTMLTextAreaElement;
 
       // The dialog portals to document.body, which isn't visible while the
