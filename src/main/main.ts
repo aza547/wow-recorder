@@ -28,6 +28,7 @@ import { OurDisplayType, SoundAlerts, VideoPlayerSettings } from './types';
 import ConfigService from '../config/ConfigService';
 import Manager from './Manager';
 import AppUpdater from './AppUpdater';
+import SeasonMonitor from './SeasonMonitor';
 import MenuBuilder from './menu';
 import { Phrase } from 'localisation/phrases';
 import CloudClient from 'storage/CloudClient';
@@ -38,6 +39,7 @@ import AsyncQueue from 'utils/AsyncQueue';
 import { getApplicationLogDir, setupApplicationLogging } from './logging';
 import { ensureAutostartPath, isLinux } from './platform';
 import PlaybackTranscoder from './PlaybackTranscoder';
+import { latestSeasonName } from './constants';
 
 setupApplicationLogging();
 const appVersion = app.getVersion();
@@ -84,6 +86,11 @@ if (migrateMaxStorage) {
   console.info('[Main] Migrating legacy max storage setting');
   cfg.set('storageLimit', false);
   cfg.set('maxStorage', 50); // This just matches the new default.
+}
+
+if (!cfg.get<string>('latestSeasonName')) {
+  console.info('[Main] Initializing latest season name');
+  cfg.set('latestSeasonName', latestSeasonName);
 }
 
 // It's a common problem that hardware acceleration causes rendering issues.
@@ -293,6 +300,10 @@ const createWindow = async () => {
   // Runs the auto-updater, which checks GitHub for new releases
   // and will prompt the user if any are available.
   new AppUpdater(window);
+
+  // Infrequently polls the API to detect the start of a new retail season,
+  // and triggers a dialog to notify the user if it does.
+  new SeasonMonitor();
 };
 
 /**

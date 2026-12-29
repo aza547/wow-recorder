@@ -145,7 +145,7 @@ export const duplicateSegment = (segments: KillVideoSegment[], id: string) => {
 };
 
 export const canRemoveSegment = (segments: KillVideoSegment[]) =>
-  segments.length > 2;
+  segments.length > 1;
 
 /**
  * Remove a segment, sharing its time out between the others.
@@ -203,8 +203,11 @@ export const getSegmentPlayers = (segments: KillVideoSegment[]) => {
   return [...new Set(names)];
 };
 
+export const isSingleAudio = (state: EditorState) =>
+  state.singleAudio && getSegmentPlayers(state.segments).length > 1;
+
 export const getSingleAudioIndex = (state: EditorState) => {
-  if (!state.singleAudio) return -1;
+  if (!isSingleAudio(state)) return -1;
 
   return state.segments.findIndex(
     (seg) =>
@@ -250,7 +253,7 @@ export const fadeEnvelope = (pos: number, length: number, fade: number) => {
  * fades each viewpoint in and out when splicing.
  */
 export const gameEnvelopeAt = (state: EditorState, t: number) => {
-  if (state.singleAudio) return 1;
+  if (isSingleAudio(state)) return 1;
   const seg = state.segments[getSegmentIndexAt(state.segments, t)];
   if (!seg) return 1;
   return fadeEnvelope(

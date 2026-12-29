@@ -359,10 +359,20 @@ enum StorageFilter {
 }
 
 /**
+ * The tabs on the settings page.
+ */
+enum SettingsTab {
+  APPLICATION = 'application',
+  GAME = 'game',
+  PRO = 'pro',
+}
+
+/**
  * The state of the frontend.
  */
 type AppState = {
   page: Pages;
+  settingsTab: SettingsTab;
   category: VideoCategory;
   selectedVideos: RendererVideo[];
   multiPlayerMode: boolean;
@@ -738,6 +748,7 @@ enum ObsOrderMovement {
 
 type InstantReplayData = {
   path: string;
+  flavour: Flavour;
   category: VideoCategory;
   deaths: PlayerDeathType[];
   challengeModeTimeline?: RawChallengeModeTimelineSegment[];
@@ -747,6 +758,35 @@ type InstantReplayData = {
 type InstantReplayState = {
   current: InstantReplayData | null;
   open: InstantReplayData | null;
+};
+
+type RecorderPerformance = {
+  activeFps: number;
+  targetFps: number;
+  renderTimeMs: number; // Average time to render a frame.
+
+  // Counts since the recording started, or if there isn't one, since the replay
+  // buffer started.
+  frames: {
+    rendered: number; // Includes missed frames.
+    missed: number; // Not rendered in time, i.e. GPU overload.
+    encoded: number; // Includes skipped frames.
+    skipped: number; // Not encoded in time, i.e. encoder overload.
+  };
+
+  historySeconds: number; // The period of time the history covers.
+  history: Array<RecorderPerformanceSample>; // Oldest first.
+  averageMissedPercentage: number; // Averages over the history.
+  averageSkippedPercentage: number;
+};
+
+type RecorderPerformanceSample = {
+  secondsAgo: number;
+  activeFps: number;
+  targetFps: number;
+  renderTimeMs: number;
+  missedPercentage: number;
+  skippedPercentage: number;
 };
 
 enum DialogType {
@@ -759,6 +799,8 @@ enum DialogType {
 
 export {
   RecStatus,
+  RecorderPerformance,
+  RecorderPerformanceSample,
   SaveStatus,
   UnitFlags,
   PlayerDeathType,
@@ -782,6 +824,7 @@ export {
   IDevice,
   AudioSourceType,
   AppState,
+  SettingsTab,
   RawCombatant,
   TPreviewPosition,
   DeviceType,

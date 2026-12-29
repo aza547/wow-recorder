@@ -550,7 +550,7 @@ export default class RetailLogHandler extends LogHandler {
     if (id === 211319) {
       // This is the Holy priest "Restitution" debuff being applied, count
       // that as a death (https://www.wowhead.com/spell=211319).
-      const deathDate = (line.date().getTime() - 2) / 1000;
+      const deathDate = line.date().getTime() / 1000;
       const activityStartDate = LogHandler.activity.startDate.getTime() / 1000;
       const relativeTime = deathDate - activityStartDate;
 

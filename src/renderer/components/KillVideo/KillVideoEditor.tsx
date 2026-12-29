@@ -24,6 +24,7 @@ import {
   getInitialState,
   getSegmentPlayers,
   getSingleAudioIndex,
+  isSingleAudio,
   MusicClip,
   placeNewClip,
   removeSegment,
@@ -178,7 +179,7 @@ const KillVideoEditor = (props: IProps) => {
   );
 
   const singleAudioMissing =
-    state.singleAudio && getSingleAudioIndex(state) === -1;
+    isSingleAudio(state) && getSingleAudioIndex(state) === -1;
 
   const createKillVideo = () => {
     const { width, height } = obsResolutions[state.resolution];
@@ -275,6 +276,8 @@ const KillVideoEditor = (props: IProps) => {
 
   const duplicateSelected = () => {
     if (selection?.kind !== 'segment') return;
+    // Nothing to splice with a lone viewpoint, the button is hidden too.
+    if (state.segments.length < 2) return;
 
     apply((s) => ({
       ...s,
@@ -429,28 +432,32 @@ const KillVideoEditor = (props: IProps) => {
         options={fpsOptions}
         onChange={(fps) => apply((s) => ({ ...s, fps }))}
       />
-      <Tooltip
-        content={getLocalePhrase(
-          language,
-          Phrase.KillVideoSingleAudioTrackTooltip,
-        )}
-      >
-        <Button
-          variant="ghost"
-          size="xs"
-          aria-pressed={state.singleAudio}
-          // Shown pressed while it's on.
-          className={cn(
-            'gap-1.5',
-            state.singleAudio && 'bg-card text-foreground-lighter',
+      {playerOptions.length > 1 && (
+        <Tooltip
+          content={getLocalePhrase(
+            language,
+            Phrase.KillVideoSingleAudioTrackTooltip,
           )}
-          onClick={() => apply((s) => ({ ...s, singleAudio: !s.singleAudio }))}
         >
-          <Headphones size={16} />
-          {getLocalePhrase(language, Phrase.KillVideoSingleAudioTrackLabel)}
-        </Button>
-      </Tooltip>
-      {state.singleAudio && (
+          <Button
+            variant="ghost"
+            size="xs"
+            aria-pressed={state.singleAudio}
+            // Shown pressed while it's on.
+            className={cn(
+              'gap-1.5',
+              state.singleAudio && 'bg-card text-foreground-lighter',
+            )}
+            onClick={() =>
+              apply((s) => ({ ...s, singleAudio: !s.singleAudio }))
+            }
+          >
+            <Headphones size={16} />
+            {getLocalePhrase(language, Phrase.KillVideoSingleAudioTrackLabel)}
+          </Button>
+        </Tooltip>
+      )}
+      {isSingleAudio(state) && (
         <ToolbarSelect
           tooltip={getLocalePhrase(
             language,

@@ -8,6 +8,7 @@ import {
   DiskStatus,
   Flavour,
   KillVideoQueueItem,
+  KillVideoSegment,
   KillVideoStatus,
   Metadata,
   RendererVideo,
@@ -23,6 +24,7 @@ import {
   fixPathWhenPackaged,
   logAxiosError,
   buildKillVideoMetadata,
+  isSinglePovKillVideo,
   getOBSFormattedDate,
   redactSignedUrls,
 } from './util';
@@ -613,15 +615,15 @@ export default class VideoProcessQueue {
     item: KillVideoQueueItem,
     done: (err: unknown, saved?: VideoCategory) => void,
   ): Promise<void> {
-    if (item.segments.length < 2) {
-      // Programmer error. Can't make kill videos of less than 2 segments.
-      console.error('[VideoProcessQueue] Less than 2 segments');
+    if (item.segments.length < 1) {
+      // Programmer error. Can't make a kill video from nothing.
+      console.error('[VideoProcessQueue] No segments for kill video');
       done(undefined);
       return;
     }
 
     const first = item.segments[0].video;
-    const videoPath = VideoProcessQueue.prepareKillVideoPath(first);
+    const videoPath = VideoProcessQueue.prepareKillVideoPath(item.segments);
     const audioMap = VideoProcessQueue.prepareKillVideoAudioMap();
     const inputs = getKillVideoInputs(item);
     const filter = getKillVideoFilter(item, inputs);
@@ -1104,19 +1106,26 @@ export default class VideoProcessQueue {
   /**
    * Prepare and return the output path for a kill video.
    */
-  private static prepareKillVideoPath(video: RendererVideo) {
-    const videoDate = video.start ?? video.mtime;
-
-    let videoName = getOBSFormattedDate(new Date(videoDate));
-    videoName += ` - Multi-viewpoint`;
-
+  private static prepareKillVideoPath(segments: KillVideoSegment[]) {
     // We checked earlier that segments isn't empty so not
     // worrying about checking for undefined here.
-    if (video.encounterName && video.difficulty) {
-      // We should always have these fields for raids, and raids are
-      // the only supported kill video category.
-      videoName += ` - ${video.encounterName}`;
-      videoName += ` [${video.difficulty}]`;
+    const { video } = segments[0];
+    let videoName: string;
+
+    if (isSinglePovKillVideo(segments)) {
+      // Just the one viewpoint, so keep the name of the original.
+      videoName = video.videoName;
+    } else {
+      const videoDate = video.start ?? video.mtime;
+      videoName = getOBSFormattedDate(new Date(videoDate));
+      videoName += ` - Multi-viewpoint`;
+
+      if (video.encounterName && video.difficulty) {
+        // We should always have these fields for raids, and raids are
+        // the only supported kill video category.
+        videoName += ` - ${video.encounterName}`;
+        videoName += ` [${video.difficulty}]`;
+      }
     }
 
     videoName += ` - Rendered at ${getOBSFormattedDate(new Date())}`;

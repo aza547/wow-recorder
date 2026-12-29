@@ -4,6 +4,7 @@ import {
   AudioSourceType,
   KillVideoAudio,
   KillVideoSegment,
+  RecorderPerformance,
   RendererVideo,
   SceneItem,
 } from 'main/types';
@@ -12,6 +13,9 @@ import { TChatMessageWithId } from 'types/api';
 
 declare global {
   interface Window {
+    // Easy way to test the new season dialog from the dev console.
+    openNewSeasonDialog: (seasonName: string, updateAvailable: boolean) => void;
+
     electron: {
       store: ElectronStore;
       ipcRenderer: {
@@ -59,6 +63,8 @@ declare global {
             cropBottom: number;
           },
         ): void;
+
+        getPerformance(): Promise<RecorderPerformance | null>;
 
         audioSettingsOpen(): Promise<void>;
         audioSettingsClosed(): Promise<void>;

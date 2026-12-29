@@ -6,7 +6,6 @@ import { Tooltip } from '../Tooltip/Tooltip';
 import { getPlayerName, secToMmSs } from '../../rendererutils';
 import {
   canDuplicateSegment,
-  canRemoveSegment,
   duplicateSegment,
   EditorState,
   moveBoundary,
@@ -143,7 +142,6 @@ const ViewpointTrack = (props: ViewpointTrackProps) => {
           selection?.kind === 'segment' && selection.id === seg.id;
         const name = getPlayerName(seg.video) || seg.video.videoName;
         const canDuplicate = canDuplicateSegment(seg);
-        const canRemove = canRemoveSegment(segments);
 
         return (
           <div
@@ -194,42 +192,39 @@ const ViewpointTrack = (props: ViewpointTrackProps) => {
                 </div>
               )}
 
-              <div className="absolute top-[2px] right-[2px] flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <CornerButton
-                  tooltip={getLocalePhrase(
-                    language,
-                    canDuplicate
-                      ? Phrase.KillVideoDuplicate
-                      : Phrase.KillVideoDuplicateTooShort,
-                  )}
-                  disabled={!canDuplicate}
-                  onClick={() =>
-                    apply((s) => ({
-                      ...s,
-                      segments: duplicateSegment(s.segments, seg.id),
-                    }))
-                  }
-                >
-                  <Copy size={12} />
-                </CornerButton>
-                <CornerButton
-                  tooltip={getLocalePhrase(
-                    language,
-                    canRemove
-                      ? Phrase.KillVideoRemove
-                      : Phrase.KillVideoRemoveTooFew,
-                  )}
-                  disabled={!canRemove}
-                  onClick={() =>
-                    apply((s) => ({
-                      ...s,
-                      segments: removeSegment(s.segments, seg.id),
-                    }))
-                  }
-                >
-                  <X size={12} />
-                </CornerButton>
-              </div>
+              {segments.length > 1 && (
+                <div className="absolute top-[2px] right-[2px] flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <CornerButton
+                    tooltip={getLocalePhrase(
+                      language,
+                      canDuplicate
+                        ? Phrase.KillVideoDuplicate
+                        : Phrase.KillVideoDuplicateTooShort,
+                    )}
+                    disabled={!canDuplicate}
+                    onClick={() =>
+                      apply((s) => ({
+                        ...s,
+                        segments: duplicateSegment(s.segments, seg.id),
+                      }))
+                    }
+                  >
+                    <Copy size={12} />
+                  </CornerButton>
+                  <CornerButton
+                    tooltip={getLocalePhrase(language, Phrase.KillVideoRemove)}
+                    disabled={false}
+                    onClick={() =>
+                      apply((s) => ({
+                        ...s,
+                        segments: removeSegment(s.segments, seg.id),
+                      }))
+                    }
+                  >
+                    <X size={12} />
+                  </CornerButton>
+                </div>
+              )}
             </div>
           </div>
         );

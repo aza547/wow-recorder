@@ -123,6 +123,8 @@ export default class Poller extends EventEmitter {
     this.wowRunning = false;
 
     if (this.child) {
+      this.child.stdout.off('data', this.handleStdout);
+      this.child.stdout.off('data', this.handleStderr);
       this.child.kill();
       this.child = undefined;
     }

@@ -9,7 +9,8 @@ import {
 } from './types';
 
 /**
- * The set of resolutions we allow users to select.
+ * The preset resolutions we offer. Users can also set a custom resolution for
+ * recording, so do not assume the configured resolution is one of these.
  */
 const obsResolutions = {
   '1024x768': { width: 1024, height: 768 },
@@ -2066,6 +2067,11 @@ const killVideoMusicVolumeScale = 0.1;
 // the sample rate we decode at.
 const killVideoPeaksPerSecond = 50;
 
+// The current retail season, saved on first launch of the app so we can tell
+// when a new one starts. Should be kept in sync with the API. Should be updated
+// here in the run up to a new season, should be updated on the API on launch.
+const latestSeasonName = 'Midnight Season 2';
+
 export {
   months,
   categoryTabSx,
@@ -2116,4 +2122,5 @@ export {
   killVideoMusicEndFade,
   killVideoMusicVolumeScale,
   killVideoPeaksPerSecond,
+  latestSeasonName,
 };

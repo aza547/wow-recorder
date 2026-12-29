@@ -21,6 +21,8 @@ export type ConfigurationSchema = {
   startUp: boolean;
   startMinimized: boolean;
   obsOutputResolution: string;
+  customResolution: boolean;
+  customOutputResolution: string;
   obsFPS: number;
   obsForceMono: boolean;
   obsQuality: string;
@@ -117,6 +119,7 @@ export type ConfigurationSchema = {
   validateNtfs: boolean;
   characterUploadFilters: CharacterFilter[];
   showAllGamesLogPathSettings: boolean;
+  latestSeasonName: string;
 };
 
 export type ConfigurationSchemaKey = keyof ConfigurationSchema;
@@ -236,11 +239,21 @@ export const configSchema = {
     type: 'string',
     default: '1920x1080',
   },
+  customResolution: {
+    description: Phrase.CustomResolutionDescription,
+    type: 'boolean',
+    default: false,
+  },
+  customOutputResolution: {
+    description: Phrase.CustomResolutionDescription,
+    type: 'string',
+    default: '1920x1080',
+  },
   obsFPS: {
     description: Phrase.ObsFPSDescription,
     type: 'integer',
     default: 60,
-    minimum: 15,
+    minimum: 10,
     maximum: 60,
   },
   obsForceMono: {
@@ -727,5 +740,10 @@ export const configSchema = {
     description: Phrase.ShowAllGamesLogPathSettingsDescription,
     type: 'boolean',
     default: false,
+  },
+  latestSeasonName: {
+    description: Phrase.Unknown, // Not actually exposed.
+    type: 'string',
+    default: '', // Set on startup.
   },
 };

@@ -71,7 +71,7 @@ const KillVideoDialog = (props: IProps) => {
             </Tooltip>
           </DialogTitle>
         </DialogHeader>
-        {sources.length > 1 && (
+        {sources.length > 0 && (
           <KillVideoEditor
             sources={sources}
             language={language}

@@ -20,6 +20,8 @@ import {
   startWatchingConfigWtf,
   redactSignedUrls,
   exists,
+  pauseErrorReports,
+  resumeErrorReports,
 } from './util';
 import { VideoCategory } from '../types/VideoCategory';
 import Poller from '../utils/Poller';
@@ -53,6 +55,7 @@ import { ERecordingState } from './obsEnums';
 import { killVideoMusicExtensions } from './constants';
 import {
   runClassicRecordingTest,
+  runForeverRecordingTest,
   runRetailRecordingTest,
 } from '../utils/testButtonUtils';
 import VideoProcessQueue from './VideoProcessQueue';
@@ -107,6 +110,8 @@ export default class Manager {
    * controls that trigger redraws multiple times very quickly can trigger undefined behavior.
    */
   private redrawPreviewTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private wowStartCount = 0;
 
   /**
    * If the audio settings are open or not. We want the audio devices to
@@ -200,8 +205,21 @@ export default class Manager {
   public async reconfigureBase() {
     console.info('[Manager] Reconfiguring base');
 
+    // Stop the poller for the duration of the reconfiguration. We don't want
+    // it triggering any events and possibly restarting recording while here.
+    const wowWasRunning = this.poller.isWowRunning();
+    this.poller.stop();
+
     // The recording must be stopped to do this.
     await this.recorder.forceStop(true);
+
+    if (wowWasRunning) {
+      // Stopping the poller means we won't get a stopped event, so detach
+      // here. This is all reattached when the poller restarts.
+      this.recorder.clearFindWindowInterval();
+      this.recorder.removeAudioSources();
+    }
+
     this.reconfiguring = true;
     this.refreshStatus();
     let success = false;
@@ -254,26 +272,37 @@ export default class Manager {
   }
 
   /**
-   * Run a test. We prefer retail here, if the user doesn't have a retail path
-   * configured, then fall back to classic. We only pass through the category
-   * for retail, any classic tests will default to 2v2. Probably should fix
-   * that.
+   * Run a test for the given flavour of WoW. The category is only used for
+   * retail, as the only classic test is a 2v2 and the only Forever one a raid.
    */
-  public test(category: VideoCategory, endTest: boolean) {
-    const retail = this.retailLogHandler || this.retailPtrLogHandler;
+  public test(flavour: Flavour, category: VideoCategory, endTest: boolean) {
+    if (flavour === Flavour.Retail) {
+      const retail = this.retailLogHandler || this.retailPtrLogHandler;
 
-    if (retail) {
-      console.info('[Manager] Running retail test');
-      const parser = retail.combatLogWatcher;
-      runRetailRecordingTest(category, parser, endTest);
+      if (retail) {
+        console.info('[Manager] Running retail test');
+        runRetailRecordingTest(category, retail.combatLogWatcher, endTest);
+        return;
+      }
+    }
+
+    if (flavour === Flavour.Classic) {
+      const classic = this.classicLogHandler || this.classicPtrLogHandler;
+
+      if (classic) {
+        console.info('[Manager] Running classic test');
+        runClassicRecordingTest(classic.combatLogWatcher, endTest);
+        return;
+      }
+    }
+
+    if (flavour === Flavour.Forever && this.foreverLogHandler) {
+      console.info('[Manager] Running forever test');
+      runForeverRecordingTest(this.foreverLogHandler.combatLogWatcher, endTest);
       return;
     }
 
-    if (this.classicLogHandler) {
-      console.info('[Manager] Running classic test');
-      const parser = this.classicLogHandler.combatLogWatcher;
-      runClassicRecordingTest(parser, endTest);
-    }
+    console.warn('[Manager] Unable to run a test for', flavour);
   }
 
   /**
@@ -681,7 +710,15 @@ export default class Manager {
       // rejects the restore token and triggers the portal. This applies
       // both when wow was already running at app launch and when the user
       // starts wow after the app is already running.
+      this.wowStartCount++;
+      const startCount = this.wowStartCount;
       await sleep(10_000);
+
+      if (!this.poller.isWowRunning() || startCount !== this.wowStartCount) {
+        console.info('[Manager] Ignoring stale WoW start');
+        return;
+      }
+
       const videoConfig = getObsVideoConfig(this.cfg);
       await this.recorder.configureVideoSources(videoConfig);
     } else {
@@ -847,11 +884,12 @@ export default class Manager {
       }
     });
 
-    // Test listener, to enable the test button to start a test.
+    // Test listener, to enable the test dialog to start a test.
     ipcMain.on('test', (_event, args) => {
-      const testCategory = args[0] as VideoCategory;
-      const endTest = Boolean(args[1]);
-      this.test(testCategory, endTest);
+      const flavour = args[0] as Flavour;
+      const testCategory = args[1] as VideoCategory;
+      const endTest = Boolean(args[2]);
+      this.test(flavour, testCategory, endTest);
     });
 
     // Clipping listener.
@@ -910,8 +948,8 @@ export default class Manager {
           `${width}x${height} at ${fps} fps`,
         );
 
-        if (segments.length < 2) {
-          console.warn('[Manager] Too few videos for kill video');
+        if (segments.length < 1) {
+          console.warn('[Manager] No videos for kill video');
           return;
         }
 
@@ -1012,13 +1050,6 @@ export default class Manager {
     // Handles a click of the force stop button.
     ipcMain.on('forceStopRecording', async () => {
       LogHandler.forceEndActivity();
-    });
-
-    // Test listener, to enable the test button to start a test.
-    ipcMain.on('test', (_event, args) => {
-      const testCategory = args[0] as VideoCategory;
-      const endTest = Boolean(args[1]);
-      this.test(testCategory, endTest);
     });
 
     /**
@@ -1135,6 +1166,7 @@ export default class Manager {
     // activity, all we can do is drop the activity and stop the recorder.
     powerMonitor.on('suspend', async () => {
       console.info('[Manager] Detected Windows is going to sleep.');
+      pauseErrorReports();
       LogHandler.dropActivity();
       this.poller.stop();
       await this.recorder.forceStop(false); // No timeout on this.
@@ -1142,6 +1174,7 @@ export default class Manager {
 
     powerMonitor.on('resume', async () => {
       console.info('[Manager] Detected Windows waking up from a sleep.');
+      resumeErrorReports(60 * 1000); // Give OBS time to settle.
       await this.recorder.forceStop(true);
       this.poller.start();
     });

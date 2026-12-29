@@ -23,6 +23,7 @@ import {
   takeOwnershipStorageDir,
   getDriveFormat,
 } from 'main/util';
+import { getOutputResolution } from './resolution';
 
 const allowRecordCategory = (cfg: ConfigService, category: VideoCategory) => {
   if (category === VideoCategory.Clips) {
@@ -47,6 +48,16 @@ const allowRecordCategory = (cfg: ConfigService, category: VideoCategory) => {
   console.info('[configUtils] Good to record:', category);
   return true;
 };
+
+/**
+ * Get the resolution to record at, either the selected preset or custom.
+ */
+const getConfiguredResolution = (cfg: ConfigService): string =>
+  getOutputResolution({
+    customResolution: cfg.get<boolean>('customResolution'),
+    customOutputResolution: cfg.get<string>('customOutputResolution'),
+    obsOutputResolution: cfg.get<string>('obsOutputResolution'),
+  });
 
 const getBaseConfig = (cfg: ConfigService): BaseConfig => {
   const storagePath = cfg.getPath('storagePath');
@@ -85,7 +96,7 @@ const getBaseConfig = (cfg: ConfigService): BaseConfig => {
     storageLimit: cfg.get<boolean>('storageLimit'),
     maxStorage: cfg.get<number>('maxStorage'),
     obsPath,
-    obsOutputResolution: cfg.get<string>('obsOutputResolution'),
+    obsOutputResolution: getConfiguredResolution(cfg),
     obsFPS: cfg.get<number>('obsFPS'),
     obsQuality: cfg.get<string>('obsQuality'),
     obsRecEncoder,
@@ -413,6 +424,7 @@ const validateBaseConfig = async (config: BaseConfig) => {
 };
 
 export {
+  getConfiguredResolution,
   allowRecordCategory,
   getBaseConfig,
   getObsVideoConfig,
