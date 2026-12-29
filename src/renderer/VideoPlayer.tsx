@@ -253,26 +253,21 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   );
 
   /**
-   * Get the time to seek to for a death, slightly before it happens so the
-   * user can see what led to it.
-   */
-  const getDeathSeekTime = (time: number) => Math.max(0, time - 2);
-
-  /**
    * Return a death marker appropriate for the MUI slider component.
    */
   const getDeathMark = (marker: VideoMarker): SliderMark => {
+    // Slightly before the death so the user can see what led to it.
+    const seekTime = Math.max(0, marker.time - 2);
+
     return {
       value: marker.time,
-      seekTime: getDeathSeekTime(marker.time),
+      seekTime,
       label: (
         <Tooltip content={marker.text}>
           <Box
             component="img"
             src={DeathIcon}
-            onClick={() =>
-              seekToMark(marker.time, getDeathSeekTime(marker.time))
-            }
+            onClick={() => seekToMark(marker.time, seekTime)}
             sx={{
               p: '1px',
               height: '13px',
@@ -286,24 +281,22 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Get the time to seek to for a marker added by the user. They press the
-   * hotkey after something happens, so go back further than for a death.
-   */
-  const getTimelineMarkerSeekTime = (time: number) => Math.max(0, time - 10);
-
-  /**
    * Return a mark for a marker added by the user with the hotkey.
    */
   const getTimelineMark = (time: number): SliderMark => {
+    // The user presses the hotkey after something happens, so go back further
+    // than for a death.
+    const seekTime = Math.max(0, time - 10);
+
     return {
       value: time,
-      seekTime: getTimelineMarkerSeekTime(time),
+      seekTime,
       label: (
         <Tooltip content={getLocalePhrase(language, Phrase.TimelineMarker)}>
           <Star
             size={13}
             className="text-yellow-400 fill-yellow-400"
-            onClick={() => seekToMark(time, getTimelineMarkerSeekTime(time))}
+            onClick={() => seekToMark(time, seekTime)}
           />
         </Tooltip>
       ),
@@ -333,19 +326,15 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
       .map(getTimelineMark)
       .forEach((m) => marks.push(m));
 
-    if (!deaths) {
-      return marks.filter((m) => m.value <= duration);
-    }
-
     if (instantReplay || deathMarkerConfig === DeathMarkers.ALL) {
-      getAllDeathMarkers(deaths, flavour, language)
+      getAllDeathMarkers(deaths ?? [], flavour, language)
         .map(getDeathMark)
         .forEach((m) => marks.push(m));
     } else if (deathMarkerConfig === DeathMarkers.OWN) {
       const { player } = videos[0];
 
       if (player) {
-        getOwnDeathMarkers(deaths, player, flavour, language)
+        getOwnDeathMarkers(deaths ?? [], player, flavour, language)
           .map(getDeathMark)
           .forEach((m) => marks.push(m));
       }

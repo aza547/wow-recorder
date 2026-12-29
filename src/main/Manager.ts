@@ -1050,15 +1050,12 @@ export default class Manager {
     });
 
     uIOhook.on('keydown', (event: UiohookKeyboardEvent) => {
-      if (event.keycode === heldMarkerKey) {
-        const elapsed = Date.now() - lastMarkerKeydown;
+      if (
+        event.keycode === heldMarkerKey &&
+        Date.now() - lastMarkerKeydown < markerKeyHeldTimeout
+      ) {
         lastMarkerKeydown = Date.now();
-
-        if (elapsed < markerKeyHeldTimeout) {
-          return;
-        }
-
-        heldMarkerKey = undefined;
+        return;
       }
 
       if (this.hotKeysDisabled) {
