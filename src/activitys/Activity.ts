@@ -172,7 +172,7 @@ export default abstract class Activity {
    * Mark the current moment so the user can find it on the video timeline.
    */
   addTimelineMarker() {
-    const time = (Date.now() - this.startDate.getTime()) / 1000;
+    const time = Math.max(0, (Date.now() - this.startDate.getTime()) / 1000);
     const last = this.timelineMarkers.at(-1);
 
     // Holding the hotkey down repeats it, so ignore any in quick succession.

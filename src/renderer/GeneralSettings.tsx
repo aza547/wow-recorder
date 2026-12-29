@@ -375,6 +375,26 @@ const GeneralSettings: React.FC<IProps> = (props: IProps) => {
     );
   };
 
+  const getTimelineMarkerHotKeyField = () => {
+    if (isComponentDisabled()) {
+      return <></>;
+    }
+
+    return (
+      <div className="flex flex-row items-center gap-x-10">
+        <HotKeyInput
+          appState={appState}
+          config={config}
+          setConfig={setConfig}
+          keyField="timelineMarkerHotKey"
+          modifiersField="timelineMarkerHotKeyModifiers"
+          label={Phrase.TimelineMarkerHotKeyLabel}
+          description={Phrase.TimelineMarkerHotKeyDescription}
+        />
+      </div>
+    );
+  };
+
   return (
     <div className="flex flex-col gap-y-6">
       {getDisabledText()}
@@ -391,17 +411,7 @@ const GeneralSettings: React.FC<IProps> = (props: IProps) => {
         {getBufferPathField()}
       </div>
 
-      <div className="flex flex-row items-center gap-x-10">
-        <HotKeyInput
-          appState={appState}
-          config={config}
-          setConfig={setConfig}
-          keyField="timelineMarkerHotKey"
-          modifiersField="timelineMarkerHotKeyModifiers"
-          label={Phrase.TimelineMarkerHotKeyLabel}
-          description={Phrase.TimelineMarkerHotKeyDescription}
-        />
-      </div>
+      {getTimelineMarkerHotKeyField()}
     </div>
   );
 };

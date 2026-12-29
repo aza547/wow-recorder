@@ -446,7 +446,10 @@ export default abstract class LogHandler {
       // Add the encoder field. Just do this directly from the config, as the
       // encoder can't be changed mid recording.`
       metadata.encoder = cfg.get<string>('obsRecEncoder') as ESupportedEncoders;
-      metadata.timelineMarkers = lastActivity.timelineMarkers;
+
+      if (lastActivity.timelineMarkers.length > 0) {
+        metadata.timelineMarkers = lastActivity.timelineMarkers;
+      }
 
       // This looks redundant as we also pass videoFile but this allows us to
       // share logic with clipping of remote videos where there is no file path.
