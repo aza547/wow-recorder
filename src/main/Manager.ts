@@ -1066,16 +1066,14 @@ export default class Manager {
         return;
       }
 
-      // If disabled, leave the manual hotkeys free for other shortcuts.
-      const manualEnabled = this.cfg.get<boolean>('manualRecord');
-
       const isManualRecordHotKey = isConfiguredHotKey(
         event,
         'manualRecordHotKey',
         'manualRecordHotKeyModifiers',
       );
 
-      if (manualEnabled && isManualRecordHotKey) {
+      // If disabled, leave the manual hotkeys free for other shortcuts.
+      if (isManualRecordHotKey && this.cfg.get<boolean>('manualRecord')) {
         const flavour = this.getManualRecordFlavour();
 
         if (!flavour) {
@@ -1098,7 +1096,10 @@ export default class Manager {
         'startFromReplayBufferHotKeyModifiers',
       );
 
-      if (manualEnabled && isStartFromReplayBufferHotKey) {
+      if (
+        isStartFromReplayBufferHotKey &&
+        this.cfg.get<boolean>('manualRecord')
+      ) {
         const flavour = this.getManualRecordFlavour();
 
         if (!flavour) {

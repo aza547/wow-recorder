@@ -59,10 +59,11 @@ const getMarkerConflict = (
     return undefined;
   }
 
-  const candidates = field === markerField ? hotKeyFields : [markerField];
+  const candidates: HotKeyField[] =
+    field === markerField ? hotKeyFields : [markerField];
 
   return candidates.find((candidate) => {
-    const { modifiersField, enabledField } = hotKeys[candidate as HotKeyField];
+    const { modifiersField, enabledField } = hotKeys[candidate];
 
     // Each settings section has its own local copy of the config.
     if (
@@ -75,16 +76,14 @@ const getMarkerConflict = (
 
     const saved = getConfigValue<string>(modifiersField);
 
-    if (field === 'pushToTalkKey' || candidate === 'pushToTalkKey') {
-      // Push to talk has its own listener, so neither takes priority.
-      return firesOn(saved, modifiers) || firesOn(modifiers, saved);
-    }
+    const [marker, other] =
+      field === markerField ? [modifiers, saved] : [saved, modifiers];
 
-    // Manager checks other shortcuts before the marker.
-    return field === markerField
-      ? firesOn(saved, modifiers)
-      : firesOn(modifiers, saved);
-  }) as HotKeyField | undefined;
+    // Manager checks other shortcuts before the marker, but push to talk has
+    // its own listener, so neither takes priority.
+    const isPushToTalk = [field, candidate].includes('pushToTalkKey');
+    return firesOn(other, marker) || (isPushToTalk && firesOn(marker, other));
+  });
 };
 
 /**
