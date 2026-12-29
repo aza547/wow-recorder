@@ -531,8 +531,15 @@ export default class VideoProcessQueue {
         delete cloudMetadata.level;
       }
 
-      // There isn't a column for these in the cloud database yet.
-      delete cloudMetadata.timelineMarkers;
+      if (cloudMetadata.timelineMarkers) {
+        // There isn't a column for these in the cloud database yet.
+        console.warn(
+          '[VideoProcessQueue] Timeline markers not included in upload',
+          cloudMetadata.videoName,
+        );
+
+        delete cloudMetadata.timelineMarkers;
+      }
 
       if (cloudMetadata.start === 0) {
         // Another "old videos don't have..." bug, this time for the start

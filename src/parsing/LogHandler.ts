@@ -53,9 +53,10 @@ export default abstract class LogHandler {
   public static overrunning = false;
 
   /**
-   * The activity in overrun, so it can still have timeline markers added.
+   * The activities in overrun, so they can still have timeline markers added.
+   * There can be several, as another can start and end during an overrun.
    */
-  private static overrunActivity?: Activity;
+  private static overrunActivities: Activity[] = [];
 
   public combatLogWatcher: CombatLogWatcher;
 
@@ -365,7 +366,7 @@ export default abstract class LogHandler {
     // immediately starts a new activity while we're awaiting. See issue 291.
     const lastActivity = LogHandler.activity;
     LogHandler.overrunning = true;
-    LogHandler.overrunActivity = lastActivity;
+    LogHandler.overrunActivities.push(lastActivity);
     LogHandler.activity = undefined;
 
     const { overrun } = lastActivity;
@@ -378,7 +379,10 @@ export default abstract class LogHandler {
     }
 
     LogHandler.overrunning = false;
-    LogHandler.overrunActivity = undefined;
+    LogHandler.overrunActivities = LogHandler.overrunActivities.filter(
+      (a) => a !== lastActivity,
+    );
+
     const recorder = Recorder.getInstance();
     const poller = Poller.getInstance();
     const cfg = ConfigService.getInstance();
@@ -525,7 +529,7 @@ export default abstract class LogHandler {
 
   public static dropActivity() {
     LogHandler.overrunning = false;
-    LogHandler.overrunActivity = undefined;
+    LogHandler.overrunActivities = [];
     LogHandler.activity = undefined;
   }
 
@@ -658,7 +662,7 @@ export default abstract class LogHandler {
    * Handle the pressing of the timeline marker hotkey.
    */
   public static addTimelineMarker() {
-    const activity = LogHandler.activity ?? LogHandler.overrunActivity;
+    const activity = LogHandler.activity ?? LogHandler.overrunActivities.at(-1);
 
     if (!activity) {
       console.info('[LogHandler] No activity to add a timeline marker to');

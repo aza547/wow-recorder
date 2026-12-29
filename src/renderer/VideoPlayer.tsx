@@ -137,6 +137,16 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     players.forEach((p) => seekPlayer(p, target));
     persistentProgressRef.current = target;
     setProgress(target);
+    jumpedMarks.current = [];
+  };
+
+  /**
+   * Seek to a mark, remembering it so the next jump moves on from it.
+   */
+  const seekToMark = (value: number, seekTime: number) => {
+    const jumped = [...jumpedMarks.current, value];
+    seekAllPlayers(seekTime);
+    jumpedMarks.current = jumped;
   };
 
   // Allows triggering seek from outside the component.
@@ -148,6 +158,10 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
 
   const numReady = useRef<number>(0);
   const progressSlider = useRef<HTMLSpanElement>(null);
+
+  // The marks jumped to since the last seek elsewhere. We stop short of a mark
+  // when jumping to it, so without this it would look like it's still to come.
+  const jumpedMarks = useRef<number[]>([]);
 
   // Progress is in seconds. Strictly it is the position of the
   // slider, which is usally the same as the video except for
@@ -256,7 +270,9 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
           <Box
             component="img"
             src={DeathIcon}
-            onClick={() => seekAllPlayers(getDeathSeekTime(marker.time))}
+            onClick={() =>
+              seekToMark(marker.time, getDeathSeekTime(marker.time))
+            }
             sx={{
               p: '1px',
               height: '13px',
@@ -287,7 +303,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
           <Star
             size={13}
             className="text-yellow-400 fill-yellow-400"
-            onClick={() => seekAllPlayers(getTimelineMarkerSeekTime(time))}
+            onClick={() => seekToMark(time, getTimelineMarkerSeekTime(time))}
           />
         </Tooltip>
       ),
@@ -308,10 +324,14 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
       return marks;
     }
 
-    const { deaths, flavour, timelineMarkers } = instantReplay ?? videos[0];
+    const { deaths, flavour } = instantReplay ?? videos[0];
     const deathMarkerConfig = convertNumToDeathMarkers(config.deathMarkers);
 
-    timelineMarkers?.map(getTimelineMark).forEach((m) => marks.push(m));
+    // Unlike deaths, these are only in the recording of whoever added them.
+    (instantReplay ? [instantReplay] : videos)
+      .flatMap((v) => v.timelineMarkers ?? [])
+      .map(getTimelineMark)
+      .forEach((m) => marks.push(m));
 
     if (!deaths) {
       return marks.filter((m) => m.value <= duration);
@@ -335,7 +355,8 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Jump to just before the next or previous mark shown on the timeline.
+   * Jump to just before the next or previous mark shown on the timeline. If
+   * we're already too close to the next mark for that, jump to the mark itself.
    */
   const jumpToMark = (next: boolean) => {
     if (!player1.current || clipMode) {
@@ -343,18 +364,25 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     }
 
     const current = player1.current.currentTime;
-    const times = getMarks()
-      .map((m) => m.seekTime)
-      .sort((a, b) => a - b);
+
+    const getJumpTime = ({ value, seekTime }: SliderMark) => {
+      const tooClose = next && seekTime <= current + 0.1;
+      const jumped = jumpedMarks.current.includes(value);
+      return tooClose && !jumped ? value : seekTime;
+    };
+
+    const jumps = getMarks()
+      .map((m) => ({ value: m.value, time: getJumpTime(m) }))
+      .sort((a, b) => a.time - b.time);
 
     // The video keeps playing after a jump, so allow some time to press the
     // hotkey again and go further back, rather than to the same mark.
     const target = next
-      ? times.find((t) => t > current + 0.1)
-      : times.findLast((t) => t < current - 0.75);
+      ? jumps.find((j) => j.time > current + 0.1)
+      : jumps.findLast((j) => j.time < current - 0.75);
 
-    if (target !== undefined) {
-      seekAllPlayers(target);
+    if (target) {
+      seekToMark(target.value, target.time);
     }
   };
 

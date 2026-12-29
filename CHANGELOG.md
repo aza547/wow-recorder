@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [Issue 781](https://github.com/aza547/wow-recorder/issues/781) - Allow a custom canvas resolution to be set.
 - [Issue 763](https://github.com/aza547/wow-recorder/issues/763) - Add a performance tab to the scene editor, and log how many frames were lost in each recording.
 - Add hotkeys to jump to the previous and next death in the video player, and allow the death markers to be clicked. Both seek to 2 seconds before the death.
-- [Issue 534](https://github.com/aza547/wow-recorder/issues/534) - Add a hotkey to mark a moment while recording, shown as a star on the video timeline. Not available for cloud recordings yet.
+- [Issue 534](https://github.com/aza547/wow-recorder/issues/534) - Add a hotkey to mark a moment while recording, shown as a star on the video timeline. Not available for cloud recordings yet, so markers are lost if a recording is uploaded, deleted from disk and downloaded again.
 ### Fixed
 - Fix the clip handles swapping with the playhead when dragged past it.
 - Fix the clipping hotkey not selecting a clip around the current position.
