@@ -575,6 +575,8 @@ const KOREAN: Translations = {
   [Phrase.ShortcutSeekForward]: '5초 앞으로',
   [Phrase.ShortcutFrameBackward]: '이전 프레임',
   [Phrase.ShortcutFrameForward]: '다음 프레임',
+  [Phrase.ShortcutPreviousDeath]: '이전 죽음',
+  [Phrase.ShortcutNextDeath]: '다음 죽음',
   [Phrase.ShortcutJumpToStart]: '처음으로 이동',
   [Phrase.ShortcutJumpToEnd]: '끝으로 이동',
   [Phrase.ShortcutSlowDown]: '재생 속도 감소',

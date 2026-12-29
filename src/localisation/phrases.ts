@@ -572,6 +572,8 @@ enum Phrase {
   ShortcutSeekForward,
   ShortcutFrameBackward,
   ShortcutFrameForward,
+  ShortcutPreviousDeath,
+  ShortcutNextDeath,
   ShortcutJumpToStart,
   ShortcutJumpToEnd,
   ShortcutSlowDown,

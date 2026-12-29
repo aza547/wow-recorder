@@ -574,6 +574,8 @@ const SPANISH: Translations = {
   [Phrase.ShortcutSeekForward]: 'Avanzar 5 segundos',
   [Phrase.ShortcutFrameBackward]: 'Fotograma anterior',
   [Phrase.ShortcutFrameForward]: 'Fotograma siguiente',
+  [Phrase.ShortcutPreviousDeath]: 'Muerte anterior',
+  [Phrase.ShortcutNextDeath]: 'Muerte siguiente',
   [Phrase.ShortcutJumpToStart]: 'Ir al inicio',
   [Phrase.ShortcutJumpToEnd]: 'Ir al final',
   [Phrase.ShortcutSlowDown]: 'Reducir velocidad de reproducción',

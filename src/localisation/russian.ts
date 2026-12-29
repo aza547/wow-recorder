@@ -574,6 +574,8 @@ const RUSSIAN: Translations = {
   [Phrase.ShortcutSeekForward]: 'Вперёд на 5 секунд',
   [Phrase.ShortcutFrameBackward]: 'Предыдущий кадр',
   [Phrase.ShortcutFrameForward]: 'Следующий кадр',
+  [Phrase.ShortcutPreviousDeath]: 'Предыдущая смерть',
+  [Phrase.ShortcutNextDeath]: 'Следующая смерть',
   [Phrase.ShortcutJumpToStart]: 'Перейти в начало',
   [Phrase.ShortcutJumpToEnd]: 'Перейти в конец',
   [Phrase.ShortcutSlowDown]: 'Уменьшить скорость воспроизведения',

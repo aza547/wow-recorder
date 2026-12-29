@@ -575,6 +575,8 @@ const GERMAN: Translations = {
   [Phrase.ShortcutSeekForward]: '5 Sekunden vor',
   [Phrase.ShortcutFrameBackward]: 'Vorheriges Bild',
   [Phrase.ShortcutFrameForward]: 'Nächstes Bild',
+  [Phrase.ShortcutPreviousDeath]: 'Vorheriger Tod',
+  [Phrase.ShortcutNextDeath]: 'Nächster Tod',
   [Phrase.ShortcutJumpToStart]: 'Zum Anfang springen',
   [Phrase.ShortcutJumpToEnd]: 'Zum Ende springen',
   [Phrase.ShortcutSlowDown]: 'Wiedergabegeschwindigkeit verringern',

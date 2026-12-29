@@ -574,6 +574,8 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.ShortcutSeekForward]: 'Avançar 5 segundos',
   [Phrase.ShortcutFrameBackward]: 'Quadro anterior',
   [Phrase.ShortcutFrameForward]: 'Próximo quadro',
+  [Phrase.ShortcutPreviousDeath]: 'Morte anterior',
+  [Phrase.ShortcutNextDeath]: 'Próxima morte',
   [Phrase.ShortcutJumpToStart]: 'Ir para o início',
   [Phrase.ShortcutJumpToEnd]: 'Ir para o fim',
   [Phrase.ShortcutSlowDown]: 'Diminuir velocidade de reprodução',

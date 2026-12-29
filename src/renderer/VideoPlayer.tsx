@@ -299,6 +299,31 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
+   * Jump to the next or previous death marker shown on the timeline.
+   */
+  const jumpToDeath = (next: boolean) => {
+    if (!player1.current || clipMode) {
+      return;
+    }
+
+    const current = player1.current.currentTime;
+    const times = getMarks()
+      .map((m) => m.value)
+      .sort((a, b) => a - b);
+
+    // When going back, skip a marker we've only just passed, otherwise it
+    // isn't possible to get past it while the video is playing. Deaths are
+    // at least a second apart, so this won't skip any others.
+    const target = next
+      ? times.find((t) => t > current + 0.1)
+      : times.findLast((t) => t < current - 0.75);
+
+    if (target !== undefined) {
+      seekAllPlayers(target);
+    }
+  };
+
+  /**
    * Return all the active video markers given the current video and config.
    */
   const getActiveMarkers = () => {
@@ -1309,6 +1334,11 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     }
 
     if (!player1.current) {
+      return;
+    }
+
+    if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      jumpToDeath(e.key === 'ArrowRight');
       return;
     }
 

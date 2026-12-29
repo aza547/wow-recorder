@@ -574,6 +574,8 @@ const FRENCH: Translations = {
   [Phrase.ShortcutSeekForward]: 'Avancer de 5 secondes',
   [Phrase.ShortcutFrameBackward]: 'Image précédente',
   [Phrase.ShortcutFrameForward]: 'Image suivante',
+  [Phrase.ShortcutPreviousDeath]: 'Mort précédente',
+  [Phrase.ShortcutNextDeath]: 'Mort suivante',
   [Phrase.ShortcutJumpToStart]: 'Aller au début',
   [Phrase.ShortcutJumpToEnd]: 'Aller à la fin',
   [Phrase.ShortcutSlowDown]: 'Diminuer la vitesse de lecture',
