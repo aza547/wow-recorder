@@ -8,6 +8,7 @@
  * did was bad, because the render process will show its "Red Screen of Death".
  */
 import {
+  calibrationChamberEncounters,
   dungeonEncounters,
   dungeonsByMapId,
   foreverClassIds,
@@ -39,7 +40,7 @@ import {
   AppState,
   RendererClip,
 } from 'main/types';
-import { ambiguate } from 'parsing/logutils';
+import { ambiguate, ambiguateForever } from 'parsing/logutils';
 import { VideoCategory } from 'types/VideoCategory';
 import { ESupportedEncoders, QualityPresets } from 'main/obsEnums';
 import {
@@ -76,6 +77,15 @@ const getFormattedDuration = (video: RendererVideo) => {
   return `${formattedMinutes}:${formattedSeconds}`;
 };
 
+const getDeathName = (death: PlayerDeathType, flavour: Flavour) => {
+  const [name] =
+    flavour === Flavour.Forever
+      ? ambiguateForever(death.name)
+      : ambiguate(death.name);
+
+  return name;
+};
+
 /**
  * Return an array of death markers for a video.
  * @param video the RendereVideo data type for the video
@@ -83,12 +93,13 @@ const getFormattedDuration = (video: RendererVideo) => {
 const getOwnDeathMarkers = (
   deaths: PlayerDeathType[],
   player: RawCombatant,
+  flavour: Flavour,
   language: Language,
 ) => {
   const videoMarkers: VideoMarker[] = [];
 
   deaths.forEach((death: PlayerDeathType) => {
-    const [name] = ambiguate(death.name);
+    const name = getDeathName(death, flavour);
 
     let markerText = getLocalePhrase(language, Phrase.Death);
     markerText += ` (${name})`;
@@ -104,7 +115,10 @@ const getOwnDeathMarkers = (
       return;
     }
 
-    if (player._name === name) {
+    // Older Forever recordings only have the first name saved for the player.
+    const [firstName] = ambiguate(death.name);
+
+    if (player._name === name || player._name === firstName) {
       videoMarkers.push({
         time: death.timestamp,
         text: markerText,
@@ -122,7 +136,11 @@ const getOwnDeathMarkers = (
  * @param video the RendereVideo data type for the video
  * @param ownOnly true if should only get the players deaths
  */
-const getAllDeathMarkers = (deaths: PlayerDeathType[], language: Language) => {
+const getAllDeathMarkers = (
+  deaths: PlayerDeathType[],
+  flavour: Flavour,
+  language: Language,
+) => {
   const videoMarkers: VideoMarker[] = [];
 
   const groupedDeathsByTimestamp = deaths.reduce(
@@ -152,7 +170,7 @@ const getAllDeathMarkers = (deaths: PlayerDeathType[], language: Language) => {
     .map((arr) => arr[0]);
 
   singleDeaths.forEach((death: PlayerDeathType) => {
-    const [name] = ambiguate(death.name);
+    const name = getDeathName(death, flavour);
     let markerText = getLocalePhrase(language, Phrase.Death);
     markerText += ` (${name})`;
     let color: string;
@@ -344,13 +362,28 @@ const getDungeonName = (video: RendererVideo): string => {
 };
 
 /**
+ * Name of a raid encounter for display. The calibration chamber encounter
+ * names describe the dummy setup, e.g. "5 Enemies, 5 Minutes, Stacked",
+ * which is super ugly, so they all just get called Calibration Chamber.
+ */
+const getEncounterName = (video: RendererVideo) => {
+  const { encounterID, encounterName } = video;
+
+  const isCalibrationChamber =
+    encounterID !== undefined &&
+    calibrationChamberEncounters.includes(encounterID);
+
+  return isCalibrationChamber ? 'Calibration Chamber' : encounterName;
+};
+
+/**
  * Name of the activity shown in the clips table, e.g. the boss, dungeon or
  * zone. Manual recordings (and clips of them) have no combat log data to
  * name the activity from, so just call them "Manual".
  */
 const getActivityName = (video: RendererVideo, language: Language) => {
   if (isRaidUtil(video) && video.encounterName) {
-    return video.encounterName;
+    return getEncounterName(video);
   }
 
   if (isMythicPlusUtil(video) && video.mapID) {
@@ -768,9 +801,9 @@ const mapStringToEncoder = (enc: string): Encoder => {
   return { name, value, type };
 };
 
-const pathSelect = async (): Promise<string> => {
+const pathSelect = async (defaultPath?: string): Promise<string> => {
   const ipc = window.electron.ipcRenderer;
-  const path = await ipc.invoke('selectPath', []);
+  const path = await ipc.invoke('selectPath', [defaultPath]);
   return path;
 };
 
@@ -1112,6 +1145,27 @@ const countUniqueViewpoints = (video: RendererVideo) => {
   return unique.length;
 };
 
+/**
+ * Get how many of the roster we have a viewpoint for. In arena the roster is
+ * just the player's team, except in solo shuffle where the teams change.
+ */
+const getRosterCoverage = (video: RendererVideo) => {
+  // Use the same video as the viewpoint selection to get the combatants.
+  const povs = [video, ...video.multiPov].sort(povDiskFirstNameSort);
+  const { player, combatants } = povs[0];
+  const teamOnly =
+    player && isArenaUtil(povs[0]) && !isSoloShuffleUtil(povs[0]);
+
+  const roster = teamOnly
+    ? combatants.filter((c) => c._teamID === player._teamID)
+    : combatants;
+
+  const names = new Set(povs.map((rv) => rv.player?._name));
+  const covered = roster.filter((c) => c._name && names.has(c._name));
+
+  return { covered: covered.length, total: roster.length };
+};
+
 const raidResultToPercent = (video: RendererVideo) => {
   if (video.result) {
     // For the sake of sorting. A kill should win over a 0% wipe.
@@ -1202,7 +1256,7 @@ const findClipParent = (
   videos: RendererVideo[],
 ): RendererVideo | undefined => {
   if (clip.player?._GUID === 'WCR MultiPov GUID') {
-    // Multiview videos are clips and we might be able to handle them but I
+    // Multi-viewpoint videos are clips and we might be able to handle them but I
     // can't be bothered with the headache for now.
     return undefined;
   }
@@ -1233,6 +1287,24 @@ const getVideoGroup = (
   return parent ? [parent, ...parent.multiPov] : [];
 };
 
+/**
+ * Get the viewpoints of a video group that the kill video creator can use.
+ * A viewpoint may be both on disk and in the cloud, in which case we want it
+ * once, preferring the disk copy as it's faster to read.
+ */
+const getKillVideoSources = (
+  group: Array<RendererVideo>,
+): Array<RendererVideo> => {
+  const seen = new Set<string>();
+
+  return [...group].sort(povDiskFirstNameSort).filter((rv) => {
+    const key = rv.player?._name || rv.videoName;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 const getVideoGroupIds = (
   uniqueId: string | null | undefined,
   parentLookupMap: Map<string, RendererVideo>,
@@ -1251,6 +1323,7 @@ export {
   getEncounterNameById,
   getDungeonName,
   getActivityName,
+  getEncounterName,
   isMythicPlusUtil,
   isRaidUtil,
   isBattlegroundUtil,
@@ -1298,6 +1371,7 @@ export {
   getPullNumber,
   combatantNameSort,
   countUniqueViewpoints,
+  getRosterCoverage,
   videoToDate,
   dateToHumanReadable,
   getSpecClass,
@@ -1314,4 +1388,5 @@ export {
   getVideoParent,
   getVideoGroup,
   getVideoGroupIds,
+  getKillVideoSources,
 };

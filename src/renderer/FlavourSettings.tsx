@@ -139,7 +139,7 @@ const FlavourSettings: FC<IProps> = (props: IProps) => {
       return;
     }
 
-    const newPath = await pathSelect();
+    const newPath = await pathSelect(config.retailLogPath);
 
     if (newPath === '') {
       return;
@@ -307,7 +307,7 @@ const FlavourSettings: FC<IProps> = (props: IProps) => {
       return;
     }
 
-    const newPath = await pathSelect();
+    const newPath = await pathSelect(config.classicLogPath);
 
     if (newPath === '') {
       return;
@@ -416,7 +416,7 @@ const FlavourSettings: FC<IProps> = (props: IProps) => {
       return;
     }
 
-    const newPath = await pathSelect();
+    const newPath = await pathSelect(config.eraLogPath);
 
     if (newPath === '') {
       return;
@@ -525,7 +525,7 @@ const FlavourSettings: FC<IProps> = (props: IProps) => {
       return;
     }
 
-    const newPath = await pathSelect();
+    const newPath = await pathSelect(config.retailPtrLogPath);
 
     if (newPath === '') {
       return;
@@ -638,7 +638,7 @@ const FlavourSettings: FC<IProps> = (props: IProps) => {
       return;
     }
 
-    const newPath = await pathSelect();
+    const newPath = await pathSelect(config.classicPtrLogPath);
 
     if (newPath === '') {
       return;
@@ -829,7 +829,7 @@ const FlavourSettings: FC<IProps> = (props: IProps) => {
       return;
     }
 
-    const newPath = await pathSelect();
+    const newPath = await pathSelect(config.foreverLogPath);
 
     if (newPath === '') {
       return;

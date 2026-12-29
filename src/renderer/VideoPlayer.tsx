@@ -21,13 +21,6 @@ import {
   useState,
 } from 'react';
 import { Backdrop, Box, CircularProgress, Slider } from '@mui/material';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import PauseIcon from '@mui/icons-material/Pause';
-import VolumeUpIcon from '@mui/icons-material/VolumeUp';
-import VolumeDownIcon from '@mui/icons-material/VolumeDown';
-import VolumeOffIcon from '@mui/icons-material/VolumeOff';
-import VolumeMuteIcon from '@mui/icons-material/VolumeMute';
-import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import MovieIcon from '@mui/icons-material/Movie';
 import ClearIcon from '@mui/icons-material/Clear';
 import DoneIcon from '@mui/icons-material/Done';
@@ -61,6 +54,18 @@ import CloudIcon from '@mui/icons-material/Cloud';
 import SaveIcon from '@mui/icons-material/Save';
 import CloudOffIcon from '@mui/icons-material/CloudOff';
 import Separator from './components/Separator/Separator';
+import {
+  ControlBar,
+  FullscreenButton,
+  nextPlaybackRate,
+  PlaybackRateButton,
+  PlayPauseButton,
+  ProgressText,
+  sliderBaseSx,
+  VolumeButton,
+  VolumeSlider,
+} from './components/PlayerControls/PlayerControls';
+import ClipTimeline from './components/ClipTimeline/ClipTimeline';
 import ShortcutLegendDialog from './ShortcutLegendDialog';
 import { toast } from './components/Toast/useToast';
 import { Phrase } from 'localisation/phrases';
@@ -78,31 +83,7 @@ interface IProps {
 }
 
 const ipc = window.electron.ipcRenderer;
-const playbackRates = [0.25, 0.5, 1, 2];
 const style = { backgroundColor: 'black' };
-
-const sliderBaseSx = {
-  '& .MuiSlider-thumb': {
-    color: 'white',
-    width: '10px',
-    height: '10px',
-    '&:hover': {
-      color: '#bb4220',
-      boxShadow: 'none',
-    },
-  },
-  '& .MuiSlider-track': {
-    color: '#bb4220',
-    height: '4px',
-  },
-  '& .MuiSlider-rail': {
-    color: '#bb4220',
-    height: '4px',
-  },
-  '& .MuiSlider-active': {
-    color: '#bb4220',
-  },
-};
 
 export interface VideoPlayerRef {
   // Exposes external seeking of the video player.
@@ -152,9 +133,18 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     player.current.currentTime = seconds;
   };
 
+  /**
+   * Seek all the players, and show the new position right away. When
+   * clipping, the position is kept within the clip.
+   */
   const seekAllPlayers = (seconds: number) => {
-    players.forEach((p) => seekPlayer(p, seconds));
-    persistentProgressRef.current = seconds;
+    const target = clipMode
+      ? Math.max(clipStartValue, Math.min(clipStopValue, seconds))
+      : seconds;
+
+    players.forEach((p) => seekPlayer(p, target));
+    persistentProgressRef.current = target;
+    setProgress(target);
   };
 
   // Allows triggering seek from outside the component.
@@ -180,9 +170,9 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   const [playbackRate, setPlaybackRate] = useState<number>(1);
   const [duration, setDuration] = useState<number>(0);
 
-  // In clipping mode, the user controls three thumbs. The regular thumb
-  // that controls the video position, and a start and stop thumb to
-  // indicate where the clip should be made from.
+  // In clipping mode, the clip timeline replaces the progress slider. As
+  // well as the video position, the user controls a start and stop handle
+  // to indicate where the clip should be made from.
   const [clipMode, setClipMode] = useState<boolean>(false);
   const [clipStartValue, setClipStartValue] = useState<number>(0);
   const [clipStopValue, setClipStopValue] = useState<number>(100);
@@ -257,6 +247,12 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   );
 
   /**
+   * Get the time to seek to for a death, slightly before it happens so the
+   * user can see what led to it.
+   */
+  const getDeathSeekTime = (time: number) => Math.max(0, time - 2);
+
+  /**
    * Return a death marker appropriate for the MUI slider component.
    */
   const getDeathMark = (marker: VideoMarker): SliderMark => {
@@ -267,6 +263,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
           <Box
             component="img"
             src={DeathIcon}
+            onClick={() => seekAllPlayers(getDeathSeekTime(marker.time))}
             sx={{
               p: '1px',
               height: '13px',
@@ -289,11 +286,11 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     const loaded = duration !== 0;
     const clip = !instantReplay && isClip(videos[0]);
 
-    if (!loaded || clip || clipMode) {
+    if (!loaded || clip) {
       return marks;
     }
 
-    const deaths = instantReplay ? instantReplay.deaths : videos[0].deaths;
+    const { deaths, flavour } = instantReplay ?? videos[0];
     const deathMarkerConfig = convertNumToDeathMarkers(config.deathMarkers);
 
     if (!deaths) {
@@ -301,20 +298,44 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     }
 
     if (instantReplay || deathMarkerConfig === DeathMarkers.ALL) {
-      getAllDeathMarkers(deaths, language)
+      getAllDeathMarkers(deaths, flavour, language)
         .map(getDeathMark)
         .forEach((m) => marks.push(m));
     } else if (deathMarkerConfig === DeathMarkers.OWN) {
       const { player } = videos[0];
 
       if (player) {
-        getOwnDeathMarkers(deaths, player, language)
+        getOwnDeathMarkers(deaths, player, flavour, language)
           .map(getDeathMark)
           .forEach((m) => marks.push(m));
       }
     }
 
     return marks.filter((m) => m.value <= duration);
+  };
+
+  /**
+   * Jump to just before the next or previous death shown on the timeline.
+   */
+  const jumpToDeath = (next: boolean) => {
+    if (!player1.current || clipMode) {
+      return;
+    }
+
+    const current = player1.current.currentTime;
+    const times = getMarks()
+      .map((m) => getDeathSeekTime(m.value))
+      .sort((a, b) => a - b);
+
+    // The video keeps playing after a jump, so allow some time to press the
+    // hotkey again and go further back, rather than to the same death.
+    const target = next
+      ? times.find((t) => t > current + 0.1)
+      : times.findLast((t) => t < current - 0.75);
+
+    if (target !== undefined) {
+      seekAllPlayers(target);
+    }
   };
 
   /**
@@ -457,75 +478,18 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Conveince method to get an appropriate sx prop for the clip mode
-   * progress slider.
-   */
-  const getProgressClipSliderSx = () => {
-    return {
-      ...sliderBaseSx,
-      m: 2,
-      width: '100%',
-      '& .MuiSlider-thumb': {
-        "&[data-index='0']": {
-          backgroundColor: 'white',
-          width: '5px',
-          height: '20px',
-          borderRadius: 0,
-          '& .MuiSlider-valueLabel': {
-            fontSize: '0.75rem',
-            transform: 'translate(-43%, -100%)', // This moves the whole label.
-            '&::before': {
-              transform: 'translate(460%, 40%) rotate(45deg)', // This moves the notch.
-            },
-          },
-          '&:hover': {
-            backgroundColor: '#bb4220',
-            boxShadow: 'none',
-          },
-        },
-        "&[data-index='1']": {
-          width: '10px',
-          height: '10px',
-          zIndex: 1,
-          backgroundColor: 'white',
-          '& .MuiSlider-valueLabel': {
-            fontSize: '0.75rem',
-            rotate: '180deg',
-            transform: 'translateY(-15%) scale(1)',
-            '& .MuiSlider-valueLabelCircle': {
-              rotate: '180deg',
-            },
-          },
-          '&:hover': {
-            backgroundColor: '#bb4220',
-            boxShadow: 'none',
-          },
-        },
-        "&[data-index='2']": {
-          backgroundColor: 'white',
-          width: '5px',
-          height: '20px',
-          borderRadius: 0,
-          '& .MuiSlider-valueLabel': {
-            fontSize: '0.75rem',
-            transform: 'translate(43%, -100%)', // This moves the whole label.
-            '&::before': {
-              transform: 'translate(-525%, 40%) rotate(45deg)', // This moves the notch.
-            },
-          },
-          '&:hover': {
-            backgroundColor: '#bb4220',
-            boxShadow: 'none',
-          },
-        },
-      },
-    };
-  };
-
-  /**
-   *
+   * Toggle playback. When clipping, playing from the end of the clip starts
+   * it again.
    */
   const togglePlaying = () => {
+    if (
+      clipMode &&
+      player1.current?.paused &&
+      player1.current.currentTime >= clipStopValue - 0.05
+    ) {
+      seekAllPlayers(clipStartValue);
+    }
+
     players.forEach((player) => {
       if (!player1.current) return;
       if (!player.current) return;
@@ -601,21 +565,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
    * option.
    */
   const handleRateChange = (forward = true) => {
-    const index = playbackRates.indexOf(playbackRate);
-
-    if (forward) {
-      if (index === playbackRates.length - 1) {
-        setPlaybackRate(playbackRates[0]);
-      } else {
-        setPlaybackRate(playbackRates[index + 1]);
-      }
-    } else {
-      if (index === 0) {
-        setPlaybackRate(playbackRates[playbackRates.length - 1]);
-      } else {
-        setPlaybackRate(playbackRates[index - 1]);
-      }
-    }
+    setPlaybackRate(nextPlaybackRate(playbackRate, forward));
   };
 
   /**
@@ -625,17 +575,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   const handleProgressSliderChange = (
     _event: Event,
     value: number | number[],
-    index: number,
   ) => {
-    if (Array.isArray(value)) {
-      setClipStartValue(value[0]);
-      setClipStopValue(value[2]);
-
-      if (index === 1) {
-        setProgress(value[1]);
-      }
-    }
-
     if (typeof value === 'number') {
       setProgress(value);
     }
@@ -647,10 +587,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   ) => {
     isDragging.current = false;
 
-    if (Array.isArray(value) && typeof value[1] == 'number') {
-      // In Clip mode we have 3 thumbs and the middle is the progress.
-      seekAllPlayers(value[1]);
-    } else if (typeof value === 'number') {
+    if (typeof value === 'number') {
       seekAllPlayers(value);
     }
   };
@@ -715,41 +652,18 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Format the clip mode labels.
-   */
-  const getClipLabelFormat = (value: number, index: number) => {
-    if (clipMode) {
-      if (index === 0)
-        return `${getLocalePhrase(language, Phrase.Start)} (${secToMmSs(value)})`;
-      if (index === 1) return secToMmSs(value);
-      if (index === 2)
-        return `${getLocalePhrase(language, Phrase.End)} (${secToMmSs(value)})`;
-    }
-
-    return secToMmSs(value);
-  };
-
-  /**
    * Returns the progress slider for the video controls.
    */
   const renderProgressSlider = () => {
-    const sx = clipMode ? getProgressClipSliderSx() : getProgressSliderSx();
-
-    const value = clipMode
-      ? [clipStartValue, progress, clipStopValue]
-      : progress;
-
-    const valueLabelFormat = clipMode ? getClipLabelFormat : secToMmSs;
-    const valueLabelDisplay = clipMode ? 'on' : 'auto';
     const marks = getMarks();
 
     return (
       <Slider
         ref={progressSlider}
-        sx={sx}
-        value={value}
-        valueLabelFormat={valueLabelFormat}
-        valueLabelDisplay={valueLabelDisplay}
+        sx={getProgressSliderSx()}
+        value={progress}
+        valueLabelFormat={secToMmSs}
+        valueLabelDisplay="auto"
         onChange={handleProgressSliderChange}
         onChangeCommitted={handleChangeCommitted}
         onMouseDown={onSliderMouseDown}
@@ -761,9 +675,59 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
         max={duration}
         marks={marks}
         step={0.01}
+        // The slider handles shift and arrow keys itself when focused, which
+        // would seek before we jump to a death.
+        shiftStep={0}
       />
     );
   };
+
+  /**
+   * Move the start of the clip, pushing the playhead along if it's in the
+   * way. These run throughout a drag, so read the position from the player
+   * as the progress state may be stale.
+   */
+  const handleClipStartChange = (time: number) => {
+    setClipStartValue(time);
+
+    if (player1.current && player1.current.currentTime < time) {
+      seekAllPlayers(time);
+    }
+  };
+
+  /**
+   * Move the end of the clip, pushing the playhead along if it's in the way.
+   */
+  const handleClipStopChange = (time: number) => {
+    setClipStopValue(time);
+
+    if (player1.current && player1.current.currentTime > time) {
+      seekAllPlayers(time);
+    }
+  };
+
+  /**
+   * Returns the timeline that replaces the progress slider when clipping.
+   */
+  const renderClipProgressSlider = () => (
+    <ClipTimeline
+      duration={duration}
+      progress={progress}
+      start={clipStartValue}
+      stop={clipStopValue}
+      onStartChange={handleClipStartChange}
+      onStopChange={handleClipStopChange}
+      onScrubStart={() => {
+        isDragging.current = true;
+      }}
+      onScrub={setProgress}
+      onScrubEnd={(time) => {
+        isDragging.current = false;
+        seekAllPlayers(time);
+      }}
+      language={language}
+    />
+  );
 
   // Queued media events may describe a playback state that has already changed.
   const onPlay = (
@@ -842,94 +806,10 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Returns the play/pause button for the video controls.
-   */
-  const renderPlayPause = () => {
-    return (
-      <Button variant="ghost" size="xs" onClick={togglePlaying}>
-        {playing && <PauseIcon sx={{ color: 'white', fontSize: '22px' }} />}
-        {!playing && (
-          <PlayArrowIcon sx={{ color: 'white', fontSize: '22px' }} />
-        )}
-      </Button>
-    );
-  };
-
-  /**
    * Toggles if the volume is muted.
    */
   const toggleMuted = () => {
     setMuted(!muted);
-  };
-
-  /**
-   * Return an appropriate volume icon for the muted and volume state.
-   */
-  const getAppropriateVolumeIcon = () => {
-    if (muted) {
-      return <VolumeOffIcon sx={{ color: 'white', fontSize: '22px' }} />;
-    }
-
-    if (volume === 0) {
-      return <VolumeMuteIcon sx={{ color: 'white', fontSize: '22px' }} />;
-    }
-
-    if (volume < 0.5) {
-      return <VolumeDownIcon sx={{ color: 'white', fontSize: '22px' }} />;
-    }
-
-    return <VolumeUpIcon sx={{ color: 'white', fontSize: '22px' }} />;
-  };
-
-  /**
-   * Returns the volume button for the video controls.
-   */
-  const renderVolumeButton = () => {
-    return (
-      <Button variant="ghost" size="xs" onClick={toggleMuted}>
-        {getAppropriateVolumeIcon()}
-      </Button>
-    );
-  };
-
-  /**
-   * Returns the progress text indicator for the video controls.
-   */
-  const renderProgressText = () => {
-    const elapsed = secToMmSs(progress);
-    let max = secToMmSs(duration);
-
-    if (refreshingInstantReplay) {
-      max = '--:--';
-    }
-
-    return (
-      <div className="mx-1 flex">
-        <span className="whitespace-nowrap text-foreground-lighter text-[11px] font-semibold font-mono">
-          {elapsed} / {max}
-        </span>
-      </div>
-    );
-  };
-
-  /**
-   * Returns the playback rate button for the video controls.
-   */
-  const renderPlaybackRateButton = () => {
-    const playbackRateText = `${playbackRate}x`;
-
-    return (
-      <Tooltip content={getLocalePhrase(language, Phrase.PlaybackSpeedTooltip)}>
-        <Button
-          variant="ghost"
-          size="xs"
-          onClick={() => handleRateChange(true)}
-          className="whitespace-nowrap text-foreground-lighter text-[11px] font-semibold font-mono"
-        >
-          {playbackRateText}
-        </Button>
-      </Tooltip>
-    );
   };
 
   /**
@@ -1238,7 +1118,22 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Returns the playback rate button for the video controls.
+   * Enter clipping mode, with a clip around the current position selected.
+   * That's 12 seconds by default, but a 30th of the video for videos of 10
+   * minutes or more, as 12 seconds is tiny on their timeline.
+   */
+  const enterClipMode = () => {
+    if (!clippable || duration === 0) return;
+    const long = duration >= 10 * 60;
+    const before = long ? duration / 60 : 7;
+    const after = long ? duration / 60 : 5;
+    setClipStartValue(Math.max(0, progress - before));
+    setClipStopValue(Math.min(duration, progress + after));
+    setClipMode(true);
+  };
+
+  /**
+   * Returns the clip button for the video controls.
    */
   const renderClipButton = () => {
     if (!clippable) {
@@ -1251,15 +1146,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     return (
       <Tooltip content={tooltip}>
         <div>
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={() => {
-              setClipStartValue(Math.max(0, progress - 7));
-              setClipStopValue(Math.min(duration, progress + 5));
-              setClipMode(true);
-            }}
-          >
+          <Button variant="ghost" size="xs" onClick={enterClipMode}>
             <MovieIcon sx={{ color, fontSize: '22px' }} />
           </Button>
         </div>
@@ -1304,44 +1191,11 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Returns the fullscreen button for the video controls.
-   */
-  const renderFullscreenButton = () => {
-    return (
-      <Tooltip content={getLocalePhrase(language, Phrase.FullScreenTooltip)}>
-        <Button variant="ghost" size="xs" onClick={toggleFullscreen}>
-          <FullscreenIcon sx={{ color: 'white' }} />
-        </Button>
-      </Tooltip>
-    );
-  };
-
-  /**
    * Handle a change event from the volume slider.
    */
-  const handleVolumeChange = (_event: Event, value: number | number[]) => {
-    if (typeof value === 'number') {
-      setMuted(false);
-      setVolume(value / 100);
-    }
-  };
-
-  /**
-   * Returns the volume slider.
-   */
-  const renderVolumeSlider = () => {
-    return (
-      <Slider
-        sx={{ m: 1, width: '75px', ...sliderBaseSx }}
-        value={muted ? 0 : volume * 100}
-        onChange={handleVolumeChange}
-        valueLabelFormat={Math.round}
-        valueLabelDisplay="auto"
-        onKeyDown={(e) => {
-          e.preventDefault();
-        }}
-      />
-    );
+  const handleVolumeChange = (value: number) => {
+    setMuted(false);
+    setVolume(value);
   };
 
   /**
@@ -1386,12 +1240,20 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
    */
   const renderControls = () => {
     return (
-      <div className="w-full h-10 flex flex-row justify-center items-center bg-background-dark-gradient-to border border-background-dark-gradient-to px-1 py-2 rounded-br-sm">
-        {renderPlayPause()}
-        {renderVolumeButton()}
-        {renderVolumeSlider()}
-        {renderProgressSlider()}
-        {renderProgressText()}
+      <ControlBar>
+        <PlayPauseButton playing={playing} onClick={togglePlaying} />
+        <VolumeButton volume={volume} muted={muted} onClick={toggleMuted} />
+        <VolumeSlider
+          volume={volume}
+          muted={muted}
+          onChange={handleVolumeChange}
+        />
+        {clipMode ? renderClipProgressSlider() : renderProgressSlider()}
+        <ProgressText
+          progress={progress}
+          duration={duration}
+          unknownDuration={refreshingInstantReplay}
+        />
         {!multiPlayerMode && !clipMode && !instantReplay && (
           <Separator className="mx-2" orientation="vertical" />
         )}
@@ -1420,11 +1282,19 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
         {renderDrawingButton()}
         {renderClipButton()}
         {!clipMode && <Separator className="mx-2" orientation="vertical" />}
-        {!clipMode && renderPlaybackRateButton()}
-        {!clipMode && renderFullscreenButton()}
+        {!clipMode && (
+          <PlaybackRateButton
+            rate={playbackRate}
+            onClick={() => handleRateChange(true)}
+            language={language}
+          />
+        )}
+        {!clipMode && (
+          <FullscreenButton onClick={toggleFullscreen} language={language} />
+        )}
         {clipMode && renderClipFinishedButton()}
         {clipMode && renderClipCancelButton()}
-      </div>
+      </ControlBar>
     );
   };
 
@@ -1434,12 +1304,25 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
    * such events, so instead we do this.
    */
   const handleKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    // A dialog over the player, like the kill video creator, has its own
+    // use for the keyboard. Dialogs don't always take focus, so check for
+    // one being open rather than where the key went. Our own shortcut
+    // legend is handled below.
+    const dialogOpen = document.querySelector(
+      '[role="dialog"][data-state="open"]',
+    );
+
+    if (dialogOpen && !shortcutDialogOpen) {
+      return;
+    }
+
     if (e.key === '?') {
       const target = e.target as HTMLElement | null;
 
       const typing =
         target?.isContentEditable ||
-        target instanceof HTMLInputElement ||
+        // The sliders are range inputs, and stay focused after being clicked.
+        (target instanceof HTMLInputElement && target.type !== 'range') ||
         target instanceof HTMLTextAreaElement;
 
       // The dialog portals to document.body, which isn't visible while the
@@ -1473,30 +1356,31 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
       return;
     }
 
+    if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      jumpToDeath(e.key === 'ArrowRight');
+      return;
+    }
+
     if (e.code === 'KeyJ' || e.key === 'ArrowLeft') {
       const current = player1.current.currentTime;
       seekAllPlayers(current - 5);
-      setProgress(current - 5);
     }
 
     if (e.code === 'KeyL' || e.key === 'ArrowRight') {
       const current = player1.current.currentTime;
       seekAllPlayers(current + 5);
-      setProgress(current + 5);
     }
 
     if (e.key === '.') {
       const current = player1.current.currentTime;
       const frame = 1 / 30; // Assume 30fps, not the end of the world if we skip 2 frames.
       seekAllPlayers(current + frame);
-      setProgress(current + frame);
     }
 
     if (e.key === ',') {
       const current = player1.current.currentTime;
       const frame = 1 / 30; // Assume 30fps, not the end of the world if we skip 2 frames.
       seekAllPlayers(current - frame);
-      setProgress(current - frame);
     }
 
     if (e.code === 'KeyF') {
@@ -1509,13 +1393,11 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
 
     if (e.key === 'Home') {
       seekAllPlayers(0);
-      setProgress(0);
     }
 
     if (e.key === 'End') {
       const duration = player1.current.duration;
       seekAllPlayers(duration);
-      setProgress(duration);
     }
 
     if (e.key === '>') {
@@ -1535,8 +1417,8 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     //   setVolume((prev) => Math.max(prev - 0.1, 0));
     // }
 
-    if (e.key === 'x' && e.altKey && !clipMode && clippable) {
-      setClipMode(true);
+    if (e.key === 'x' && e.altKey) {
+      enterClipMode();
     }
 
     if (e.key === 'a' && e.altKey) {
@@ -1566,9 +1448,30 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  /**
+   * Pause if playback has reached the end of the clip.
+   */
+  const pauseAtClipEnd = useEffectEvent(() => {
+    const player = player1.current;
+    if (!player || player.seeking || isDragging.current) return;
+    if (player.currentTime < clipStopValue) return;
+
+    player.pause();
+    setPlaying(false);
+    seekAllPlayers(clipStopValue);
+  });
+
+  // Keep playback within the clip when clipping.
+  useEffect(() => {
+    if (!clipMode || !playing) return undefined;
+    const interval = window.setInterval(() => pauseAtClipEnd(), 50);
+    return () => window.clearInterval(interval);
+  }, [clipMode, playing]);
+
   // This hook updates some state to force a re-render on window resize,
   // otherwise resizing the window (and hence the progress bar) causes
-  // all the makers to be offset until next render.
+  // all the makers to be offset until next render. The slider is unmounted
+  // in clip mode, so start again with the new one afterwards.
   useLayoutEffect(() => {
     const slider = progressSlider.current;
     if (!slider) return;
@@ -1583,7 +1486,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     return () => {
       resizeObserver.disconnect();
     };
-  }, [refreshSlider]);
+  }, [refreshSlider, clipMode]);
 
   // Inform the main process of a volume or muted state change.
   useEffect(() => {

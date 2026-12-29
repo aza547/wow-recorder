@@ -2,16 +2,16 @@ import * as React from 'react';
 import { configSchema } from 'config/configSchema';
 import { AppState, RecStatus } from 'main/types';
 import { useEffect, useRef, useState } from 'react';
-import { History, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { getLocalePhrase } from 'localisation/translations';
 import { setConfigValues, useSettings } from './useSettings';
 import { Input } from './components/Input/Input';
 import Label from './components/Label/Label';
 import Switch from './components/Switch/Switch';
 import { Tooltip } from './components/Tooltip/Tooltip';
-import Progress from './components/Progress/Progress';
 import { Phrase } from 'localisation/phrases';
 import HotKeyInput from './HotKeyInput';
+import ReplayBufferUsage from './ReplayBufferUsage';
 
 interface IProps {
   recorderStatus: RecStatus;
@@ -170,27 +170,18 @@ const ReplayBufferSettings: React.FC<IProps> = (props: IProps) => {
   };
 
   const getReplayBufferUsageBar = () => {
-    const max = config.customReplayBuffer
-      ? config.customReplayBufferLength
-      : configSchema.customReplayBufferLength.default;
-
-    const usage = Math.min(replayBufferSeconds, max);
-    const perc = max > 0 ? (100 * usage) / max : 0;
-    const text = `${usage}s / ${max}s (${Math.round(replayBufferSizeMb)} MB)`;
-
     return (
       <div className="flex-col">
         <Label className="flex items-center">
           {getLocalePhrase(language, Phrase.ActiveReplayBufferLabel)}
         </Label>
 
-        <div className="flex flex-row items-center justify-start w-80 gap-x-2 py-2">
-          <History size={24} className="text-foreground-lighter" />
-
-          <Progress value={perc} className="h-3" />
-          <span className="text-[11px] text-foreground font-semibold whitespace-nowrap">
-            {text}
-          </span>
+        <div className="w-80 py-2">
+          <ReplayBufferUsage
+            config={config}
+            seconds={replayBufferSeconds}
+            sizeMb={replayBufferSizeMb}
+          />
         </div>
       </div>
     );

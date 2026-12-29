@@ -64,11 +64,13 @@ export default class LogLine {
         parseInt(v, 10),
       );
 
+      // Instead of setting the ms to 0, we're using the first 3 fractions.
+      const ms = parseInt(timeParts[6].slice(0, 3), 10);
       const timezone = this.timestamp.match(/([+-]\d+(?:\.\d+)?)$/);
 
       if (timezone) {
         // The logged offset disambiguates the repeated hour when clocks go back.
-        const utc = Date.UTC(year, month - 1, day, hours, mins, secs);
+        const utc = Date.UTC(year, month - 1, day, hours, mins, secs, ms);
         return new Date(utc - Number(timezone[1]) * 60 * 60 * 1000);
       }
 
@@ -78,7 +80,7 @@ export default class LogLine {
       dateObj.setHours(hours);
       dateObj.setMinutes(mins);
       dateObj.setSeconds(secs);
-      dateObj.setMilliseconds(0);
+      dateObj.setMilliseconds(ms);
     } else {
       // Non-TWW timestamp, doesn't include year.
       // e.g. "4/9 20:04:44.359"
@@ -86,12 +88,15 @@ export default class LogLine {
         parseInt(v, 10),
       );
 
+      // Instead of setting the ms to 0, we're using the first 3 fractions.
+      const ms = parseInt(timeParts[5].slice(0, 3), 10);
+
       dateObj.setMonth(month - 1);
       dateObj.setDate(day);
       dateObj.setHours(hours);
       dateObj.setMinutes(mins);
       dateObj.setSeconds(secs);
-      dateObj.setMilliseconds(0);
+      dateObj.setMilliseconds(ms);
     }
 
     return dateObj;
