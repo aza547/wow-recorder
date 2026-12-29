@@ -619,10 +619,16 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   const handleChangeCommitted = (
-    _event: React.SyntheticEvent | Event,
+    event: React.SyntheticEvent | Event,
     value: number | number[],
   ) => {
     isDragging.current = false;
+
+    // When focused, the slider also commits its unchanged value on shift and
+    // arrow keys. Seeking to it would forget the marks we've jumped to.
+    if (event.type === 'keydown') {
+      return;
+    }
 
     if (typeof value === 'number') {
       seekAllPlayers(value);
