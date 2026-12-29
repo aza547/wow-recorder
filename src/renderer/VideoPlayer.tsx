@@ -238,6 +238,12 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   );
 
   /**
+   * Get the time to seek to for a death, slightly before it happens so the
+   * user can see what led to it.
+   */
+  const getDeathSeekTime = (time: number) => Math.max(0, time - 2);
+
+  /**
    * Return a death marker appropriate for the MUI slider component.
    */
   const getDeathMark = (marker: VideoMarker): SliderMark => {
@@ -248,6 +254,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
           <Box
             component="img"
             src={DeathIcon}
+            onClick={() => seekAllPlayers(getDeathSeekTime(marker.time))}
             sx={{
               p: '1px',
               height: '13px',
@@ -299,7 +306,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Jump to the next or previous death marker shown on the timeline.
+   * Jump to just before the next or previous death shown on the timeline.
    */
   const jumpToDeath = (next: boolean) => {
     if (!player1.current || clipMode) {
@@ -308,12 +315,11 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
 
     const current = player1.current.currentTime;
     const times = getMarks()
-      .map((m) => m.value)
+      .map((m) => getDeathSeekTime(m.value))
       .sort((a, b) => a - b);
 
-    // When going back, skip a marker we've only just passed, otherwise it
-    // isn't possible to get past it while the video is playing. Deaths are
-    // at least a second apart, so this won't skip any others.
+    // The video keeps playing after a jump, so allow some time to press the
+    // hotkey again and go further back, rather than to the same death.
     const target = next
       ? times.find((t) => t > current + 0.1)
       : times.findLast((t) => t < current - 0.75);
@@ -660,6 +666,9 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
         max={duration}
         marks={marks}
         step={0.01}
+        // The slider handles shift and arrow keys itself when focused, which
+        // would seek before we jump to a death.
+        shiftStep={0}
       />
     );
   };
