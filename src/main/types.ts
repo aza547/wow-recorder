@@ -360,10 +360,20 @@ enum StorageFilter {
 }
 
 /**
+ * The tabs on the settings page.
+ */
+enum SettingsTab {
+  APPLICATION = 'application',
+  GAME = 'game',
+  PRO = 'pro',
+}
+
+/**
  * The state of the frontend.
  */
 type AppState = {
   page: Pages;
+  settingsTab: SettingsTab;
   category: VideoCategory;
   selectedVideos: RendererVideo[];
   multiPlayerMode: boolean;
@@ -555,10 +565,34 @@ type KillVideoQueueItem = {
   height: number;
   fps: number;
   segments: KillVideoSegment[];
-  audioSegmentIndex: number; // -1 to splice each POV's audio; otherwise use one POV's audio.
+  audio: KillVideoAudio;
+};
+
+/**
+ * How the first audio track of a kill video is mixed. The other tracks are
+ * isolated sources (e.g. just voice chat) and are left alone.
+ */
+type KillVideoAudio = {
+  segmentIndex: number; // -1 to splice each POV's audio; otherwise use one POV's audio.
+  gameVolume: number; // 0 to 1, applied to the game audio.
+  musicVolume: number; // 0 to 1, applied to all the music.
+  songs: KillVideoSong[];
+};
+
+/**
+ * A song placed on the kill video timeline. It plays the song from
+ * songStart to songStop, beginning at start on the timeline. Not called a
+ * clip, which is a cut of a recording elsewhere in the app.
+ */
+type KillVideoSong = {
+  path: string; // Absolute path of the audio file on disk.
+  start: number; // Position on the timeline, in seconds.
+  songStart: number; // In point within the song, in seconds.
+  songStop: number; // Out point within the song, in seconds.
 };
 
 type KillVideoSegment = {
+  id: string; // A viewpoint may appear more than once, so it's not the key.
   video: RendererVideo;
   start: number;
   stop: number;
@@ -703,6 +737,7 @@ enum SoundAlerts {
 
 type InstantReplayData = {
   path: string;
+  flavour: Flavour;
   category: VideoCategory;
   deaths: PlayerDeathType[];
   challengeModeTimeline?: RawChallengeModeTimelineSegment[];
@@ -712,6 +747,35 @@ type InstantReplayData = {
 type InstantReplayState = {
   current: InstantReplayData | null;
   open: InstantReplayData | null;
+};
+
+type RecorderPerformance = {
+  activeFps: number;
+  targetFps: number;
+  renderTimeMs: number; // Average time to render a frame.
+
+  // Counts since the recording started, or if there isn't one, since the replay
+  // buffer started.
+  frames: {
+    rendered: number; // Includes missed frames.
+    missed: number; // Not rendered in time, i.e. GPU overload.
+    encoded: number; // Includes skipped frames.
+    skipped: number; // Not encoded in time, i.e. encoder overload.
+  };
+
+  historySeconds: number; // The period of time the history covers.
+  history: Array<RecorderPerformanceSample>; // Oldest first.
+  averageMissedPercentage: number; // Averages over the history.
+  averageSkippedPercentage: number;
+};
+
+type RecorderPerformanceSample = {
+  secondsAgo: number;
+  activeFps: number;
+  targetFps: number;
+  renderTimeMs: number;
+  missedPercentage: number;
+  skippedPercentage: number;
 };
 
 enum DialogType {
@@ -724,6 +788,8 @@ enum DialogType {
 
 export {
   RecStatus,
+  RecorderPerformance,
+  RecorderPerformanceSample,
   SaveStatus,
   UnitFlags,
   PlayerDeathType,
@@ -747,6 +813,7 @@ export {
   IDevice,
   AudioSourceType,
   AppState,
+  SettingsTab,
   RawCombatant,
   TPreviewPosition,
   DeviceType,
@@ -790,6 +857,8 @@ export {
   CombatLogPathStatus,
   KillVideoQueueItem,
   KillVideoSegment,
+  KillVideoAudio,
+  KillVideoSong,
   KillVideoStatus,
   Character,
   CharacterFilter,

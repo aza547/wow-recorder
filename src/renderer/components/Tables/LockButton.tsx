@@ -4,9 +4,9 @@ import { LockKeyhole, LockOpen } from 'lucide-react';
 import { RendererVideo, CloudStatus } from 'main/types';
 import { stopPropagation } from 'renderer/rendererutils';
 import useVideoActions from 'renderer/useVideoActions';
-import CircularProgress from '@mui/material/CircularProgress';
 import { Button } from '../Button/Button';
 import { Tooltip } from '../Tooltip/Tooltip';
+import IconCount from './IconCount';
 import { Dispatch, SetStateAction } from 'react';
 
 type LockButtonProps = {
@@ -45,13 +45,20 @@ const LockButton = (props: LockButtonProps) => {
         <Button
           variant="ghost"
           size="xs"
+          className="w-9 p-0"
           onClick={(event) => {
             stopPropagation(event);
             run({ type: 'protect', value: !isProtected }, [video]);
           }}
           disabled={noPermission || pending}
         >
-          {pending ? <CircularProgress color="inherit" size={18} /> : icon}
+          {/* Any action disables the button, but only locking shows progress. */}
+          <IconCount
+            icon={icon}
+            count={isProtected ? 1 : 0}
+            total={1}
+            pending={isPending([video], 'protect')}
+          />
         </Button>
       </div>
     </Tooltip>

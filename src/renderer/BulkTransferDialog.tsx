@@ -10,10 +10,12 @@ import {
   DialogTrigger,
 } from './components/Dialog/Dialog';
 import { Button } from './components/Button/Button';
+import { Tooltip } from './components/Tooltip/Tooltip';
 import { Phrase } from 'localisation/phrases';
 
 type BulkTransferDialogProps = {
   children: React.ReactNode;
+  tooltip: string;
   inScope: RendererVideo[];
   appState: AppState;
   upload: boolean;
@@ -23,6 +25,7 @@ const ipc = window.electron.ipcRenderer;
 
 const BulkTransferDialog = ({
   children,
+  tooltip,
   inScope,
   appState,
   upload,
@@ -56,7 +59,13 @@ const BulkTransferDialog = ({
 
   return (
     <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      {/* Only wrap the trigger. React events bubble through portals, so if the
+          tooltip wrapped the dialog, interacting with it would open it. */}
+      <Tooltip content={tooltip}>
+        <div>
+          <DialogTrigger asChild>{children}</DialogTrigger>
+        </div>
+      </Tooltip>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>

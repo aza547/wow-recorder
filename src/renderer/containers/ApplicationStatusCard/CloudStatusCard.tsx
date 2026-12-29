@@ -1,36 +1,37 @@
-import { Dispatch, SetStateAction } from 'react';
+import { ConfigurationSchema } from 'config/configSchema';
 import { AppState } from 'main/types';
 
 import CloudStatus from './CloudStatus';
+import { ExpandableProps } from './ExpandableStatusCard';
+import StatusCardBackground from './StatusCardBackground';
 
-type CloudStatusCardProps = {
+const logoClass = "bg-[url('../../assets/icon/wifi.png')]";
+
+type CloudStatusCardProps = ExpandableProps & {
   appState: AppState;
-  setPreviewEnabled: Dispatch<SetStateAction<boolean>>;
+  config: ConfigurationSchema;
 };
 
 const CloudStatusCard = ({
   appState,
-  setPreviewEnabled,
+  config,
+  open,
+  setOpen,
 }: CloudStatusCardProps) => {
   return (
-    <div className="w-full h-14 rounded-md mb-4 flex relative">
+    <div className="w-full rounded-md mb-4 flex relative">
       <div
         id="status-card-inner"
         className={
-          'w-[calc(100%-5px)] h-full rounded-md border border-background-dark-gradient-from relative transition-all'
+          'w-full rounded-md border border-background-dark-gradient-from relative transition-all'
         }
       >
-        <div
-          id="logo-layer"
-          className="w-full h-full rounded-md bg-background-dark-gradient-to bg-[url('../../assets/icon/wifi.png')] bg-contain bg-no-repeat absolute bg-[calc(100%+20px)] opacity-65"
-        />
-        <div
-          id="gradient-layer"
-          className="w-full h-full rounded-md bg-gradient-to-r from-background-dark-gradient-from to-transparent absolute"
-        />
+        <StatusCardBackground logoClass={logoClass} />
         <CloudStatus
           appState={appState}
-          setPreviewEnabled={setPreviewEnabled}
+          config={config}
+          open={open}
+          setOpen={setOpen}
         />
       </div>
     </div>

@@ -55,6 +55,11 @@ const Tooltip = ({
         onPointerDown={
           interactiveTrigger ? undefined : (e) => e.preventDefault()
         }
+        onFocus={(e) => {
+          // Only open for keyboard focus. Otherwise it pops up when a dialog
+          // closes, as that returns focus to the button that opened it.
+          if (!e.target.matches(':focus-visible')) e.preventDefault();
+        }}
       >
         {children}
       </TooltipPrimitive.Trigger>

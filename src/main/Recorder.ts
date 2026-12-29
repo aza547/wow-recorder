@@ -39,16 +39,20 @@ import {
   VideoSourceName,
   SceneItem,
   FileSortDirection,
+  RecorderPerformance,
+  RecorderPerformanceSample,
 } from './types';
 import ConfigService from '../config/ConfigService';
-import { defaultAudioTrack, obsResolutions } from './constants';
+import { defaultAudioTrack } from './constants';
 import {
+  getConfiguredResolution,
   getObsAudioConfig,
   getObsVideoConfig,
   getOverlayConfig,
 } from '../utils/configUtils';
 import noobs, {
   ObsData,
+  PerformanceStats,
   SceneItemPosition,
   Signal,
   SourceDimensions,
@@ -59,11 +63,23 @@ import Poller from 'utils/Poller';
 import AsyncQueue from 'utils/AsyncQueue';
 import assert from 'assert';
 import { isHighRes } from 'renderer/rendererutils';
+import { parseResolution } from 'utils/resolution';
 import { configSchema } from 'config/configSchema';
 
 const moov = Buffer.from('moov');
 const moof = Buffer.from('moof');
 const mdat = Buffer.from('mdat');
+
+const performanceSampleIntervalMs = 1000;
+
+// The most samples to send to the UI. A long recording has far more than can
+// be sensibly drawn.
+const performanceMaxDisplaySamples = 120;
+
+type PerformanceSample = Omit<RecorderPerformanceSample, 'secondsAgo'> & {
+  time: number;
+  stats: PerformanceStats;
+};
 
 /**
  * Class for handing the interface between Warcraft Recorder and OBS.
@@ -120,11 +136,9 @@ export default class Recorder extends EventEmitter {
   private findWindowAttemptLimit = 10;
 
   /**
-   * Resolution selected by the user in settings.
+   * Resolution selected by the user in settings, either a preset or custom.
    */
-  private resolution: keyof typeof obsResolutions = this.cfg.get<string>(
-    'obsOutputResolution',
-  ) as keyof typeof obsResolutions;
+  private resolution = getConfiguredResolution(this.cfg);
 
   /**
    * Active audio sources.
@@ -267,6 +281,33 @@ export default class Recorder extends EventEmitter {
     const sizeMb = this.getActiveReplayBufferSizeMb();
     send('updateReplayBufferSizeMb', sizeMb ?? 0);
   }, 1000);
+
+  /**
+   * The configured length of the replay buffer.
+   */
+  private replayBufferSeconds = configSchema.customReplayBufferLength.default;
+
+  /**
+   * Samples how well OBS is keeping up, for display in the UI.
+   */
+  private performanceTimer = setInterval(
+    () => this.samplePerformance(),
+    performanceSampleIntervalMs,
+  );
+
+  /**
+   * One sample per second, oldest first. This covers the replay buffer, or if
+   * there is a recording in progress, everything in that recording.
+   */
+  private performanceHistory: PerformanceSample[] = [];
+
+  /**
+   * The frame counts from OBS are cumulative, so these are the baselines we
+   * compare to. They are null if there is no output or recording.
+   */
+  private performanceOutputStart: PerformanceStats | null = null;
+  private performanceRecordingStart: PerformanceStats | null = null;
+  private performanceLastSample: PerformanceStats | null = null;
 
   /**
    * The last file output by OBS.
@@ -413,6 +454,11 @@ export default class Recorder extends EventEmitter {
           volume: 1,
           tracks: defaultAudioTrack,
         });
+
+        if (type === AudioSourceType.INPUT) {
+          this.resetMicState(this.cfg.get<boolean>('pushToTalk'));
+        }
+
         return name;
       },
     );
@@ -429,6 +475,12 @@ export default class Recorder extends EventEmitter {
       this.audioSources = this.audioSources.filter(
         (source) => source.id !== id,
       );
+
+      if (!this.hasMicConfigured()) {
+        // Leave any remaining mics as they are, or we would mute them if the
+        // push to talk key is currently held.
+        this.resetMicState(this.cfg.get<boolean>('pushToTalk'));
+      }
     });
 
     ipcMain.on('setAudioSourceDevice', (_event, id: string, value: string) => {
@@ -511,6 +563,10 @@ export default class Recorder extends EventEmitter {
 
     ipcMain.handle('getSensibleEncoderDefault', (): string => {
       return this.getSensibleEncoderDefault();
+    });
+
+    ipcMain.handle('getPerformance', () => {
+      return this.getPerformance();
     });
 
     ipcMain.on('setOpenInstantReplayFile', (_event, value: string | null) => {
@@ -640,23 +696,35 @@ export default class Recorder extends EventEmitter {
       throw new Error('[Recorder] OBS must be offline to reconfigure base');
     }
 
-    this.resolution = obsOutputResolution as keyof typeof obsResolutions;
-    const { height, width } = obsResolutions[this.resolution];
+    this.resolution = obsOutputResolution;
+    let dimensions = parseResolution(this.resolution);
+
+    if (!dimensions) {
+      // The UI prevents this, but the config file can be edited by hand.
+      console.warn('[Recorder] Invalid resolution', this.resolution);
+      this.resolution = configSchema.obsOutputResolution.default;
+      this.cfg.set('obsOutputResolution', this.resolution);
+      dimensions = { width: 1920, height: 1080 };
+    }
+
+    const { height, width } = dimensions;
     console.info('[Recorder] Configure OBS video context');
 
     const canvas = noobs.GetPreviewInfo();
     noobs.ResetVideoContext(obsFPS, width, height);
     noobs.SetFragmentation(true);
 
-    const replayBufferSeconds = customReplayBuffer
+    this.replayBufferSeconds = customReplayBuffer
       ? customReplayBufferLength
       : configSchema.customReplayBufferLength.default;
 
     // This is just stupidly large if the replay buffer is longer than the
     // default as we always want the duration to be the limiting factor. But
     // also it's been 1024MB for years so keep that if defaults not changed.
-    const replayBufferMaxSizeMb = replayBufferSeconds > 60 ? 1024 * 10 : 1024;
-    noobs.SetBuffering(true, replayBufferSeconds, replayBufferMaxSizeMb);
+    const replayBufferMaxSizeMb =
+      this.replayBufferSeconds > 60 ? 1024 * 10 : 1024;
+    noobs.SetBuffering(true, this.replayBufferSeconds, replayBufferMaxSizeMb);
+    this.trimPerformanceHistory();
 
     const { canvasHeight, canvasWidth } = canvas;
     const changedResolution = canvasHeight !== height || canvasWidth !== width;
@@ -906,31 +974,41 @@ export default class Recorder extends EventEmitter {
           console.info('[Recorder] Fallback to matching audio device by name');
           match = available.items.find((d) => d.name === src.friendly);
 
-          if (!match) {
-            // Still no match after looking at both ID and friendly name,
-            // so give up trying to configure this source.
+          if (match) {
+            // Correct the device ID in the config.
+            console.info(
+              '[Recorder] Fix up audio device ID from',
+              src.device,
+              'to',
+              match.value,
+            );
+
+            src.device = match.value;
+            this.cfg.set('audioSources', config.audioSources);
+          } else if (src.device) {
+            // The device may not be available yet, e.g. a virtual microphone
+            // which is still starting up. OBS will keep retrying the device ID
+            // we give it, so configure the source anyway.
             console.warn(
-              '[Recorder] Failed to configure audio device',
+              '[Recorder] Audio device not available, OBS will retry',
               src,
               available.items,
             );
-            return;
           }
+        }
 
-          // Correct the device ID in the config.
-          console.info(
-            '[Recorder] Fix up audio device ID from',
-            src.device,
-            'to',
-            match.value,
+        const deviceId = match?.value ?? src.device;
+
+        if (!deviceId) {
+          console.warn(
+            '[Recorder] No device set for audio source, skipping',
+            src,
           );
-
-          src.device = match.value;
-          this.cfg.set('audioSources', config.audioSources);
+          return;
         }
 
         // Finish configuring the source.
-        settings['device_id'] = match.value;
+        settings['device_id'] = deviceId;
         noobs.SetSourceSettings(name, settings);
         noobs.SetSourceVolume(name, src.volume);
       } else {
@@ -942,10 +1020,6 @@ export default class Recorder extends EventEmitter {
       noobs.AddSourceToScene(name);
       this.audioSources.push({ ...src, id: name });
     });
-
-    const mics = this.audioSources.filter(
-      (src) => src.type === AudioSourceType.INPUT,
-    );
 
     if (config.pushToTalk) {
       this.pushToTalkKeyListener = (e: UiohookKeyboardEvent) =>
@@ -960,11 +1034,7 @@ export default class Recorder extends EventEmitter {
       uIOhook.on('mouseup', this.pushToTalkMouseListener);
     }
 
-    if (mics.length !== 0 && config.pushToTalk) {
-      this.muteInputDevices();
-    } else if (mics.length !== 0) {
-      this.unmuteInputDevices();
-    }
+    this.resetMicState(config.pushToTalk);
   }
 
   /**
@@ -1006,6 +1076,7 @@ export default class Recorder extends EventEmitter {
     console.info('[Recorder] OBS shutting down');
     clearInterval(this.instantReplayTimer);
     clearInterval(this.replayBufferTimer);
+    clearInterval(this.performanceTimer);
 
     if (!this.obsInitialized) {
       console.info('[Recorder] OBS not initialized so not attempting shutdown');
@@ -1142,6 +1213,7 @@ export default class Recorder extends EventEmitter {
     // Clear any stale converted signals so waitForConvert only sees ours.
     this.convertQueue.empty();
     noobs.StartRecording(rounded);
+    this.startRecordingPerformance(rounded);
   }
 
   /**
@@ -1165,6 +1237,7 @@ export default class Recorder extends EventEmitter {
       return;
     }
 
+    this.logRecordingPerformance();
     this.stopQueue.empty();
     this.stopRequest = 'save';
 
@@ -1352,6 +1425,7 @@ export default class Recorder extends EventEmitter {
         this.startQueue.push(signal);
         this.obsState = ERecordingState.Recording;
         this.stopRequest = 'none';
+        this.startOutputPerformance();
         this.currentFile = null;
         this.instantReplayFile = null;
         this.emit('state-change');
@@ -1380,6 +1454,7 @@ export default class Recorder extends EventEmitter {
         this.stopQueue.push(signal);
         this.obsState = ERecordingState.None;
         this.stopRequest = 'none';
+        this.stopOutputPerformance();
         this.currentFile = null;
         this.instantReplayFile = null;
         this.emit('state-change');
@@ -1618,10 +1693,38 @@ export default class Recorder extends EventEmitter {
   }
 
   /**
+   * True if there is a mic audio source currently configured.
+   */
+  private hasMicConfigured() {
+    return this.audioSources.some((src) => src.type === AudioSourceType.INPUT);
+  }
+
+  /**
+   * Put the mics in their initial state, which is muted if using push to talk
+   * and otherwise always listening. Sets the state regardless of what it was
+   * before, unlike the mute and unmute functions which only act on a change.
+   */
+  private resetMicState(pushToTalk: boolean) {
+    clearTimeout(this.pttReleaseDelayTimer);
+    this.pttReleaseDelayTimer = undefined;
+
+    if (this.hasMicConfigured()) {
+      noobs.SetMuteAudioInputs(pushToTalk);
+      this.inputDevicesMuted = pushToTalk;
+      this.obsMicState = pushToTalk ? MicStatus.MUTED : MicStatus.LISTENING;
+    } else {
+      this.inputDevicesMuted = false;
+      this.obsMicState = MicStatus.NONE;
+    }
+
+    this.emit('state-change');
+  }
+
+  /**
    * Mute the mic audio sources.
    */
   private muteInputDevices() {
-    if (this.inputDevicesMuted) {
+    if (this.inputDevicesMuted || !this.hasMicConfigured()) {
       return;
     }
 
@@ -1636,7 +1739,7 @@ export default class Recorder extends EventEmitter {
    * Unmute the mic audio sources.
    */
   private unmuteInputDevices() {
-    if (!this.inputDevicesMuted) {
+    if (!this.inputDevicesMuted || !this.hasMicConfigured()) {
       return;
     }
 
@@ -2134,5 +2237,225 @@ export default class Recorder extends EventEmitter {
     }
 
     return sizeMb;
+  }
+  /**
+   * Marks the output (as in the replay buffer) performance as started, allowing
+   * subsequent performance tracking by calculating deltas.
+   */
+  private startOutputPerformance() {
+    this.performanceOutputStart = noobs.GetPerformanceStats();
+    this.performanceLastSample = this.performanceOutputStart;
+    this.performanceHistory = [];
+  }
+  /**
+   * Marks the recording performance as started, allowing subsequent performance
+   * tracking by calculating the deltas.
+   */
+  private startRecordingPerformance(offset: number) {
+    const start = performance.now() - offset * 1000;
+    const unused = this.performanceHistory.filter((s) => s.time <= start);
+
+    // If all of the replay buffer is used, count from when the output started.
+    this.performanceRecordingStart =
+      unused.at(-1)?.stats ??
+      this.performanceOutputStart ??
+      noobs.GetPerformanceStats();
+
+    this.performanceHistory = this.performanceHistory.filter(
+      (s) => s.time > start,
+    );
+  }
+
+  /**
+   * Stops tracking output performance and clears related state.
+   */
+  private stopOutputPerformance() {
+    this.performanceOutputStart = null;
+    this.performanceRecordingStart = null;
+    this.performanceLastSample = null;
+    this.performanceHistory = [];
+  }
+
+  /**
+   * Log how many frames were lost during a recording, to help diagnose reports
+   * of choppy videos. No-op if there is no recording in progress.
+   */
+  private logRecordingPerformance() {
+    if (!this.performanceRecordingStart) {
+      return;
+    }
+
+    const stats = noobs.GetPerformanceStats();
+
+    console.info('[Recorder] Recording performance:', {
+      ...Recorder.getFrameCounts(this.performanceRecordingStart, stats),
+      targetFps: stats.targetFps,
+      activeFps: stats.activeFps,
+      renderTimeMs: stats.averageFrameTimeMs,
+    });
+  }
+
+  /**
+   * Get the current performance and the history. Returns null if there is no
+   * output, as OBS still renders the preview then but nothing is recorded.
+   */
+  private getPerformance(): RecorderPerformance | null {
+    const start = this.performanceRecordingStart ?? this.performanceOutputStart;
+
+    if (!this.obsInitialized || !start) {
+      return null;
+    }
+
+    const stats = noobs.GetPerformanceStats();
+
+    return {
+      activeFps: stats.activeFps,
+      targetFps: stats.targetFps,
+      renderTimeMs: stats.averageFrameTimeMs,
+      frames: Recorder.getFrameCounts(start, stats),
+      historySeconds: this.getPerformanceHistorySeconds(),
+      history: this.getPerformanceDisplayHistory(),
+      averageMissedPercentage: Recorder.getAverage(
+        this.performanceHistory.map((s) => s.missedPercentage),
+      ),
+      averageSkippedPercentage: Recorder.getAverage(
+        this.performanceHistory.map((s) => s.skippedPercentage),
+      ),
+    };
+  }
+
+  /**
+   * Take a sample of the current performance and add it to the history. No-op
+   * if there is no output.
+   */
+  private samplePerformance() {
+    if (!this.obsInitialized || !this.performanceLastSample) {
+      return;
+    }
+
+    const stats = noobs.GetPerformanceStats();
+    const time = performance.now(); // Unaffected by system clock changes.
+
+    const frames = Recorder.getFrameCounts(this.performanceLastSample, stats);
+
+    this.performanceHistory.push({
+      time,
+      stats,
+      activeFps: stats.activeFps,
+      targetFps: stats.targetFps,
+      renderTimeMs: stats.averageFrameTimeMs,
+      missedPercentage: Recorder.getPercentage(frames.missed, frames.rendered),
+      skippedPercentage: Recorder.getPercentage(frames.skipped, frames.encoded),
+    });
+
+    this.performanceLastSample = stats;
+    this.trimPerformanceHistory();
+  }
+
+  /**
+   * Drop anything that is no longer in the replay buffer. No-op if there is a
+   * recording in progress, as then the history covers all of it.
+   */
+  private trimPerformanceHistory() {
+    if (this.performanceRecordingStart) {
+      return;
+    }
+
+    // Allow half a sample extra, as the samples aren't exactly a second apart.
+    // Otherwise the period covered flickers when the replay buffer is full.
+    const maxAgeMs =
+      this.replayBufferSeconds * 1000 + performanceSampleIntervalMs / 2;
+    const oldest = performance.now() - maxAgeMs;
+    this.performanceHistory = this.performanceHistory.filter(
+      (s) => s.time >= oldest,
+    );
+  }
+
+  /**
+   * Get the period of time the history covers. This grows as the replay buffer
+   * fills up, or for as long as a recording lasts.
+   */
+  private getPerformanceHistorySeconds() {
+    const first = this.performanceHistory.at(0)?.time ?? 0;
+    const last = this.performanceHistory.at(-1)?.time ?? 0;
+    return Math.max(1, Math.round((last - first) / 1000));
+  }
+
+  /**
+   * Get the history, reduced to a number of samples that can be sensibly
+   * drawn. Each covers an equal period of time and has the worst values from
+   * it, so that brief problems aren't hidden.
+   */
+  private getPerformanceDisplayHistory(): RecorderPerformanceSample[] {
+    const now = this.performanceHistory.at(-1)?.time ?? 0;
+    const seconds =
+      this.getPerformanceHistorySeconds() / performanceMaxDisplaySamples;
+    const groupMs = Math.ceil(seconds) * 1000;
+
+    // Group on the absolute time, so that samples don't move between groups
+    // as time passes. That would make the graph flicker.
+    const groups = new Map<number, PerformanceSample>();
+
+    this.performanceHistory.forEach((sample) => {
+      const key =
+        groupMs > performanceSampleIntervalMs
+          ? Math.floor(sample.time / groupMs)
+          : sample.time;
+
+      const group = groups.get(key);
+
+      groups.set(
+        key,
+        group ? Recorder.getWorstPerformance(group, sample) : sample,
+      );
+    });
+
+    return Array.from(groups.values()).map((sample) => ({
+      secondsAgo: Math.round((now - sample.time) / 1000),
+      activeFps: sample.activeFps,
+      targetFps: sample.targetFps,
+      renderTimeMs: sample.renderTimeMs,
+      missedPercentage: sample.missedPercentage,
+      skippedPercentage: sample.skippedPercentage,
+    }));
+  }
+
+  private static getWorstPerformance(
+    a: PerformanceSample,
+    b: PerformanceSample,
+  ): PerformanceSample {
+    return {
+      time: b.time,
+      stats: b.stats,
+      activeFps: Math.min(a.activeFps, b.activeFps),
+      targetFps: b.targetFps,
+      renderTimeMs: Math.max(a.renderTimeMs, b.renderTimeMs),
+      missedPercentage: Math.max(a.missedPercentage, b.missedPercentage),
+      skippedPercentage: Math.max(a.skippedPercentage, b.skippedPercentage),
+    };
+  }
+
+  /**
+   * Get the frame counts for the period between two sets of OBS stats.
+   */
+  private static getFrameCounts(
+    start: PerformanceStats,
+    end: PerformanceStats,
+  ) {
+    return {
+      rendered: end.renderedFrames - start.renderedFrames,
+      missed: end.laggedFrames - start.laggedFrames,
+      encoded: end.encodedFrames - start.encodedFrames,
+      skipped: end.skippedFrames - start.skippedFrames,
+    };
+  }
+
+  private static getPercentage(value: number, total: number) {
+    return total > 0 ? (100 * value) / total : 0;
+  }
+
+  private static getAverage(values: number[]) {
+    if (values.length < 1) return 0;
+    return values.reduce((sum, v) => sum + v, 0) / values.length;
   }
 }

@@ -11,6 +11,7 @@ import {
   DialogTrigger,
 } from './components/Dialog/Dialog';
 import { Button } from './components/Button/Button';
+import { Tooltip } from './components/Tooltip/Tooltip';
 import {
   Dispatch,
   ReactNode,
@@ -52,6 +53,7 @@ type DeleteDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
+  tooltip: string;
   targetVideoIds: Array<string>;
   language: Language;
   parentLookupMap: Map<string, RendererVideo>;
@@ -68,6 +70,7 @@ const DeleteDialog = (props: DeleteDialogProps) => {
     parentLookupMap,
     setVideoState,
     children,
+    tooltip,
     appState,
   } = props;
   const { run, isPending } = useVideoActions(setVideoState, language);
@@ -289,7 +292,13 @@ const DeleteDialog = (props: DeleteDialogProps) => {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      {/* Only wrap the trigger. React events bubble through portals, so if the
+          tooltip wrapped the dialog, interacting with it would open it. */}
+      <Tooltip content={tooltip}>
+        <div>
+          <DialogTrigger asChild>{children}</DialogTrigger>
+        </div>
+      </Tooltip>
       <DialogContent className="max-w-[498px]">
         <DialogHeader>
           <DialogTitle>

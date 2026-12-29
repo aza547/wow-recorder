@@ -63,12 +63,12 @@ test('Date Parsing', async () => {
   // Year but no TZ.
   const twwNoTZ = '7/28/2025 17:35:43.4931  ARENA_MATCH_START,2547,33,5v5,1';
   const parsedTwwNoTZ = new LogLine(twwNoTZ);
-  const expectedTwwNoTZ = new Date('2025-07-28T17:35:43');
+  const expectedTwwNoTZ = new Date('2025-07-28T17:35:43.493');
   expect(parsedTwwNoTZ.date()).toStrictEqual(expectedTwwNoTZ);
 
   // Year and TZ.
   const twwTz = '7/28/2025 14:37:54.790-4  ARENA_MATCH_START,2547,33,5v5,1';
   const parsedTwwTz = new LogLine(twwTz);
-  const expectedTwwTz = new Date('2025-07-28T14:37:54-04:00');
+  const expectedTwwTz = new Date('2025-07-28T14:37:54.790-04:00');
   expect(parsedTwwTz.date()).toStrictEqual(expectedTwwTz);
 });

@@ -103,10 +103,25 @@ module.exports = {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: '0' },
         },
+        // Pops the side menu count badge when a new video lands in it.
+        'badge-pop': {
+          '0%': { transform: 'scale(1)' },
+          '30%': { transform: 'scale(1.45)' },
+          '60%': { transform: 'scale(0.92)' },
+          '100%': { transform: 'scale(1)' },
+        },
+        // The "+1" that floats off the badge alongside the pop.
+        'badge-float': {
+          '0%': { opacity: '0', transform: 'translateY(4px)' },
+          '20%': { opacity: '1' },
+          '100%': { opacity: '0', transform: 'translateY(-22px)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'badge-pop': 'badge-pop 0.5s ease-out',
+        'badge-float': 'badge-float 1.1s ease-out forwards',
       },
     },
   },
