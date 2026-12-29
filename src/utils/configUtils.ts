@@ -3,18 +3,12 @@ import {
   ObsVideoConfig,
   ObsAudioConfig,
   ObsOverlayConfig,
-  Metadata,
   CloudConfig,
-  Flavour,
   AudioSource,
-  CharacterFilter,
 } from 'main/types';
 import path from 'path';
 import ConfigService from '../config/ConfigService';
-import {
-  categoryRecordingSettings,
-  currentRetailEncounters,
-} from '../main/constants';
+import { categoryRecordingSettings } from '../main/constants';
 import { VideoCategory } from '../types/VideoCategory';
 import { ESupportedEncoders } from '../main/obsEnums';
 import { Language, Phrase } from 'localisation/phrases';
@@ -28,6 +22,7 @@ import {
   takeOwnershipStorageDir,
   getDriveFormat,
 } from 'main/util';
+import { getOutputResolution } from './resolution';
 
 const allowRecordCategory = (cfg: ConfigService, category: VideoCategory) => {
   if (category === VideoCategory.Clips) {
@@ -53,152 +48,15 @@ const allowRecordCategory = (cfg: ConfigService, category: VideoCategory) => {
   return true;
 };
 
-const shouldUpload = (cfg: ConfigService, metadata: Metadata) => {
-  const { category, flavour } = metadata;
-
-  const upload = cfg.get<boolean>('cloudUpload');
-
-  if (!upload) {
-    console.info('[configUtils] Cloud upload is disabled');
-    return false;
-  }
-
-  if (flavour === Flavour.Retail && !cfg.get<boolean>('cloudUploadRetail')) {
-    console.info('[configUtils] Retail upload is disabled');
-    return false;
-  }
-
-  if (flavour === Flavour.Classic && !cfg.get<boolean>('cloudUploadClassic')) {
-    console.info('[configUtils] Classic upload is disabled');
-    return false;
-  }
-
-  if (flavour === Flavour.Forever && !cfg.get<boolean>('cloudUploadForever')) {
-    console.info('[configUtils] Forever upload is disabled');
-    return false;
-  }
-
-  if (category === VideoCategory.Clips) {
-    const uploadClips = cfg.get<boolean>('cloudUploadClips');
-    console.info('[configUtils] Upload clip?', uploadClips);
-    return uploadClips;
-  }
-
-  const categoryConfig = categoryRecordingSettings[category];
-
-  if (!categoryConfig) {
-    console.info('[configUtils] Unrecognised category', category);
-    return false;
-  }
-
-  const categoryAllowed = cfg.get<boolean>(categoryConfig.autoUploadKey);
-
-  if (!categoryAllowed) {
-    console.info('[configUtils] Configured to not upload:', category);
-    return false;
-  }
-
-  if (category === VideoCategory.Raids) {
-    const { difficulty, encounterID } = metadata;
-
-    const uploadCurrentRaidOnly =
-      flavour === Flavour.Retail &&
-      cfg.get<boolean>('uploadCurrentRaidEncountersOnly');
-
-    if (
-      encounterID !== undefined &&
-      uploadCurrentRaidOnly &&
-      !currentRetailEncounters.includes(encounterID)
-    ) {
-      console.warn('[configUtils] Wont upload, not a current encounter');
-      return;
-    }
-
-    const orderedDifficulty = ['lfr', 'normal', 'heroic', 'mythic'];
-    const orderedDifficultyIDs = ['LFR', 'N', 'HC', 'M'];
-
-    const minDifficultyToUpload = cfg
-      .get<string>('cloudUploadRaidMinDifficulty')
-      .toLowerCase();
-
-    if (difficulty === undefined) {
-      console.info('[configUtils] Undefined difficulty, not blocking');
-      return true;
-    }
-
-    const configuredIndex = orderedDifficulty.indexOf(minDifficultyToUpload);
-    const actualIndex = orderedDifficultyIDs.indexOf(difficulty);
-
-    if (actualIndex < 0) {
-      console.info('[configUtils] Unrecognised difficulty, not blocking');
-      return true;
-    }
-
-    if (actualIndex < configuredIndex) {
-      console.info('[configUtils] Raid encounter below  upload threshold');
-      return false;
-    }
-  }
-
-  if (category === VideoCategory.MythicPlus) {
-    const minKeystoneLevel = cfg.get<number>('cloudUploadDungeonMinLevel');
-    const { keystoneLevel } = metadata;
-
-    if (keystoneLevel === undefined) {
-      console.info('[configUtils] Keystone level undefined, not blocking');
-      return true;
-    }
-
-    if (keystoneLevel < minKeystoneLevel) {
-      console.info('[configUtils] Keystone too low for upload');
-      return false;
-    }
-  }
-
-  const characterFilters = cfg.get<CharacterFilter[]>('characterUploadFilters');
-
-  if (characterFilters.length > 0) {
-    const { player } = metadata;
-
-    if (!player) {
-      console.info(
-        '[configUtils] Not uploading as character filter enabled but player undefined',
-      );
-      return false;
-    }
-
-    const { _name, _realm } = player;
-
-    if (!_name || !_realm) {
-      console.info(
-        '[configUtils] Not uploading as character filter enabled but player name or realm falsy',
-        _name,
-        _realm,
-      );
-      return false;
-    }
-
-    const matched = characterFilters.some((filter) => {
-      return (
-        filter.name.toLowerCase() === _name.toLowerCase() &&
-        filter.realm.toLowerCase() === _realm.toLowerCase()
-      );
-    });
-
-    if (!matched) {
-      console.info(
-        '[configUtils] Not uploading as',
-        _name,
-        _realm,
-        'did not match any of the configured character filters.',
-      );
-      return false;
-    }
-  }
-
-  console.info('[configUtils] Good to upload:', category);
-  return true;
-};
+/**
+ * Get the resolution to record at, either the selected preset or custom.
+ */
+const getConfiguredResolution = (cfg: ConfigService): string =>
+  getOutputResolution({
+    customResolution: cfg.get<boolean>('customResolution'),
+    customOutputResolution: cfg.get<string>('customOutputResolution'),
+    obsOutputResolution: cfg.get<string>('obsOutputResolution'),
+  });
 
 const getBaseConfig = (cfg: ConfigService): BaseConfig => {
   const storagePath = cfg.getPath('storagePath');
@@ -237,7 +95,7 @@ const getBaseConfig = (cfg: ConfigService): BaseConfig => {
     storageLimit: cfg.get<boolean>('storageLimit'),
     maxStorage: cfg.get<number>('maxStorage'),
     obsPath,
-    obsOutputResolution: cfg.get<string>('obsOutputResolution'),
+    obsOutputResolution: getConfiguredResolution(cfg),
     obsFPS: cfg.get<number>('obsFPS'),
     obsQuality: cfg.get<string>('obsQuality'),
     obsRecEncoder,
@@ -558,8 +416,8 @@ const validateBaseConfig = async (config: BaseConfig) => {
 };
 
 export {
+  getConfiguredResolution,
   allowRecordCategory,
-  shouldUpload,
   getBaseConfig,
   getObsVideoConfig,
   getObsAudioConfig,

@@ -19,6 +19,7 @@ import {
   getWoWClassColor,
   povDiskFirstNameSort,
   getActivityName,
+  getEncounterName,
   isManualUtil,
 } from 'renderer/rendererutils';
 import { Box } from '@mui/material';
@@ -37,7 +38,6 @@ import {
 } from 'lucide-react';
 import { Dispatch, ReactNode, SetStateAction } from 'react';
 import { dungeonAffixesById } from 'main/constants';
-import wcrIcon from '../../../../assets/icon/small-icon.png';
 import LockButton from './LockButton';
 import TagButton from './TagButton';
 import MultiLockButton from './MultiLockButton';
@@ -73,7 +73,7 @@ export const populateDurationCell = (
 export const populateEncounterNameCell = (
   info: CellContext<typeof stockFeatures, RendererVideo, unknown>,
 ) => {
-  const encounter = info.getValue() as string;
+  const encounter = getEncounterName(info.row.original);
   return <div className="truncate">{encounter}</div>;
 };
 
@@ -100,53 +100,65 @@ export const populateActivityCell = (
   return <div className="truncate">{activity}</div>;
 };
 
-export const populateDetailsCell = (
+export const populateLockButtonCell = (
   ctx: CellContext<typeof stockFeatures, RendererVideo, unknown>,
   language: Language,
   cloudStatus: CloudStatus,
   setVideoState: Dispatch<SetStateAction<RendererVideo[]>>,
   setDialog: Dispatch<SetStateAction<DialogType>>,
   setLockDialogVideoTargetId: Dispatch<SetStateAction<string | null>>,
+) => {
+  const video = ctx.row.original;
+
+  if (video.multiPov.length > 0) {
+    return (
+      <MultiLockButton
+        language={language}
+        parent={video}
+        setDialog={setDialog}
+        setLockDialogVideoTargetId={setLockDialogVideoTargetId}
+      />
+    );
+  }
+
+  return (
+    <LockButton
+      language={language}
+      cloudStatus={cloudStatus}
+      video={video}
+      setVideoState={setVideoState}
+    />
+  );
+};
+
+export const populateTagButtonCell = (
+  ctx: CellContext<typeof stockFeatures, RendererVideo, unknown>,
+  language: Language,
+  cloudStatus: CloudStatus,
+  setDialog: Dispatch<SetStateAction<DialogType>>,
   setTagDialogVideoTargetId: Dispatch<SetStateAction<string | null>>,
 ) => {
   const video = ctx.row.original;
-  const group = [video, ...video.multiPov];
+
+  if (video.multiPov.length > 0) {
+    return (
+      <MultiTagButton
+        language={language}
+        parent={video}
+        setDialog={setDialog}
+        setTagDialogVideoTargetId={setTagDialogVideoTargetId}
+      />
+    );
+  }
 
   return (
-    <Box className="inline-flex">
-      {group.length > 1 ? (
-        <MultiLockButton
-          language={language}
-          parent={video}
-          setDialog={setDialog}
-          setLockDialogVideoTargetId={setLockDialogVideoTargetId}
-        />
-      ) : (
-        <LockButton
-          language={language}
-          cloudStatus={cloudStatus}
-          video={video}
-          setVideoState={setVideoState}
-        />
-      )}
-
-      {group.length > 1 ? (
-        <MultiTagButton
-          language={language}
-          parent={video}
-          setDialog={setDialog}
-          setTagDialogVideoTargetId={setTagDialogVideoTargetId}
-        />
-      ) : (
-        <TagButton
-          language={language}
-          cloudStatus={cloudStatus}
-          video={video}
-          setDialog={setDialog}
-          setTagDialogVideoTargetId={setTagDialogVideoTargetId}
-        />
-      )}
-    </Box>
+    <TagButton
+      language={language}
+      cloudStatus={cloudStatus}
+      video={video}
+      setDialog={setDialog}
+      setTagDialogVideoTargetId={setTagDialogVideoTargetId}
+    />
   );
 };
 
@@ -194,39 +206,25 @@ export const populateKillVideoCell = (
   setKillVideoDialogVideoTargetId: Dispatch<SetStateAction<string | null>>,
 ) => {
   const video = ctx.getValue() as RendererVideo;
-  const cloud = [video, ...video.multiPov].filter((rv) => rv.cloud);
-  const disk = [video, ...video.multiPov].filter((rv) => !rv.cloud);
-  const disabled = disk.length < 2;
-
-  let tooltip = getLocalePhrase(language, Phrase.KillVideoCreatorTooltip);
-
-  if (disabled && cloud.length + disk.length > 1) {
-    tooltip = getLocalePhrase(
-      language,
-      Phrase.KillVideoCreatorTooltipNotEnoughLocal,
-    );
-  } else if (disabled) {
-    tooltip = getLocalePhrase(
-      language,
-      Phrase.KillVideoCreatorTooltipNotEnoughPov,
-    );
-  }
 
   return (
     <Box className="inline-flex">
-      <Tooltip content={tooltip}>
-        <Button
-          variant="ghost"
-          size="xs"
-          disabled={disabled}
-          onClick={(event) => {
-            stopPropagation(event);
-            setKillVideoDialogVideoTargetId(video.uniqueId);
-            setDialog(DialogType.KILL);
-          }}
-        >
-          <Clapperboard size={18} />
-        </Button>
+      <Tooltip
+        content={getLocalePhrase(language, Phrase.KillVideoCreatorTooltip)}
+      >
+        <span>
+          <Button
+            variant="ghost"
+            size="xs"
+            onClick={(event) => {
+              stopPropagation(event);
+              setKillVideoDialogVideoTargetId(video.uniqueId);
+              setDialog(DialogType.KILL);
+            }}
+          >
+            <Clapperboard size={18} />
+          </Button>
+        </span>
       </Tooltip>
     </Box>
   );
@@ -276,6 +274,34 @@ export const populateAffixesCell = (
   );
 };
 
+/**
+ * Get the name, color and icon to show for the player of a video. Multi
+ * viewpoint videos have a placeholder player, so are given a friendly name.
+ */
+const getPlayerDisplay = (video: RendererVideo) => {
+  const playerName = getPlayerName(video);
+
+  if (playerName === 'WCR Multipov Name') {
+    return {
+      playerName: 'Multi Viewpoint',
+      playerClassColor: '#bb4420',
+      specIcon: specImages[0],
+    };
+  }
+
+  const playerClass = getPlayerClass(video);
+  const playerSpecID = getPlayerSpecID(video);
+
+  return {
+    playerName,
+    playerClassColor: getWoWClassColor(playerClass),
+    specIcon:
+      video.flavour === Flavour.Forever
+        ? classImages[playerClass]
+        : specImages[playerSpecID as keyof typeof specImages],
+  };
+};
+
 export const populateViewpointCell = (
   info: CellContext<typeof stockFeatures, RendererVideo, unknown>,
   language: Language,
@@ -315,24 +341,7 @@ export const populateViewpointCell = (
     );
   }
 
-  const playerClass = getPlayerClass(first);
-  let playerName = getPlayerName(first);
-  let playerClassColor = getWoWClassColor(playerClass);
-
-  let specIcon;
-
-  if (video.flavour === Flavour.Forever) {
-    specIcon = classImages[playerClass];
-  } else {
-    const playerSpecID = getPlayerSpecID(first);
-    specIcon = specImages[playerSpecID as keyof typeof specImages];
-  }
-
-  if (playerName === 'WCR Multipov Name') {
-    playerName = 'Multiview';
-    playerClassColor = '#bb4420';
-    specIcon = wcrIcon;
-  }
+  const { playerName, playerClassColor, specIcon } = getPlayerDisplay(first);
 
   const renderSpecAndName = () => {
     return (
@@ -341,7 +350,7 @@ export const populateViewpointCell = (
           key={player._GUID}
           component="img"
           src={specIcon}
-          className="bg-background-higher"
+          className="bg-background-higher shrink-0"
           sx={{
             display: 'flex',
             height: '25px',
@@ -429,21 +438,18 @@ export const populatePlayerCell = (
   const { player } = video;
 
   if (!player || !player._specID) {
-    return <div>{getLocalePhrase(language, Phrase.Unknown)}</div>;
+    const label = isManualUtil(video)
+      ? Phrase.VideoCategoryManualLabel
+      : Phrase.Unknown;
+
+    return (
+      <div className="pl-2 text-sm truncate">
+        {getLocalePhrase(language, label)}
+      </div>
+    );
   }
 
-  const playerClass = getPlayerClass(video);
-  const playerName = getPlayerName(video);
-  const playerClassColor = getWoWClassColor(playerClass);
-
-  let specIcon;
-
-  if (video.flavour === Flavour.Forever) {
-    specIcon = classImages[playerClass];
-  } else {
-    const playerSpecID = getPlayerSpecID(video);
-    specIcon = specImages[playerSpecID as keyof typeof specImages];
-  }
+  const { playerName, playerClassColor, specIcon } = getPlayerDisplay(video);
 
   const renderSpecAndName = () => {
     return (

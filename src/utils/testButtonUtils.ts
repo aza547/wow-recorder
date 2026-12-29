@@ -5,6 +5,7 @@ import {
   testData3v3,
   testDataSoloShuffle,
   testDataRaid,
+  testDataForeverRaid,
   testDataBattleground,
   testDataDungeon,
 } from './testButtonData';
@@ -36,13 +37,14 @@ const getAdjustedDate = (seconds = 0): string => {
 };
 
 /**
- * Function to invoke if the user clicks the "run a test" button
- * in the GUI. Uses some sample log lines from 2v2.txt.
+ * Feed some sample log lines to the watcher, as if they had been read from the
+ * combat log. The last line ends the activity, so is sent after the duration.
  */
-export const runRetailRecordingTest = (
-  category: VideoCategory,
+const runTest = (
+  sampleLines: string[],
+  testDuration: number,
   watcher: CombatLogWatcher,
-  endTest = true,
+  endTest: boolean,
 ) => {
   console.info('[test] User pressed the test button!');
 
@@ -64,37 +66,13 @@ export const runRetailRecordingTest = (
 
   console.info('[test] WoW is running, starting test.');
   testRunning = true;
+
   const startDate = getAdjustedDate();
-  let testLines: string[];
-  let testDuration = 5;
-
-  // We need to use slice here or we end up with a reference and we lose a
-  // line on each subsequent .pop() and click of the test button.
-  if (category === VideoCategory.TwoVTwo) {
-    testLines = testData2v2.slice();
-  } else if (category === VideoCategory.ThreeVThree) {
-    testLines = testData3v3.slice();
-  } else if (category === VideoCategory.SoloShuffle) {
-    testLines = testDataSoloShuffle.slice();
-  } else if (category === VideoCategory.Raids) {
-    // Run a longer test as the default is to throw away a raid encounter < 15s.
-    testDuration = 20;
-    testLines = testDataRaid.slice();
-  } else if (category === VideoCategory.Battlegrounds) {
-    testLines = testDataBattleground.slice();
-  } else if (category === VideoCategory.MythicPlus) {
-    testLines = testDataDungeon.slice();
-  } else {
-    testLines = [];
-  }
-
   const endDate = getAdjustedDate(testDuration);
-  const testArenaEndLine = `${endDate}  ${testLines[testLines.length - 1]}`;
-  testLines.pop();
+  const testEndLine = `${endDate}  ${sampleLines[sampleLines.length - 1]}`;
 
-  testLines.forEach((line) => {
-    const lineWithDate = `${startDate}  ${line}`;
-    sendTestCombatLogLine(watcher, lineWithDate);
+  sampleLines.slice(0, -1).forEach((line) => {
+    sendTestCombatLogLine(watcher, `${startDate}  ${line}`);
   });
 
   if (!endTest) {
@@ -102,9 +80,55 @@ export const runRetailRecordingTest = (
   }
 
   setTimeout(() => {
-    sendTestCombatLogLine(watcher, testArenaEndLine);
+    sendTestCombatLogLine(watcher, testEndLine);
     testRunning = false;
   }, testDuration * 1000);
+};
+
+// Raids need a longer test, as the default is to throw away an encounter < 15s.
+const raidTestDuration = 20;
+const defaultTestDuration = 5;
+
+/**
+ * Run a retail test for the given category.
+ */
+export const runRetailRecordingTest = (
+  category: VideoCategory,
+  watcher: CombatLogWatcher,
+  endTest = true,
+) => {
+  let testLines: string[];
+  let testDuration = defaultTestDuration;
+
+  if (category === VideoCategory.TwoVTwo) {
+    testLines = testData2v2;
+  } else if (category === VideoCategory.ThreeVThree) {
+    testLines = testData3v3;
+  } else if (category === VideoCategory.SoloShuffle) {
+    testLines = testDataSoloShuffle;
+  } else if (category === VideoCategory.Raids) {
+    testDuration = raidTestDuration;
+    testLines = testDataRaid;
+  } else if (category === VideoCategory.Battlegrounds) {
+    testLines = testDataBattleground;
+  } else if (category === VideoCategory.MythicPlus) {
+    testLines = testDataDungeon;
+  } else {
+    console.warn('[test] No retail test for category', category);
+    return;
+  }
+
+  runTest(testLines, testDuration, watcher, endTest);
+};
+
+/**
+ * Run a Forever test, which is always a raid encounter.
+ */
+export const runForeverRecordingTest = (
+  watcher: CombatLogWatcher,
+  endTest = true,
+) => {
+  runTest(testDataForeverRaid, raidTestDuration, watcher, endTest);
 };
 
 /**

@@ -2,7 +2,9 @@ import ElectronStore from 'electron-store';
 import { Channels } from 'main/preload';
 import {
   AudioSourceType,
+  KillVideoAudio,
   KillVideoSegment,
+  RecorderPerformance,
   RendererVideo,
   SceneItem,
 } from 'main/types';
@@ -11,6 +13,9 @@ import { TChatMessageWithId } from 'types/api';
 
 declare global {
   interface Window {
+    // Easy way to test the new season dialog from the dev console.
+    openNewSeasonDialog: (seasonName: string, updateAvailable: boolean) => void;
+
     electron: {
       store: ElectronStore;
       ipcRenderer: {
@@ -59,6 +64,8 @@ declare global {
           },
         ): void;
 
+        getPerformance(): Promise<RecorderPerformance | null>;
+
         audioSettingsOpen(): Promise<void>;
         audioSettingsClosed(): Promise<void>;
         createAudioSource(id: string, type: AudioSourceType): Promise<string>;
@@ -93,8 +100,12 @@ declare global {
           height: number,
           fps: number,
           sources: KillVideoSegment[],
-          audioSegmentIndex: number,
+          audio: KillVideoAudio,
         ): void;
+
+        getAudioPeaks(videoPath: string): Promise<number[] | null>;
+
+        getPathForFile(file: File): string;
 
         clipVideo(video: RendererVideo, offset: number, duration: number): void;
         getHardwareAcceleration(): boolean;

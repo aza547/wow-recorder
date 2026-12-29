@@ -28,9 +28,22 @@ const DiagnosticsDialog = (props: IProps) => {
   const [zipping, setZipping] = useState(false);
   const [bundlePath, setBundlePath] = useState('');
 
+  // The scene preview draws over the dialog, so is disabled while it's open.
+  // Radix only calls this when the user dismisses the dialog, so we must also
+  // call it when closing the dialog ourselves, or the preview stays disabled.
+  const onOpenChange = (open: boolean) => {
+    setOpen(open);
+    setPreviewEnabled(!open);
+
+    if (open) {
+      setZipping(false);
+      setBundlePath('');
+    }
+  };
+
   const openLogPath = () => {
     ipc.sendMessage('logPath', ['open']);
-    setOpen(false);
+    onOpenChange(false);
   };
 
   const renderOpenLogFolder = () => {
@@ -63,7 +76,7 @@ const DiagnosticsDialog = (props: IProps) => {
 
   const openBundleLocation = () => {
     ipc.openSystemExplorer(bundlePath);
-    setOpen(false);
+    onOpenChange(false);
   };
 
   const renderCreateDiagsBundle = () => {
@@ -104,17 +117,7 @@ const DiagnosticsDialog = (props: IProps) => {
   };
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(open) => {
-        setOpen(open);
-        setPreviewEnabled(!open);
-        if (open) {
-          setZipping(false);
-          setBundlePath('');
-        }
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>

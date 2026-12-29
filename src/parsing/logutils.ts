@@ -20,10 +20,17 @@ export const isUnitPlayer = (flags: number) => {
   return isPlayerControlled && isPlayerType;
 };
 
-export const ambiguate = (nameRealm: string): string[] => {
-  const split = nameRealm.split('-');
+export const ambiguate = (nameRealmRegion: string): string[] => {
+  const split = nameRealmRegion.split('-');
   const name = split[0];
   const realm = split[1];
-  const region = split[3];
+  const region = split[2];
+  return [name, realm, region];
+};
+
+export const ambiguateForever = (nameRealmRegion: string): string[] => {
+  const split = nameRealmRegion.split('-');
+  const name = split.slice(0, -2).join(' '); // Forever has two names.
+  const [realm, region] = split.slice(-2);
   return [name, realm, region];
 };
