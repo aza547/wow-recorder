@@ -972,7 +972,7 @@ export default class Recorder extends EventEmitter {
 
             src.device = match.value;
             this.cfg.set('audioSources', config.audioSources);
-          } else {
+          } else if (src.device) {
             // The device may not be available yet, e.g. a virtual microphone
             // which is still starting up. OBS will keep retrying the device ID
             // we give it, so configure the source anyway.
@@ -985,7 +985,14 @@ export default class Recorder extends EventEmitter {
         }
 
         const deviceId = match?.value ?? src.device;
-        if (!deviceId) return;
+
+        if (!deviceId) {
+          console.warn(
+            '[Recorder] No device set for audio source, skipping',
+            src,
+          );
+          return;
+        }
 
         // Finish configuring the source.
         settings['device_id'] = deviceId;
