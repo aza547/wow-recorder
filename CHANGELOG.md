@@ -6,11 +6,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Changed
-- Restyle bulk modification dialogs (Tag, Lock, Delete) to be more natural.
+- Keep the playhead within the selected region when clipping.
+- Select a longer clip by default when clipping videos of 10 minutes or more.
+- Allow the video editor to be used with a single viewpoint, e.g. to add music to it.
+- Redesign the status cards to expand within the side menu when clicked, rather than showing a popup on hover.
+- Show recording errors as a count and the time of the most recent, and clear them after 24 hours.
+- Don't show recording errors caused by Windows going to sleep or waking up. They are still logged.
+- Move the save buffer button into the recorder status card, alongside the replay buffer usage.
+- Move instant replay to the end of the recordings list, with a badge to show if it's online.
+- Make the button to open the viewpoint drawer more obvious, and show how many of the roster have a viewpoint.
+- Replace the test menu with a dialog, with separate tests for retail, classic and Forever.
+- Label the audio tracks inline in the scene editor, and remove the column headings.
+- Show how many videos are locked and tagged under the lock and tag icons, e.g. 1/2, replacing the folder icons.
+- Sort the lock and tag columns separately, by the number of locked or tagged videos.
+- Show a spinner on the tag icon while a tag is saving, and on the lock icon while locking multiple viewpoints.
 ### Added
+- [Issue 956](https://github.com/aza547/wow-recorder/issues/956) - Add a reminder to update and review settings when a new season starts.
+- [Issue 781](https://github.com/aza547/wow-recorder/issues/781) - Allow a custom canvas resolution to be set.
+- [Issue 763](https://github.com/aza547/wow-recorder/issues/763) - Add a performance tab to the scene editor, and log how many frames were lost in each recording.
+- Add hotkeys to jump to the previous and next death in the video player, and allow the death markers to be clicked. Both seek to 2 seconds before the death.
 - [Issue 808](https://github.com/aza547/wow-recorder/issues/808) - Add clickable viewpoint and timestamp links to video chat messages.
 ### Fixed
+- Fix the clip handles swapping with the playhead when dragged past it.
+- Fix the clipping hotkey not selecting a clip around the current position.
+- Fix videos being recorded at 60 FPS when 10 FPS is selected.
+- Fix a race condition where the app could end up in an invalid state whilst reconfiguring.
+- Fix the microphone status not updating when adding or removing a microphone.
+- Fix the last name of Forever characters being treated as their realm.
+- Fix the scene preview staying hidden after opening the log folder or bundle location from the diagnostics dialog.
+- Fix multi viewpoint videos showing a placeholder player name in the Tag, Lock and Delete dialogs.
+- Fix button tooltips appearing behind the Delete, Upload and Download dialogs, or when closing a dialog.
+- Fix the lock icon showing a spinner when tagging or deleting a video.
+- Fix the locked and tagged counts not updating when only some viewpoints of a video changed.
+- Fix the shortcut legend not opening with the hotkey after clicking the timeline or volume slider.
+- Fix audio devices not being recorded if they only become available after WoW is started.
+
+## [7.16.2] - 2026-12-22
+### Changed
+- Restyle bulk modification dialogs (Tag, Lock, Delete) to be more natural.
+- Redesign the kill video creator as a video editor, with a preview using the video player controls, a zoomable timeline, undo and redo, and audio waveforms.
+### Added
+- [Issue 950](https://github.com/aza547/wow-recorder/pull/950) - Adds support for Midnight Season 3.
+- [Issue 844](https://github.com/aza547/wow-recorder/issues/844) - Get current encounter list from the server to avoid dependency on client upgrade.
+- [Issue 948](https://github.com/aza547/wow-recorder/issues/948) - Adds support for calibration chamber, with a setting to toggle recording it.
+- Add an open folder button next to the Disk Storage Folder setting.
+- Add an animation when a local action triggers a new video save to show which category it went to.
+- [Issue 804](https://github.com/aza547/wow-recorder/issues/804) - Allows music to be added to kill videos by dragging and dropping audio files onto the timeline, then trimming and arranging them.
+- [Issue 806](https://github.com/aza547/wow-recorder/issues/806) - Allow the same viewpoint to be used more than once in a kill video.
+- The kill video editor can now use cloud recordings as well as local ones.
+- Ability to adjust the volume of the game audio and music in kill videos.
+### Fixed
 - [Issue 875](https://github.com/aza547/wow-recorder/issues/875) - Confirm recording lock, tag and delete actions before updating their state, and report failures.
+- [Issue 954](https://github.com/aza547/wow-recorder/issues/954) - Show "Manual" rather than "Unknown" for manual recordings and their clips in the Tag, Lock and Delete dialogs.
 
 ## [7.16.1] - 2026-12-12
 ### Added
