@@ -83,46 +83,32 @@ export const viewPointCountSort = (
   return playerB.localeCompare(playerA);
 };
 
-export const detailSort = (
-  a: Row<typeof stockFeatures, RendererVideo>,
-  b: Row<typeof stockFeatures, RendererVideo>,
+/**
+ * Sort by how many videos in the group match, then by the size of the group.
+ */
+const groupCountSort = (
+  a: RendererVideo,
+  b: RendererVideo,
+  matches: (rv: RendererVideo) => boolean,
 ) => {
-  const aProtected = a.original.isProtected;
-  const bProtected = b.original.isProtected;
+  const groupA = [a, ...a.multiPov];
+  const groupB = [b, ...b.multiPov];
 
-  const aTag = a.original.tag;
-  const bTag = b.original.tag;
+  const countA = groupA.filter(matches).length;
+  const countB = groupB.filter(matches).length;
 
-  if ((aProtected && !bProtected) || (aTag && !bTag)) {
-    return 1;
-  }
-
-  if ((!aProtected && bProtected) || (!aTag && bTag)) {
-    return -1;
-  }
-
-  return 0;
+  return countA - countB || groupA.length - groupB.length;
 };
 
-export const killVideoCreatorSort = (
+export const lockedCountSort = (
   a: Row<typeof stockFeatures, RendererVideo>,
   b: Row<typeof stockFeatures, RendererVideo>,
-) => {
-  const disabledA =
-    [a.original, ...a.original.multiPov].filter((rv) => !rv.cloud).length < 2;
-  const disabledB =
-    [b.original, ...b.original.multiPov].filter((rv) => !rv.cloud).length < 2;
+) => groupCountSort(a.original, b.original, (rv) => rv.isProtected);
 
-  if (disabledA && !disabledB) {
-    return 1;
-  }
-
-  if (!disabledA && disabledB) {
-    return -1;
-  }
-
-  return 0;
-};
+export const taggedCountSort = (
+  a: Row<typeof stockFeatures, RendererVideo>,
+  b: Row<typeof stockFeatures, RendererVideo>,
+) => groupCountSort(a.original, b.original, (rv) => Boolean(rv.tag));
 
 export const clipActivitySort = (
   a: Row<typeof stockFeatures, RendererVideo>,

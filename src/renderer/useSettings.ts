@@ -49,6 +49,8 @@ export const getSettings = (): ConfigurationSchema => {
     recordSoloShuffle: getConfigValue<boolean>('recordSoloShuffle'),
     recordBattlegrounds: getConfigValue<boolean>('recordBattlegrounds'),
     obsOutputResolution: getConfigValue<string>('obsOutputResolution'),
+    customResolution: getConfigValue<boolean>('customResolution'),
+    customOutputResolution: getConfigValue<string>('customOutputResolution'),
     obsFPS: getConfigValue<number>('obsFPS'),
     obsForceMono: getConfigValue<boolean>('obsForceMono'),
     obsQuality: getConfigValue<string>('obsQuality'),
@@ -95,6 +97,7 @@ export const getSettings = (): ConfigurationSchema => {
     cloudUploadSoloShuffle: getConfigValue<boolean>('cloudUploadSoloShuffle'),
     cloudUploadDungeons: getConfigValue<boolean>('cloudUploadDungeons'),
     cloudUploadRaids: getConfigValue<boolean>('cloudUploadRaids'),
+    cloudUploadCalibrationChamber: getConfigValue<boolean>('cloudUploadCalibrationChamber'),
     cloudUploadBattlegrounds: getConfigValue<boolean>('cloudUploadBattlegrounds'),
     cloudUploadRaidMinDifficulty: getConfigValue<string>('cloudUploadRaidMinDifficulty'),
     cloudUploadDungeonMinLevel: getConfigValue<number>('cloudUploadDungeonMinLevel'),
@@ -103,6 +106,7 @@ export const getSettings = (): ConfigurationSchema => {
     hideEmptyCategories: getConfigValue<boolean>('hideEmptyCategories'),
     hardwareAcceleration: getConfigValue<boolean>('hardwareAcceleration'),
     recordCurrentRaidEncountersOnly: getConfigValue<boolean>('recordCurrentRaidEncountersOnly'),
+    recordCalibrationChamber: getConfigValue<boolean>('recordCalibrationChamber'),
     uploadCurrentRaidEncountersOnly: getConfigValue<boolean>('uploadCurrentRaidEncountersOnly'),
     recordChallengeModes: getConfigValue<boolean>('recordChallengeModes'),
     forceSdr: getConfigValue<boolean>('forceSdr'),
@@ -129,6 +133,7 @@ export const getSettings = (): ConfigurationSchema => {
     foreverLogPath: getConfigValue<string>('foreverLogPath'),
     showAllGamesLogPathSettings: getConfigValue<boolean>('showAllGamesLogPathSettings'),
     cloudUploadForever: getConfigValue<boolean>('cloudUploadForever'),
+    latestSeasonName: getConfigValue<string>('latestSeasonName'),
     /* eslint-enable prettier/prettier */
   };
 

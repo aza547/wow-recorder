@@ -29,6 +29,7 @@ import {
   ErrorReport,
   CloudSignedMetadata,
   KillVideoSegment,
+  KillVideoSong,
   ActivityStatus,
   InstantReplayData,
 } from './types';
@@ -51,7 +52,6 @@ import { ZipArchive } from 'archiver';
 import ChallengeModeDungeon from 'activitys/ChallengeModeDungeon';
 import Activity from 'activitys/Activity';
 import SoloShuffle from 'activitys/SoloShuffle';
-import semver from 'semver';
 
 /**
  * When packaged, we need to fix some paths
@@ -437,10 +437,37 @@ const checkAdvancedCombatLogging = async (
   }
 };
 
+let errorReportsPaused = false;
+let errorReportResumeTimer: NodeJS.Timeout | undefined;
+
+/**
+ * Stop showing error reports to the user, they are still logged.
+ */
+const pauseErrorReports = () => {
+  clearTimeout(errorReportResumeTimer);
+  errorReportsPaused = true;
+};
+
+/**
+ * Start showing error reports again, after a delay in milliseconds.
+ */
+const resumeErrorReports = (delayMs: number) => {
+  clearTimeout(errorReportResumeTimer);
+
+  errorReportResumeTimer = setTimeout(() => {
+    errorReportsPaused = false;
+  }, delayMs);
+};
+
 /**
  * Adds an error to the error report component.
  */
 const emitErrorReport = (data: unknown) => {
+  if (errorReportsPaused) {
+    console.error('[Util] Not reporting error due to sleep', String(data));
+    return;
+  }
+
   console.error('[Util] Emitting error report', String(data));
 
   const report: ErrorReport = {
@@ -669,17 +696,22 @@ const buildClipMetadata = (
   return final;
 };
 
+const isSinglePovKillVideo = (segments: KillVideoSegment[]) =>
+  segments.every((seg) => seg.video.videoName === segments[0].video.videoName);
+
 const buildKillVideoMetadata = (
   initial: Metadata,
   segments: KillVideoSegment[],
+  songs: KillVideoSong[],
 ) => {
   const final = { ...initial };
+  const singlePov = isSinglePovKillVideo(segments);
   final.duration = segments[segments.length - 1].stop;
   final.parentCategory = initial.category;
   final.category = VideoCategory.Clips;
   final.protected = true;
   final.clippedAt = Date.now();
-  final.tag = `Multipov Kill Video\n`;
+  final.tag = singlePov ? '' : 'Multipov Kill Video\n';
 
   // Build a tag for the video like this:
   //
@@ -695,29 +727,61 @@ const buildKillVideoMetadata = (
   //   05:29 - Catza (Restoration)
   //   06:35 - Meraned (Beast Mastery)
   //   07:41 - Rubiscodrage (Devastation)
+  //
+  //   Music:
+  //   Song One
+  //   Song Two
+  //
+  // With a single viewpoint there's no title or timeline, just when it was
+  // created and the music.
 
   if (initial.start) {
     // All modern videos have this. It is possible legacy videos might not.
     final.tag += `Created by WCR at: ${getOBSFormattedDate(new Date(initial.start))}\n`;
   }
 
-  final.tag += `A YouTube compatible description timeline is below.\n`;
+  if (!singlePov) {
+    final.tag += `A YouTube compatible description timeline is below.\n`;
 
-  segments.forEach((segment) => {
-    let playerName = getPlayerName(segment.video);
-    const playerSpecID = getPlayerSpecID(segment.video);
+    segments.forEach((segment) => {
+      let playerName = getPlayerName(segment.video);
+      const playerSpecID = getPlayerSpecID(segment.video);
 
-    if (!playerName) {
-      // Should basically never happen but guard for it anyway.
-      playerName = 'Unknown';
-    }
+      if (!playerName) {
+        // Should basically never happen but guard for it anyway.
+        playerName = 'Unknown';
+      }
 
-    const spec =
-      playerSpecID < 1 ? 'Unknown' : specializationById[playerSpecID].name;
+      const spec =
+        playerSpecID < 1 ? 'Unknown' : specializationById[playerSpecID].name;
 
-    final.tag += '\n';
-    final.tag += `${secToMmSs(segment.start)} - ${playerName} (${spec})`;
-  });
+      final.tag += '\n';
+      final.tag += `${secToMmSs(segment.start)} - ${playerName} (${spec})`;
+    });
+  }
+
+  if (songs.length > 0) {
+    // Handy for crediting the songs when uploading somewhere. No times:
+    // YouTube would read timestamped lines as a second set of chapters.
+    final.tag += singlePov ? '\nMusic:' : '\n\nMusic:';
+
+    [...songs]
+      .sort((a, b) => a.start - b.start)
+      .forEach((song) => {
+        const name = path.basename(song.path, path.extname(song.path));
+        final.tag += `\n${name}`;
+      });
+  }
+
+  if (singlePov) {
+    final.tag = final.tag.trim();
+
+    // It's still that player's viewpoint, so keep them as the player, and
+    // link back to the source video as for any other clip.
+    final.parentVideoName = segments[0].video.videoName;
+    final.parentVideoOffset = 0;
+    return final;
+  }
 
   final.player = {
     _GUID: 'WCR MultiPov GUID',
@@ -1297,6 +1361,7 @@ const refreshInstantReplayState = (activity: Activity) => {
 
   const current: InstantReplayData = {
     path: instantReplayFile,
+    flavour: activity.flavour,
     deaths: activity.deaths,
     category,
   };
@@ -1312,8 +1377,8 @@ const refreshInstantReplayState = (activity: Activity) => {
   send('updateInstantReplayState', current);
 };
 
-const getAudioTrackCount = (video: RendererVideo): number => {
-  return video.appVersion && semver.gt(video.appVersion, '7.11.1') ? 6 : 1;
+const redactSignedUrls = (text: string) => {
+  return text.replace(/(https?:\/\/[^\s?'"]+)\?[^\s'"]*/g, '$1?<redacted>');
 };
 
 const getMostRecentCombatLogModifiedTime = async (
@@ -1360,8 +1425,11 @@ export {
   convertUioHookEvent,
   getPromiseBomb,
   emitErrorReport,
+  pauseErrorReports,
+  resumeErrorReports,
   buildClipMetadata,
   buildKillVideoMetadata,
+  isSinglePovKillVideo,
   getOBSFormattedDate,
   checkDisk,
   getMetadataFileNameForVideo,
@@ -1390,7 +1458,7 @@ export {
   pushActivityStatus,
   resetInstantReplayState,
   refreshInstantReplayState,
-  getAudioTrackCount,
   getMostRecentCombatLogModifiedTime,
   startWatchingConfigWtf,
+  redactSignedUrls,
 };
