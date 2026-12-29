@@ -622,6 +622,7 @@ const GERMAN: Translations = {
   [Phrase.TimelineMarkerHotKeyLabel]: 'Markierungs-Hotkey',
   [Phrase.TimelineMarkerHotKeyDescription]: 'Hotkey, um während der Aufnahme einen Moment zu markieren und später in der Zeitleiste des Videos dorthin zu springen.',
   [Phrase.TimelineMarker]: 'Markierung',
+  [Phrase.HotKeyConflict]: 'Tastenkombination steht in Konflikt mit einer anderen Belegung',
 };
 
 export default GERMAN;

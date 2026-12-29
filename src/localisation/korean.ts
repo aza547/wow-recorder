@@ -622,6 +622,7 @@ const KOREAN: Translations = {
   [Phrase.TimelineMarkerHotKeyLabel]: '타임라인 마커 단축키',
   [Phrase.TimelineMarkerHotKeyDescription]: '녹화 중 특정 순간을 표시하여 나중에 영상 타임라인에서 바로 이동할 수 있는 단축키입니다.',
   [Phrase.TimelineMarker]: '마커',
+  [Phrase.HotKeyConflict]: '다른 단축키와 충돌합니다',
 };
 
 export default KOREAN;

@@ -621,6 +621,7 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.TimelineMarkerHotKeyLabel]: 'Atalho de Marcador',
   [Phrase.TimelineMarkerHotKeyDescription]: 'Atalho para marcar um momento durante a gravação e voltar a ele depois na linha do tempo do vídeo.',
   [Phrase.TimelineMarker]: 'Marcador',
+  [Phrase.HotKeyConflict]: 'Conflito com outro atalho',
 };
 
 export default PORTUGUESE_BRAZIL;

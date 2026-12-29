@@ -622,6 +622,7 @@ const ENGLISH: Translations = {
   [Phrase.TimelineMarkerHotKeyLabel]: 'Timeline Marker Hotkey',
   [Phrase.TimelineMarkerHotKeyDescription]: 'Hotkey to mark a moment while recording, so you can jump to it on the video timeline later.',
   [Phrase.TimelineMarker]: 'Marker',
+  [Phrase.HotKeyConflict]: 'Hotkey conflicts with another shortcut',
 };
 
 export default ENGLISH;

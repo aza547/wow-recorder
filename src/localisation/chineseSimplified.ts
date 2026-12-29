@@ -622,6 +622,7 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.TimelineMarkerHotKeyLabel]: '时间轴标记热键',
   [Phrase.TimelineMarkerHotKeyDescription]: '在录制时标记某一时刻的热键，之后可在视频时间轴上跳转到该处。',
   [Phrase.TimelineMarker]: '标记',
+  [Phrase.HotKeyConflict]: '与其他快捷键冲突',
 };
 
 export default CHINESE_SIMPLIFIED;

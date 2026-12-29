@@ -621,6 +621,7 @@ const RUSSIAN: Translations = {
   [Phrase.TimelineMarkerHotKeyLabel]: 'Клавиша метки',
   [Phrase.TimelineMarkerHotKeyDescription]: 'Горячая клавиша, чтобы отметить момент во время записи и позже перейти к нему на временной шкале видео.',
   [Phrase.TimelineMarker]: 'Метка',
+  [Phrase.HotKeyConflict]: 'Конфликт с другим сочетанием клавиш',
 };
 
 export default RUSSIAN;

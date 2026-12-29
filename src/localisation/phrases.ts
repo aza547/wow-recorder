@@ -619,6 +619,7 @@ enum Phrase {
   TimelineMarkerHotKeyLabel,
   TimelineMarkerHotKeyDescription,
   TimelineMarker,
+  HotKeyConflict,
 }
 
 enum Language {

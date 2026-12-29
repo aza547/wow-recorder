@@ -621,6 +621,7 @@ const FRENCH: Translations = {
   [Phrase.TimelineMarkerHotKeyLabel]: 'Raccourci de marqueur',
   [Phrase.TimelineMarkerHotKeyDescription]: 'Raccourci pour marquer un moment pendant l\'enregistrement, afin de le retrouver plus tard sur la chronologie de la vidéo.',
   [Phrase.TimelineMarker]: 'Marqueur',
+  [Phrase.HotKeyConflict]: 'Conflit avec un autre raccourci',
 };
 
 export default FRENCH;

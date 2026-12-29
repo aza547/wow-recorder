@@ -20,8 +20,6 @@ export default abstract class Activity {
 
   protected _timelineMarkers: number[] = [];
 
-  private lastTimelineMarkerPress = 0;
-
   protected _flavour: Flavour;
 
   protected _endDate?: Date;
@@ -174,16 +172,7 @@ export default abstract class Activity {
    * Mark the current moment so the user can find it on the video timeline.
    */
   addTimelineMarker() {
-    const now = Date.now();
-    const sinceLastPress = now - this.lastTimelineMarkerPress;
-    this.lastTimelineMarkerPress = now;
-
-    // Holding the hotkey down repeats it, so ignore any in quick succession.
-    if (sinceLastPress < 1000) {
-      return;
-    }
-
-    const time = Math.max(0, (now - this.startDate.getTime()) / 1000);
+    const time = Math.max(0, (Date.now() - this.startDate.getTime()) / 1000);
     console.info('[Activity] Adding timeline marker at', time);
     this.timelineMarkers.push(time);
   }

@@ -621,6 +621,7 @@ const ITALIAN: Translations = {
   [Phrase.TimelineMarkerHotKeyLabel]: 'Tasto marcatore',
   [Phrase.TimelineMarkerHotKeyDescription]: 'Tasto rapido per segnare un momento durante la registrazione e ritrovarlo poi sulla timeline del video.',
   [Phrase.TimelineMarker]: 'Marcatore',
+  [Phrase.HotKeyConflict]: 'Conflitto con un’altra scorciatoia',
 };
 
 export default ITALIAN;

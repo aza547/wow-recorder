@@ -621,6 +621,7 @@ const SPANISH: Translations = {
   [Phrase.TimelineMarkerHotKeyLabel]: 'Atajo de marcador',
   [Phrase.TimelineMarkerHotKeyDescription]: 'Atajo para marcar un momento durante la grabación y poder saltar a él después en la línea de tiempo del vídeo.',
   [Phrase.TimelineMarker]: 'Marcador',
+  [Phrase.HotKeyConflict]: 'Conflicto con otro atajo de teclado',
 };
 
 export default SPANISH;

@@ -1037,7 +1037,18 @@ export default class Manager {
       await DiskClient.getInstance().refreshStatus();
     });
 
+    let heldMarkerKey: number | undefined;
+    uIOhook.on('keyup', (event: UiohookKeyboardEvent) => {
+      if (event.keycode === heldMarkerKey) {
+        heldMarkerKey = undefined;
+      }
+    });
+
     uIOhook.on('keydown', (event: UiohookKeyboardEvent) => {
+      if (event.keycode === heldMarkerKey) {
+        return;
+      }
+
       if (this.hotKeysDisabled) {
         console.info(
           '[Manager] Hotkey suppressed as user is editing their settings',
@@ -1124,6 +1135,7 @@ export default class Manager {
       );
 
       if (isTimelineMarkerHotKey) {
+        heldMarkerKey = event.keycode;
         console.info('[Manager] Timeline marker hotkey pressed');
         LogHandler.addTimelineMarker();
       }
