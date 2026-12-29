@@ -39,6 +39,8 @@ const basicShortcuts: Shortcut[] = [
 const advancedShortcuts: Shortcut[] = [
   { keys: [','], description: Phrase.ShortcutFrameBackward },
   { keys: ['.'], description: Phrase.ShortcutFrameForward },
+  { keys: ['Shift + ←'], description: Phrase.ShortcutPreviousDeath },
+  { keys: ['Shift + →'], description: Phrase.ShortcutNextDeath },
   { keys: ['Alt + X'], description: Phrase.ShortcutClip },
   { keys: ['Alt + D'], description: Phrase.ShortcutDraw },
   { keys: ['Alt + A'], description: Phrase.ShortcutOpenLocation },

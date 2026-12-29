@@ -2,12 +2,12 @@ import { Language, Phrase } from 'localisation/phrases';
 import { getLocalePhrase } from 'localisation/translations';
 import { RendererVideo, CloudStatus, DialogType } from 'main/types';
 import { stopPropagation } from 'renderer/rendererutils';
+import { useIsVideoActionPending } from 'renderer/useVideoActions';
 import { Button } from '../Button/Button';
 import { Tooltip } from '../Tooltip/Tooltip';
+import IconCount from './IconCount';
 import { Dispatch, SetStateAction } from 'react';
 import { MessageSquare, MessageSquareMore } from 'lucide-react';
-import { FolderMessageSquareMore } from 'renderer/icons/FolderMessageSquareMore';
-import { FolderMessageSquare } from 'renderer/icons/FolderMessageSquare';
 
 type TagButtonProps = {
   language: Language;
@@ -21,34 +21,8 @@ const TagButton = (props: TagButtonProps) => {
   const { video, language, cloudStatus, setTagDialogVideoTargetId, setDialog } =
     props;
 
-  const group = [video, ...video.multiPov];
-  const foundTag = group.map((v) => v.tag).find((t) => t);
-
-  if (group.length > 1) {
-    return (
-      <Tooltip content={getLocalePhrase(language, Phrase.OpenTagDialog)}>
-        <div>
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={(event) => {
-              stopPropagation(event);
-              setTagDialogVideoTargetId(video.uniqueId);
-              setDialog(DialogType.TAG);
-            }}
-          >
-            {foundTag ? (
-              <FolderMessageSquareMore size={18} />
-            ) : (
-              <FolderMessageSquare size={18} />
-            )}
-          </Button>
-        </div>
-      </Tooltip>
-    );
-  }
-
-  const noPermission = !cloudStatus.write && group.some((v) => v.cloud);
+  const isPending = useIsVideoActionPending();
+  const noPermission = !cloudStatus.write && video.cloud;
   let tag = '';
   let icon = <MessageSquare size={18} />;
 
@@ -56,8 +30,8 @@ const TagButton = (props: TagButtonProps) => {
     ? getLocalePhrase(language, Phrase.GuildNoPermission)
     : getLocalePhrase(language, Phrase.TagButtonTooltip);
 
-  if (foundTag) {
-    tag = foundTag;
+  if (video.tag) {
+    tag = video.tag;
     icon = <MessageSquareMore size={18} />;
 
     if (tag.length > 50) {
@@ -73,6 +47,7 @@ const TagButton = (props: TagButtonProps) => {
         <Button
           variant="ghost"
           size="xs"
+          className="w-9 p-0"
           disabled={noPermission}
           onClick={(event) => {
             stopPropagation(event);
@@ -80,7 +55,12 @@ const TagButton = (props: TagButtonProps) => {
             setDialog(DialogType.TAG);
           }}
         >
-          {icon}
+          <IconCount
+            icon={icon}
+            count={video.tag ? 1 : 0}
+            total={1}
+            pending={isPending([video], 'tag')}
+          />
         </Button>
       </div>
     </Tooltip>

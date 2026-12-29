@@ -35,16 +35,32 @@ const failedPhrases: Record<VideoAction['type'], Phrase> = {
 export const getVideoActionFailedPhrase = (type: VideoAction['type']) =>
   failedPhrases[type];
 
+/**
+ * Get a function to check if any of the targets have an action in progress,
+ * optionally only considering a specific type of action.
+ */
+export const useIsVideoActionPending = () => {
+  const pending = useMutationState({
+    filters: { mutationKey, status: 'pending' },
+    select: (mutation) => mutation.state.variables as VideoActionVariables,
+  });
+
+  return (targets: RendererVideo[], type?: VideoAction['type']) =>
+    pending
+      .filter(({ action }) => !type || action.type === type)
+      .some((item) =>
+        item.targets.some((video) =>
+          targets.some((target) => target.uniqueId === video.uniqueId),
+        ),
+      );
+};
+
 export default function useVideoActions(
   setVideoState: Dispatch<SetStateAction<RendererVideo[]>>,
   language: Language,
 ) {
   const queryClient = useQueryClient();
-  const pending = useMutationState({
-    filters: { mutationKey, status: 'pending' },
-    select: (mutation) =>
-      (mutation.state.variables as VideoActionVariables).targets,
-  }).flat();
+  const isPending = useIsVideoActionPending();
 
   const mutation = useMutation({
     mutationKey,
@@ -96,11 +112,6 @@ export default function useVideoActions(
       return succeeded;
     },
   });
-
-  const isPending = (targets: RendererVideo[]) =>
-    targets.some((video) =>
-      pending.some((item) => item.uniqueId === video.uniqueId),
-    );
 
   /**
    * Run an action and resolve with the IDs of the targets it succeeded for,
