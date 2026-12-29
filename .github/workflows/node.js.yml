@@ -10,17 +10,22 @@ on:
     branches: ['main']
   workflow_dispatch: # Allows manual triggering from github UI
 
+env:
+  NOOBS_URL: https://github.com/sepdotgg/noobs/releases/download/linux-010660e/noobs-0.0.210.tgz
+  NOOBS_SHA256: 172041846e1c003181daa5e85ac720962795762b7c041e3f4bff93f34bb88ea3
+
 jobs:
   build:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout noobs
-        uses: actions/checkout@v6
-        with:
-          repository: sepdotgg/noobs
-          ref: linux-pr-wip
-          path: noobs
+      - name: Download noobs
+        shell: bash
+        run: |
+          curl -fL -o noobs.tgz "$NOOBS_URL"
+          echo "$NOOBS_SHA256  noobs.tgz" | sha256sum -c -
+          mkdir noobs
+          tar -xzf noobs.tgz -C noobs --strip-components=1
 
       - name: Checkout wow-recorder
         uses: actions/checkout@v6
@@ -34,11 +39,9 @@ jobs:
           cache: 'npm'
           cache-dependency-path: wow-recorder/package-lock.json
 
-      - name: Build noobs
+      - name: Install noobs deps
         working-directory: noobs
-        run: |
-          npm install
-          npm run build
+        run: npm install
 
       - name: Install deps
         working-directory: wow-recorder
@@ -72,15 +75,16 @@ jobs:
           echo "https://nightly.link/${{ github.repository }}/actions/runs/${{ github.run_id }}/WarcraftRecorder-Setup-unsigned.zip"
 
   build-linux:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
-      - name: Checkout noobs
-        uses: actions/checkout@v6
-        with:
-          repository: sepdotgg/noobs
-          ref: linux-pr-wip
-          path: noobs
+      - name: Download noobs
+        shell: bash
+        run: |
+          curl -fL -o noobs.tgz "$NOOBS_URL"
+          echo "$NOOBS_SHA256  noobs.tgz" | sha256sum -c -
+          mkdir noobs
+          tar -xzf noobs.tgz -C noobs --strip-components=1
 
       - name: Checkout wow-recorder
         uses: actions/checkout@v6
@@ -94,11 +98,12 @@ jobs:
           cache: 'npm'
           cache-dependency-path: wow-recorder/package-lock.json
 
-      - name: Build noobs
+      - name: Install X11 headers
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxext-dev
+
+      - name: Install noobs deps
         working-directory: noobs
-        run: |
-          npm install
-          npm run build
+        run: npm install
 
       - name: Install deps
         working-directory: wow-recorder
