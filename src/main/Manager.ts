@@ -1138,13 +1138,17 @@ export default class Manager {
         return;
       }
 
+      if (isRepeat) {
+        return;
+      }
+
       const isTimelineMarkerHotKey = isConfiguredHotKey(
         event,
         'timelineMarkerHotKey',
         'timelineMarkerHotKeyModifiers',
       );
 
-      if (isTimelineMarkerHotKey && !isRepeat) {
+      if (isTimelineMarkerHotKey) {
         console.info('[Manager] Timeline marker hotkey pressed');
         LogHandler.addTimelineMarker();
       }
