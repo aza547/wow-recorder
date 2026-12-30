@@ -1038,24 +1038,24 @@ export default class Manager {
 
     // Windows waits at most a second before repeating a held key. If it's been
     // longer than this then we missed the keyup, so it's a new press.
-    const markerKeyHeldTimeout = 1500;
-    let heldMarkerKey: number | undefined;
-    let lastMarkerKeydown = 0;
+    const keyHeldTimeout = 1500;
+    let heldKey: number | undefined;
+    let lastKeydown = 0;
 
     uIOhook.on('keyup', (event: UiohookKeyboardEvent) => {
-      if (event.keycode === heldMarkerKey) {
-        heldMarkerKey = undefined;
+      if (event.keycode === heldKey) {
+        heldKey = undefined;
       }
     });
 
     uIOhook.on('keydown', (event: UiohookKeyboardEvent) => {
-      if (
-        event.keycode === heldMarkerKey &&
-        Date.now() - lastMarkerKeydown < markerKeyHeldTimeout
-      ) {
-        lastMarkerKeydown = Date.now();
-        return;
-      }
+      // Track every key, as one first pressed for something else can match the
+      // marker hotkey while held, e.g. after releasing a modifier.
+      const isRepeat =
+        event.keycode === heldKey && Date.now() - lastKeydown < keyHeldTimeout;
+
+      heldKey = event.keycode;
+      lastKeydown = Date.now();
 
       if (this.hotKeysDisabled) {
         console.info(
@@ -1144,9 +1144,7 @@ export default class Manager {
         'timelineMarkerHotKeyModifiers',
       );
 
-      if (isTimelineMarkerHotKey) {
-        heldMarkerKey = event.keycode;
-        lastMarkerKeydown = Date.now();
+      if (isTimelineMarkerHotKey && !isRepeat) {
         console.info('[Manager] Timeline marker hotkey pressed');
         LogHandler.addTimelineMarker();
       }

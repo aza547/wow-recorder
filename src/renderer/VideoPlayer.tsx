@@ -357,7 +357,12 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
 
     const getJumpTime = ({ value, seekTime }: SliderMark) => {
       const tooClose = next && seekTime <= current + 0.1;
-      const jumped = jumpedMarks.current.some((m) => m.value === value);
+
+      // Several players can die at once, so treat those marks as one.
+      const jumped = jumpedMarks.current.some(
+        (m) => Math.abs(m.value - value) <= 0.1,
+      );
+
       return tooClose && !jumped ? value : seekTime;
     };
 

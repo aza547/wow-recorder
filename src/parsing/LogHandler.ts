@@ -59,9 +59,9 @@ export default abstract class LogHandler {
   private static overrunActivities: Activity[] = [];
 
   /**
-   * When the timeline marker hotkey was pressed outside of an activity. The
-   * game is slow to write to the log, so we may only find out afterwards that
-   * an activity had already started.
+   * When the timeline marker hotkey was pressed since the last activity
+   * started. The game is slow to write to the log, so we may only find out
+   * afterwards that another activity had already started.
    */
   private static pendingTimelineMarkers: Date[] = [];
 
@@ -672,24 +672,26 @@ export default abstract class LogHandler {
    */
   public static addTimelineMarker() {
     const date = new Date();
-    const activity = LogHandler.activity ?? LogHandler.overrunActivities.at(-1);
+    LogHandler.pendingTimelineMarkers.push(date);
 
-    if (!LogHandler.activity) {
-      LogHandler.pendingTimelineMarkers.push(date);
-    }
+    // Any activity in overrun is still being recorded, even if another one
+    // has started since.
+    LogHandler.overrunActivities.forEach((a) => a.addTimelineMarker(date));
+    LogHandler.activity?.addTimelineMarker(date);
 
-    if (!activity) {
+    const latest = LogHandler.activity ?? LogHandler.overrunActivities.at(-1);
+
+    if (!latest) {
       console.info('[LogHandler] No activity to add a timeline marker to yet');
       return;
     }
 
-    activity.addTimelineMarker(date);
-    refreshInstantReplayState(activity);
+    refreshInstantReplayState(latest);
   }
 
   /**
-   * Add the timeline markers from after the activity really started. Any
-   * activity in overrun keeps them too, as they're also in its recording.
+   * Add the timeline markers from after the activity really started. The
+   * previous activity keeps them too, as they're also in its recording.
    */
   private static claimPendingTimelineMarkers(activity: Activity) {
     LogHandler.pendingTimelineMarkers
