@@ -977,6 +977,11 @@ export default class VideoProcessQueue {
 
     const outputPath = VideoProcessQueue.getOutputVideoPath(data, outputDir);
 
+    // Clips start part way through the recording, so make sure they don't
+    // inherit when it started.
+    const { videoStart } = data.metadata;
+    const comment = videoStart && !data.clip ? `videoStart=${videoStart}` : '';
+
     const fn = ffmpeg(data.source)
       .setStartTime(start)
       .setDuration(data.duration)
@@ -994,6 +999,8 @@ export default class VideoProcessQueue {
       // the keyframe alignment.
       .outputOption('-avoid_negative_ts make_zero')
       .outputOption('-movflags +faststart')
+      // Adds a comment to the video file Details with the videoStart.
+      .outputOption(`-metadata comment=${comment}`)
       .output(outputPath);
 
     console.time('[VideoProcessQueue] Video cut took:');
