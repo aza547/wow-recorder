@@ -1049,13 +1049,17 @@ export default class Manager {
     });
 
     uIOhook.on('keydown', (event: UiohookKeyboardEvent) => {
-      // Track every key, as one first pressed for something else can match the
-      // marker hotkey while held, e.g. after releasing a modifier.
+      // Track every key, as one first pressed for something else can match a
+      // hotkey while held, e.g. after releasing a modifier.
       const isRepeat =
         event.keycode === heldKey && Date.now() - lastKeydown < keyHeldTimeout;
 
       heldKey = event.keycode;
       lastKeydown = Date.now();
+
+      if (isRepeat) {
+        return;
+      }
 
       if (this.hotKeysDisabled) {
         console.info(
@@ -1135,10 +1139,6 @@ export default class Manager {
 
         console.info('[Manager] Save replay buffer hotkey pressed');
         LogHandler.saveReplayBuffer(flavour);
-        return;
-      }
-
-      if (isRepeat) {
         return;
       }
 

@@ -289,15 +289,20 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     // than for a death.
     const seekTime = Math.max(0, time - 10);
 
+    // It may even be pressed just after the video ends, e.g. for a wipe, so
+    // show those at the end. Not for instant replay, which is still growing.
+    const isLate = !instantReplay && time > duration && time <= duration + 5;
+    const value = isLate ? duration : time;
+
     return {
-      value: time,
+      value,
       seekTime,
       label: (
         <Tooltip content={getLocalePhrase(language, Phrase.TimelineMarker)}>
           <Star
             size={13}
             className="text-yellow-400 fill-yellow-400"
-            onClick={() => seekToMark(time, seekTime)}
+            onClick={() => seekToMark(value, seekTime)}
           />
         </Tooltip>
       ),

@@ -1,5 +1,6 @@
 import { getLocalePhrase } from 'localisation/translations';
 import { Language, Phrase } from 'localisation/phrases';
+import { UiohookModifierKeyMap } from 'types/KeyTypesUIOHook';
 import { toast } from './components/Toast/useToast';
 import { getConfigValue } from './useSettings';
 
@@ -45,6 +46,27 @@ const firesOn = (modifiers: string, pressedModifiers: string) => {
   );
 };
 
+const modifierKeys: Record<number, string> = {
+  [UiohookModifierKeyMap.Ctrl]: 'ctrl',
+  [UiohookModifierKeyMap.CtrlRight]: 'ctrl',
+  [UiohookModifierKeyMap.Shift]: 'shift',
+  [UiohookModifierKeyMap.ShiftRight]: 'shift',
+  [UiohookModifierKeyMap.Alt]: 'alt',
+  [UiohookModifierKeyMap.AltRight]: 'alt',
+  [UiohookModifierKeyMap.Meta]: 'win',
+  [UiohookModifierKeyMap.MetaRight]: 'win',
+};
+
+// A hotkey can be just a modifier key, so it also fires when that's pressed as
+// part of another hotkey, before Manager can tell which one is wanted.
+const firesOnModifiers = (
+  keyCode: number,
+  modifiers: string,
+  pressedModifiers: string,
+) =>
+  pressedModifiers.split(',').includes(modifierKeys[keyCode]) &&
+  firesOn(modifiers, pressedModifiers);
+
 /**
  * Get the hotkey that conflicts with binding the given one, if any. Only
  * conflicts involving the timeline marker hotkey are checked for.
@@ -54,11 +76,6 @@ const getMarkerConflict = (
   keyCode: number,
   modifiers: string,
 ) => {
-  if (keyCode <= 0) {
-    // Unbound, or push to talk on a mouse button.
-    return undefined;
-  }
-
   const candidates: HotKeyField[] =
     field === markerField ? hotKeyFields : [markerField];
 
@@ -68,13 +85,25 @@ const getMarkerConflict = (
     // Each settings section has its own local copy of the config.
     if (
       candidate === field ||
-      getConfigValue<number>(candidate) !== keyCode ||
       (enabledField && !getConfigValue<boolean>(enabledField))
     ) {
       return false;
     }
 
+    const savedKeyCode = getConfigValue<number>(candidate);
     const saved = getConfigValue<string>(modifiersField);
+
+    if (
+      firesOnModifiers(keyCode, modifiers, saved) ||
+      firesOnModifiers(savedKeyCode, saved, modifiers)
+    ) {
+      return true;
+    }
+
+    // The key is negative if unbound, or for push to talk on a mouse button.
+    if (keyCode <= 0 || savedKeyCode !== keyCode) {
+      return false;
+    }
 
     const [marker, other] =
       field === markerField ? [modifiers, saved] : [saved, modifiers];

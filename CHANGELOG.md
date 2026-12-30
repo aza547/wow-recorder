@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix the lock icon showing a spinner when tagging or deleting a video.
 - Fix the locked and tagged counts not updating when only some viewpoints of a video changed.
 - Fix the shortcut legend not opening with the hotkey after clicking the timeline or volume slider.
+- Fix a recording repeatedly starting and stopping while the manual recording hotkey is held down.
 
 ## [7.16.2] - 2026-12-22
 ### Changed
