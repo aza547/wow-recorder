@@ -575,8 +575,8 @@ const ENGLISH: Translations = {
   [Phrase.ShortcutSeekForward]: 'Seek forward 5 seconds',
   [Phrase.ShortcutFrameBackward]: 'Previous frame',
   [Phrase.ShortcutFrameForward]: 'Next frame',
-  [Phrase.ShortcutPreviousDeath]: 'Previous death',
-  [Phrase.ShortcutNextDeath]: 'Next death',
+  [Phrase.ShortcutPreviousMarker]: 'Previous death or marker',
+  [Phrase.ShortcutNextMarker]: 'Next death or marker',
   [Phrase.ShortcutJumpToStart]: 'Jump to start',
   [Phrase.ShortcutJumpToEnd]: 'Jump to end',
   [Phrase.ShortcutSlowDown]: 'Decrease playback speed',
@@ -619,6 +619,10 @@ const ENGLISH: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: 'Advanced Combat Logging is not enabled.',
   [Phrase.StatusDescriptionConfiguredGameModes]: 'Warcraft Recorder is configured to record the following game modes.',
   [Phrase.CloudConnectionSummary]: 'Connected to {guild} as {user} with permissions {permissions}.',
+  [Phrase.TimelineMarkerHotKeyLabel]: 'Timeline Marker Hotkey',
+  [Phrase.TimelineMarkerHotKeyDescription]: 'Hotkey to mark a moment while recording, so you can jump to it on the video timeline later.',
+  [Phrase.TimelineMarker]: 'Marker',
+  [Phrase.HotKeyConflict]: 'Hotkey conflicts with another shortcut',
 };
 
 export default ENGLISH;

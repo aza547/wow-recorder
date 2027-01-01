@@ -572,8 +572,8 @@ enum Phrase {
   ShortcutSeekForward,
   ShortcutFrameBackward,
   ShortcutFrameForward,
-  ShortcutPreviousDeath,
-  ShortcutNextDeath,
+  ShortcutPreviousMarker,
+  ShortcutNextMarker,
   ShortcutJumpToStart,
   ShortcutJumpToEnd,
   ShortcutSlowDown,
@@ -616,6 +616,10 @@ enum Phrase {
   AdvancedCombatLoggingOff,
   StatusDescriptionConfiguredGameModes,
   CloudConnectionSummary, // Contains {guild}, {user} and {permissions} placeholders.
+  TimelineMarkerHotKeyLabel,
+  TimelineMarkerHotKeyDescription,
+  TimelineMarker,
+  HotKeyConflict,
 }
 
 enum Language {

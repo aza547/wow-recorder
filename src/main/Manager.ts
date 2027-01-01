@@ -730,8 +730,7 @@ export default class Manager {
   private async applyBaseConfig(config: BaseConfig, startup: boolean) {
     await this.recorder.configureBase(config, startup);
 
-    LogHandler.activity = undefined;
-    LogHandler.overrunning = false;
+    LogHandler.dropActivity();
     LogHandler.setStateChangeCallback(() => this.refreshStatus());
 
     if (!startup) {
@@ -1037,7 +1036,31 @@ export default class Manager {
       await DiskClient.getInstance().refreshStatus();
     });
 
+    // Windows waits at most a second before repeating a held key. If it's been
+    // longer than this then we missed the keyup, so it's a new press.
+    const keyHeldTimeout = 1500;
+    let heldKey: number | undefined;
+    let lastKeydown = 0;
+
+    uIOhook.on('keyup', (event: UiohookKeyboardEvent) => {
+      if (event.keycode === heldKey) {
+        heldKey = undefined;
+      }
+    });
+
     uIOhook.on('keydown', (event: UiohookKeyboardEvent) => {
+      // Track every key, as one first pressed for something else can match a
+      // hotkey while held, e.g. after releasing a modifier.
+      const isRepeat =
+        event.keycode === heldKey && Date.now() - lastKeydown < keyHeldTimeout;
+
+      heldKey = event.keycode;
+      lastKeydown = Date.now();
+
+      if (isRepeat) {
+        return;
+      }
+
       if (this.hotKeysDisabled) {
         console.info(
           '[Manager] Hotkey suppressed as user is editing their settings',
@@ -1053,14 +1076,14 @@ export default class Manager {
         'manualRecordHotKeyModifiers',
       );
 
-      if (isManualRecordHotKey) {
-        const manualEnabled = this.cfg.get<boolean>('manualRecord');
+      // If disabled, leave the manual hotkeys free for other shortcuts.
+      if (isManualRecordHotKey && this.cfg.get<boolean>('manualRecord')) {
         const flavour = this.getManualRecordFlavour();
 
-        if (!manualEnabled || !flavour) {
+        if (!flavour) {
           console.info(
             '[Manager] Manual record hotkey pressed but conditions not met.',
-            { manualEnabled, flavour },
+            { flavour },
           );
 
           return;
@@ -1077,14 +1100,16 @@ export default class Manager {
         'startFromReplayBufferHotKeyModifiers',
       );
 
-      if (isStartFromReplayBufferHotKey) {
-        const manualEnabled = this.cfg.get<boolean>('manualRecord');
+      if (
+        isStartFromReplayBufferHotKey &&
+        this.cfg.get<boolean>('manualRecord')
+      ) {
         const flavour = this.getManualRecordFlavour();
 
-        if (!manualEnabled || !flavour) {
+        if (!flavour) {
           console.info(
             '[Manager] Start from replay buffer hotkey pressed but conditions not met.',
-            { manualEnabled, flavour },
+            { flavour },
           );
 
           return;
@@ -1115,6 +1140,17 @@ export default class Manager {
         console.info('[Manager] Save replay buffer hotkey pressed');
         LogHandler.saveReplayBuffer(flavour);
         return;
+      }
+
+      const isTimelineMarkerHotKey = isConfiguredHotKey(
+        event,
+        'timelineMarkerHotKey',
+        'timelineMarkerHotKeyModifiers',
+      );
+
+      if (isTimelineMarkerHotKey) {
+        console.info('[Manager] Timeline marker hotkey pressed');
+        LogHandler.addTimelineMarker();
       }
     });
 

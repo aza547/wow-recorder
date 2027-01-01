@@ -10,6 +10,7 @@ import { Phrase } from 'localisation/phrases';
 import { Tooltip } from './components/Tooltip/Tooltip';
 import { Info } from 'lucide-react';
 import HotKeyInput from './HotKeyInput';
+import { warnOnMarkerConflict } from './hotKeyConflicts';
 import TextBanner from './components/TextBanner/TextBanner';
 
 interface IProps {
@@ -91,6 +92,19 @@ const ManualSettings = (props: IProps) => {
         manualRecord: checked,
       };
     });
+
+    if (checked) {
+      // The marker hotkey may have been bound to the same key while disabled.
+      (['manualRecordHotKey', 'startFromReplayBufferHotKey'] as const).some(
+        (field) =>
+          warnOnMarkerConflict(
+            field,
+            config[field],
+            config[`${field}Modifiers`],
+            appState.language,
+          ),
+      );
+    }
   };
 
   const setSoundAlert = (checked: boolean) => {

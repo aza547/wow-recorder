@@ -52,6 +52,19 @@ export default abstract class LogHandler {
 
   public static overrunning = false;
 
+  /**
+   * The activities in overrun, so they can still have timeline markers added.
+   * There can be several, as another can start and end during an overrun.
+   */
+  private static overrunActivities: Activity[] = [];
+
+  /**
+   * When the timeline marker hotkey was pressed since the last activity
+   * started. The game is slow to write to the log, so we may only find out
+   * afterwards that another activity had already started.
+   */
+  private static pendingTimelineMarkers: Date[] = [];
+
   public combatLogWatcher: CombatLogWatcher;
 
   protected player: Combatant | undefined;
@@ -331,6 +344,7 @@ export default abstract class LogHandler {
 
     try {
       LogHandler.activity = activity;
+      LogHandler.claimPendingTimelineMarkers(activity);
       await Recorder.getInstance().startRecording(offset);
       LogHandler.stateChangeCallback();
     } catch (error) {
@@ -360,6 +374,7 @@ export default abstract class LogHandler {
     // immediately starts a new activity while we're awaiting. See issue 291.
     const lastActivity = LogHandler.activity;
     LogHandler.overrunning = true;
+    LogHandler.overrunActivities.push(lastActivity);
     LogHandler.activity = undefined;
 
     const { overrun } = lastActivity;
@@ -372,6 +387,10 @@ export default abstract class LogHandler {
     }
 
     LogHandler.overrunning = false;
+    LogHandler.overrunActivities = LogHandler.overrunActivities.filter(
+      (a) => a !== lastActivity,
+    );
+
     const recorder = Recorder.getInstance();
     const poller = Poller.getInstance();
     const cfg = ConfigService.getInstance();
@@ -439,6 +458,10 @@ export default abstract class LogHandler {
       // Add the encoder field. Just do this directly from the config, as the
       // encoder can't be changed mid recording.`
       metadata.encoder = cfg.get<string>('obsRecEncoder') as ESupportedEncoders;
+
+      if (lastActivity.timelineMarkers.length > 0) {
+        metadata.timelineMarkers = lastActivity.timelineMarkers;
+      }
 
       // This looks redundant as we also pass videoFile but this allows us to
       // share logic with clipping of remote videos where there is no file path.
@@ -514,6 +537,8 @@ export default abstract class LogHandler {
 
   public static dropActivity() {
     LogHandler.overrunning = false;
+    LogHandler.overrunActivities = [];
+    LogHandler.pendingTimelineMarkers = [];
     LogHandler.activity = undefined;
   }
 
@@ -640,6 +665,40 @@ export default abstract class LogHandler {
       const raid = LogHandler.activity as RaidEncounter;
       raid.onSpellDamage(line);
     }
+  }
+
+  /**
+   * Handle the pressing of the timeline marker hotkey.
+   */
+  public static addTimelineMarker() {
+    const date = new Date();
+    LogHandler.pendingTimelineMarkers.push(date);
+
+    // Any activity in overrun is still being recorded, even if another one
+    // has started since.
+    LogHandler.overrunActivities.forEach((a) => a.addTimelineMarker(date));
+    LogHandler.activity?.addTimelineMarker(date);
+
+    const latest = LogHandler.activity ?? LogHandler.overrunActivities.at(-1);
+
+    if (!latest) {
+      console.info('[LogHandler] No activity to add a timeline marker to yet');
+      return;
+    }
+
+    refreshInstantReplayState(latest);
+  }
+
+  /**
+   * Add the timeline markers from after the activity really started. The
+   * previous activity keeps them too, as they're also in its recording.
+   */
+  private static claimPendingTimelineMarkers(activity: Activity) {
+    LogHandler.pendingTimelineMarkers
+      .filter((date) => date >= activity.startDate)
+      .forEach((date) => activity.addTimelineMarker(date));
+
+    LogHandler.pendingTimelineMarkers = [];
   }
 
   /**

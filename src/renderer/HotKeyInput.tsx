@@ -1,10 +1,18 @@
 import { ConfigurationSchema } from 'config/configSchema';
-import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
+import {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { AppState } from 'main/types';
 import { getLocalePhrase } from 'localisation/translations';
 import { Phrase } from 'localisation/phrases';
-import { Info } from 'lucide-react';
+import { Info, X } from 'lucide-react';
 import { PTTEventType } from 'types/KeyTypesUIOHook';
+import { Button } from './components/Button/Button';
 import { setConfigValues } from './useSettings';
 import Label from './components/Label/Label';
 import { Tooltip } from './components/Tooltip/Tooltip';
@@ -15,16 +23,15 @@ import {
   getHotKeyFromConfig,
   getNextKeyOrMouseEvent,
 } from './rendererutils';
+import { warnOnMarkerConflict } from './hotKeyConflicts';
 
 type HotKeyField =
   | 'manualRecordHotKey'
+  | 'startFromReplayBufferHotKey'
   | 'saveReplayBufferHotKey'
-  | 'startFromReplayBufferHotKey';
+  | 'timelineMarkerHotKey';
 
-type HotKeyModifiersField =
-  | 'manualRecordHotKeyModifiers'
-  | 'saveReplayBufferHotKeyModifiers'
-  | 'startFromReplayBufferHotKeyModifiers';
+type HotKeyModifiersField = `${HotKeyField}Modifiers`;
 
 interface HotKeyInputProps {
   appState: AppState;
@@ -51,6 +58,15 @@ const HotKeyInput = (props: HotKeyInputProps) => {
   const [focused, setFocused] = useState(false);
 
   const hotKey = getHotKeyFromConfig(config[keyField], config[modifiersField]);
+
+  const saveHotKey = useCallback(
+    (keyCode: number, modifiers: string) => {
+      const values = { [keyField]: keyCode, [modifiersField]: modifiers };
+      setConfig((prevState) => ({ ...prevState, ...values }));
+      setConfigValues(values);
+    },
+    [keyField, modifiersField, setConfig],
+  );
 
   useEffect(() => {
     if (!focused) {
@@ -80,22 +96,21 @@ const HotKeyInput = (props: HotKeyInputProps) => {
       }
 
       setFocused(false);
+      inputRef.current?.blur();
       const modifiers = getKeyModifiersString(keyPressEvent);
 
-      setConfig((prevState) => {
-        return {
-          ...prevState,
-          [keyField]: keyPressEvent.keyCode,
-          [modifiersField]: modifiers,
-        };
-      });
+      const conflict = warnOnMarkerConflict(
+        keyField,
+        keyPressEvent.keyCode,
+        modifiers,
+        appState.language,
+      );
 
-      setConfigValues({
-        [keyField]: keyPressEvent.keyCode,
-        [modifiersField]: modifiers,
-      });
+      if (conflict) {
+        return;
+      }
 
-      inputRef.current?.blur();
+      saveHotKey(keyPressEvent.keyCode, modifiers);
     };
 
     listenNextKeyPress();
@@ -103,7 +118,7 @@ const HotKeyInput = (props: HotKeyInputProps) => {
     return () => {
       cancelled = true;
     };
-  }, [focused, setConfig, keyField, modifiersField]);
+  }, [focused, keyField, saveHotKey, appState.language]);
 
   const getHotkeyString = () => {
     if (focused) {
@@ -131,15 +146,27 @@ const HotKeyInput = (props: HotKeyInputProps) => {
           <Info size={20} className="inline-flex ml-2" />
         </Tooltip>
       </Label>
-      <Input
-        ref={inputRef}
-        name={keyField}
-        id={keyField}
-        value={getHotkeyString()}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        readOnly
-      />
+      <div className="flex items-center gap-2">
+        <Input
+          ref={inputRef}
+          name={keyField}
+          id={keyField}
+          value={getHotkeyString()}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          readOnly
+        />
+        {hotKey.keyCode > 0 && (
+          <Button
+            variant="ghost"
+            size="icon"
+            title={getLocalePhrase(appState.language, Phrase.Clear)}
+            onClick={() => saveHotKey(-1, '')}
+          >
+            <X size={16} />
+          </Button>
+        )}
+      </div>
     </div>
   );
 };

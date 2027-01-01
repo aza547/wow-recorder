@@ -18,6 +18,8 @@ export default abstract class Activity {
 
   protected _deaths: PlayerDeathType[];
 
+  protected _timelineMarkers: number[] = [];
+
   protected _flavour: Flavour;
 
   protected _endDate?: Date;
@@ -76,6 +78,10 @@ export default abstract class Activity {
 
   get deaths() {
     return this._deaths;
+  }
+
+  get timelineMarkers() {
+    return this._timelineMarkers;
   }
 
   get playerGUID() {
@@ -160,6 +166,16 @@ export default abstract class Activity {
 
   addDeath(death: PlayerDeathType) {
     this.deaths.push(death);
+  }
+
+  /**
+   * Mark a moment so the user can find it on the video timeline.
+   */
+  addTimelineMarker(date: Date) {
+    const diff = date.getTime() - this.startDate.getTime();
+    const time = Math.max(0, diff / 1000);
+    console.info('[Activity] Adding timeline marker at', time);
+    this.timelineMarkers.push(time);
   }
 
   /**

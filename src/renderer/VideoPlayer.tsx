@@ -48,6 +48,7 @@ import {
   Link,
   Pencil,
   RotateCw,
+  Star,
 } from 'lucide-react';
 import CloudIcon from '@mui/icons-material/Cloud';
 import SaveIcon from '@mui/icons-material/Save';
@@ -136,6 +137,17 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     players.forEach((p) => seekPlayer(p, target));
     persistentProgressRef.current = target;
     setProgress(target);
+    jumpedMarks.current = [];
+  };
+
+  /**
+   * Seek to a mark, remembering it so the next jump moves on from it.
+   */
+  const seekToMark = (value: number, seekTime: number) => {
+    // If going back, the marks we jumped to after this point are ahead again.
+    const jumped = jumpedMarks.current.filter((m) => m.seekTime <= seekTime);
+    seekAllPlayers(seekTime);
+    jumpedMarks.current = [...jumped, { value, seekTime }];
   };
 
   // Allows triggering seek from outside the component.
@@ -147,6 +159,10 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
 
   const numReady = useRef<number>(0);
   const progressSlider = useRef<HTMLSpanElement>(null);
+
+  // The marks jumped to since the last seek elsewhere. We stop short of a mark
+  // when jumping to it, so without this it would look like it's still to come.
+  const jumpedMarks = useRef<{ value: number; seekTime: number }[]>([]);
 
   // Progress is in seconds. Strictly it is the position of the
   // slider, which is usally the same as the video except for
@@ -238,29 +254,55 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   );
 
   /**
-   * Get the time to seek to for a death, slightly before it happens so the
-   * user can see what led to it.
-   */
-  const getDeathSeekTime = (time: number) => Math.max(0, time - 2);
-
-  /**
    * Return a death marker appropriate for the MUI slider component.
    */
   const getDeathMark = (marker: VideoMarker): SliderMark => {
+    // Slightly before the death so the user can see what led to it.
+    const seekTime = Math.max(0, marker.time - 2);
+
     return {
       value: marker.time,
+      seekTime,
       label: (
         <Tooltip content={marker.text}>
           <Box
             component="img"
             src={DeathIcon}
-            onClick={() => seekAllPlayers(getDeathSeekTime(marker.time))}
+            onClick={() => seekToMark(marker.time, seekTime)}
             sx={{
               p: '1px',
               height: '13px',
               width: '13px',
               objectFit: 'fill',
             }}
+          />
+        </Tooltip>
+      ),
+    };
+  };
+
+  /**
+   * Return a mark for a marker added by the user with the hotkey.
+   */
+  const getTimelineMark = (time: number): SliderMark => {
+    // The user presses the hotkey after something happens, so go back further
+    // than for a death.
+    const seekTime = Math.max(0, time - 10);
+
+    // It may even be pressed just after the video ends, e.g. for a wipe, so
+    // show those at the end. Not for instant replay, which is still growing.
+    const isLate = !instantReplay && time > duration && time <= duration + 5;
+    const value = isLate ? duration : time;
+
+    return {
+      value,
+      seekTime,
+      label: (
+        <Tooltip content={getLocalePhrase(language, Phrase.TimelineMarker)}>
+          <Star
+            size={13}
+            className="text-yellow-400 fill-yellow-400"
+            onClick={() => seekToMark(value, seekTime)}
           />
         </Tooltip>
       ),
@@ -284,19 +326,21 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     const { deaths, flavour } = instantReplay ?? videos[0];
     const deathMarkerConfig = convertNumToDeathMarkers(config.deathMarkers);
 
-    if (!deaths) {
-      return marks;
-    }
+    // Unlike deaths, these are only in the recording of whoever added them.
+    (instantReplay ? [instantReplay] : videos)
+      .flatMap((v) => v.timelineMarkers ?? [])
+      .map(getTimelineMark)
+      .forEach((m) => marks.push(m));
 
     if (instantReplay || deathMarkerConfig === DeathMarkers.ALL) {
-      getAllDeathMarkers(deaths, flavour, language)
+      getAllDeathMarkers(deaths ?? [], flavour, language)
         .map(getDeathMark)
         .forEach((m) => marks.push(m));
     } else if (deathMarkerConfig === DeathMarkers.OWN) {
       const { player } = videos[0];
 
       if (player) {
-        getOwnDeathMarkers(deaths, player, flavour, language)
+        getOwnDeathMarkers(deaths ?? [], player, flavour, language)
           .map(getDeathMark)
           .forEach((m) => marks.push(m));
       }
@@ -306,26 +350,45 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   /**
-   * Jump to just before the next or previous death shown on the timeline.
+   * Jump to just before the next or previous mark shown on the timeline. If
+   * we're already too close to the next mark for that, jump to the mark itself.
    */
-  const jumpToDeath = (next: boolean) => {
+  const jumpToMark = (next: boolean) => {
     if (!player1.current || clipMode) {
       return;
     }
 
     const current = player1.current.currentTime;
-    const times = getMarks()
-      .map((m) => getDeathSeekTime(m.value))
-      .sort((a, b) => a - b);
 
-    // The video keeps playing after a jump, so allow some time to press the
-    // hotkey again and go further back, rather than to the same death.
+    const getJumpTime = ({ value, seekTime }: SliderMark) => {
+      const tooClose = next && seekTime <= current + 0.1;
+
+      // Several players can die at once, so treat those marks as one.
+      const jumped = jumpedMarks.current.some(
+        (m) => Math.abs(m.value - value) <= 0.1,
+      );
+
+      return tooClose && !jumped ? value : seekTime;
+    };
+
+    const jumps = getMarks()
+      .map((m) => ({ value: m.value, time: getJumpTime(m) }))
+      .sort((a, b) => a.time - b.time);
+
+    // While playback advances after a jump, step back from the last landing
+    // point so we don't revisit it or skip a nearby earlier mark.
+    const lastSeek = jumpedMarks.current.at(-1)?.seekTime;
+    const previousFrom =
+      lastSeek !== undefined && Math.abs(current - lastSeek) < 0.75
+        ? lastSeek
+        : current;
+
     const target = next
-      ? times.find((t) => t > current + 0.1)
-      : times.findLast((t) => t < current - 0.75);
+      ? jumps.find((j) => j.time > current + 0.1)
+      : jumps.findLast((j) => j.time < previousFrom - 0.1);
 
-    if (target !== undefined) {
-      seekAllPlayers(target);
+    if (target) {
+      seekToMark(target.value, target.time);
     }
   };
 
@@ -573,10 +636,16 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
   };
 
   const handleChangeCommitted = (
-    _event: React.SyntheticEvent | Event,
+    event: React.SyntheticEvent | Event,
     value: number | number[],
   ) => {
     isDragging.current = false;
+
+    // When focused, the slider also commits its unchanged value on shift and
+    // arrow keys. Seeking to it would forget the marks we've jumped to.
+    if (event.type === 'keydown') {
+      return;
+    }
 
     if (typeof value === 'number') {
       seekAllPlayers(value);
@@ -1348,7 +1417,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
     }
 
     if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-      jumpToDeath(e.key === 'ArrowRight');
+      jumpToMark(e.key === 'ArrowRight');
       return;
     }
 

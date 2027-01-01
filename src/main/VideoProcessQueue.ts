@@ -531,6 +531,16 @@ export default class VideoProcessQueue {
         delete cloudMetadata.level;
       }
 
+      if (cloudMetadata.timelineMarkers) {
+        // There isn't a column for these in the cloud database yet.
+        console.warn(
+          '[VideoProcessQueue] Timeline markers not included in upload',
+          cloudMetadata.videoName,
+        );
+
+        delete cloudMetadata.timelineMarkers;
+      }
+
       if (cloudMetadata.start === 0) {
         // Another "old videos don't have..." bug, this time for the start
         // parameter, which causes dates to be wrong in the UI. Grab the date

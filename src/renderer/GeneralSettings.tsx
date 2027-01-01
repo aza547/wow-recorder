@@ -14,6 +14,7 @@ import { Button } from './components/Button/Button';
 import Progress from './components/Progress/Progress';
 import TextBanner from './components/TextBanner/TextBanner';
 import { Phrase } from 'localisation/phrases';
+import HotKeyInput from './HotKeyInput';
 
 interface IProps {
   recorderStatus: RecStatus;
@@ -374,6 +375,26 @@ const GeneralSettings: React.FC<IProps> = (props: IProps) => {
     );
   };
 
+  const getTimelineMarkerHotKeyField = () => {
+    if (isComponentDisabled()) {
+      return <></>;
+    }
+
+    return (
+      <div className="flex flex-row items-center gap-x-10">
+        <HotKeyInput
+          appState={appState}
+          config={config}
+          setConfig={setConfig}
+          keyField="timelineMarkerHotKey"
+          modifiersField="timelineMarkerHotKeyModifiers"
+          label={Phrase.TimelineMarkerHotKeyLabel}
+          description={Phrase.TimelineMarkerHotKeyDescription}
+        />
+      </div>
+    );
+  };
+
   return (
     <div className="flex flex-col gap-y-6">
       {getDisabledText()}
@@ -389,6 +410,8 @@ const GeneralSettings: React.FC<IProps> = (props: IProps) => {
         {getBufferSwitch()}
         {getBufferPathField()}
       </div>
+
+      {getTimelineMarkerHotKeyField()}
     </div>
   );
 };

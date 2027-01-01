@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Changed
 ### Added
+- [Issue 534](https://github.com/aza547/wow-recorder/issues/534) - Add a hotkey to mark a moment while recording, shown as a star on the video timeline. Not available for cloud recordings yet, so markers are lost if a recording is uploaded, deleted from disk and downloaded again.
+- Allow the recording hotkeys to be cleared, and ignore the manual recording ones while it's disabled.
 ### Fixed
+- Fix a recording repeatedly starting and stopping while the manual recording hotkey is held down.
 - Allow spaces in character upload filter (Forever names have a space).
 
 ## [7.17.0] - 2027-01-01

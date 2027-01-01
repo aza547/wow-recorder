@@ -574,8 +574,8 @@ const FRENCH: Translations = {
   [Phrase.ShortcutSeekForward]: 'Avancer de 5 secondes',
   [Phrase.ShortcutFrameBackward]: 'Image précédente',
   [Phrase.ShortcutFrameForward]: 'Image suivante',
-  [Phrase.ShortcutPreviousDeath]: 'Mort précédente',
-  [Phrase.ShortcutNextDeath]: 'Mort suivante',
+  [Phrase.ShortcutPreviousMarker]: 'Mort ou marqueur précédent',
+  [Phrase.ShortcutNextMarker]: 'Mort ou marqueur suivant',
   [Phrase.ShortcutJumpToStart]: 'Aller au début',
   [Phrase.ShortcutJumpToEnd]: 'Aller à la fin',
   [Phrase.ShortcutSlowDown]: 'Diminuer la vitesse de lecture',
@@ -618,6 +618,10 @@ const FRENCH: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: 'Journal de combat avancé désactivé.',
   [Phrase.StatusDescriptionConfiguredGameModes]: 'Warcraft Recorder est configuré pour enregistrer les modes de jeu suivants.',
   [Phrase.CloudConnectionSummary]: 'Connecté à {guild} en tant que {user} avec les permissions {permissions}.',
+  [Phrase.TimelineMarkerHotKeyLabel]: 'Raccourci de marqueur',
+  [Phrase.TimelineMarkerHotKeyDescription]: 'Raccourci pour marquer un moment pendant l\'enregistrement, afin de le retrouver plus tard sur la chronologie de la vidéo.',
+  [Phrase.TimelineMarker]: 'Marqueur',
+  [Phrase.HotKeyConflict]: 'Conflit avec un autre raccourci',
 };
 
 export default FRENCH;

@@ -107,6 +107,8 @@ export type ConfigurationSchema = {
   saveReplayBufferHotKeyModifiers: string;
   startFromReplayBufferHotKey: number;
   startFromReplayBufferHotKeyModifiers: string;
+  timelineMarkerHotKey: number;
+  timelineMarkerHotKeyModifiers: string;
   manualRecordUpload: boolean;
   customReplayBuffer: boolean;
   customReplayBufferLength: number;
@@ -671,6 +673,16 @@ export const configSchema = {
   },
   startFromReplayBufferHotKeyModifiers: {
     description: Phrase.StartFromReplayBufferHotKeyDescription,
+    type: 'string',
+    default: '',
+  },
+  timelineMarkerHotKey: {
+    description: Phrase.TimelineMarkerHotKeyDescription,
+    type: 'integer',
+    default: -1,
+  },
+  timelineMarkerHotKeyModifiers: {
+    description: Phrase.TimelineMarkerHotKeyDescription,
     type: 'string',
     default: '',
   },

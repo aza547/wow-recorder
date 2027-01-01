@@ -693,6 +693,7 @@ const buildClipMetadata = (
   final.category = VideoCategory.Clips;
   final.protected = true;
   final.clippedAt = date.getTime();
+  delete final.timelineMarkers; // The times are for the source recording.
   return final;
 };
 
@@ -711,6 +712,7 @@ const buildKillVideoMetadata = (
   final.category = VideoCategory.Clips;
   final.protected = true;
   final.clippedAt = Date.now();
+  delete final.timelineMarkers; // The times are for the source recording.
   final.tag = singlePov ? '' : 'Multipov Kill Video\n';
 
   // Build a tag for the video like this:
@@ -1363,6 +1365,7 @@ const refreshInstantReplayState = (activity: Activity) => {
     path: instantReplayFile,
     flavour: activity.flavour,
     deaths: activity.deaths,
+    timelineMarkers: activity.timelineMarkers,
     category,
   };
 
