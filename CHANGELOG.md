@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Allow the recording hotkeys to be cleared, and ignore the manual recording ones while it's disabled.
 ### Fixed
 - Fix a recording repeatedly starting and stopping while the manual recording hotkey is held down.
+- Allow spaces in character upload filter (Forever names have a space).
 
 ## [7.17.0] - 2027-01-01
 ### Changed
