@@ -531,6 +531,16 @@ export default class VideoProcessQueue {
         delete cloudMetadata.level;
       }
 
+      if (cloudMetadata.videoStart) {
+        // Cloud database doesnt support this, so we're removing the value from being sent.
+        console.warn(
+          '[VideoProcessQueue] VideoStart not included in upload',
+          cloudMetadata.videoName,
+        );
+
+        delete cloudMetadata.videoStart;
+      }
+
       if (cloudMetadata.start === 0) {
         // Another "old videos don't have..." bug, this time for the start
         // parameter, which causes dates to be wrong in the UI. Grab the date
