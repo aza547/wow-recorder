@@ -302,6 +302,11 @@ export default class Recorder extends EventEmitter {
   private lastFile: string | null = null;
 
   /**
+   * Timestamp of when the video currently being recorded begins.
+   */
+  public videoStartDate: Date | null = null;
+
+  /**
    * Timer that keeps the mic on briefly after you release the Push To Talk key.
    */
   private pttReleaseDelayTimer?: NodeJS.Timeout;
@@ -1378,6 +1383,9 @@ export default class Recorder extends EventEmitter {
       case EOBSOutputSignal.Converted:
         console.info('[Recorder] Converted buffer to disk:', signal.path);
         this.currentFile = signal.path ?? null;
+        this.videoStartDate = signal.videoStartMs
+          ? new Date(signal.videoStartMs)
+          : null;
         this.convertQueue.push(signal);
         send('updateReplayBufferSeconds', 0);
         send('updateReplayBufferSizeMb', 0);

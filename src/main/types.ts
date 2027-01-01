@@ -197,6 +197,7 @@ type Metadata = {
   parentVideoOffset?: number; // seconds into the source video where the clip starts
   duration: number;
   start?: number; // epoch start time of activity
+  videoStart?: number; // epoch time of when the video begins
   clippedAt?: number; // epoch time of clipping
   result: boolean;
   flavour: Flavour;

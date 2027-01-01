@@ -531,6 +531,16 @@ export default class VideoProcessQueue {
         delete cloudMetadata.level;
       }
 
+      if (cloudMetadata.videoStart) {
+        // Cloud database doesnt support this, so we're removing the value from being sent.
+        console.warn(
+          '[VideoProcessQueue] VideoStart not included in upload',
+          cloudMetadata.videoName,
+        );
+
+        delete cloudMetadata.videoStart;
+      }
+
       if (cloudMetadata.start === 0) {
         // Another "old videos don't have..." bug, this time for the start
         // parameter, which causes dates to be wrong in the UI. Grab the date
@@ -977,6 +987,11 @@ export default class VideoProcessQueue {
 
     const outputPath = VideoProcessQueue.getOutputVideoPath(data, outputDir);
 
+    // Clips start part way through the recording, so make sure they don't
+    // inherit when it started.
+    const { videoStart } = data.metadata;
+    const comment = videoStart && !data.clip ? `videoStart=${videoStart}` : '';
+
     const fn = ffmpeg(data.source)
       .setStartTime(start)
       .setDuration(data.duration)
@@ -994,6 +1009,8 @@ export default class VideoProcessQueue {
       // the keyframe alignment.
       .outputOption('-avoid_negative_ts make_zero')
       .outputOption('-movflags +faststart')
+      // Adds a comment to the video file Details with the videoStart.
+      .outputOption(`-metadata comment=${comment}`)
       .output(outputPath);
 
     console.time('[VideoProcessQueue] Video cut took:');

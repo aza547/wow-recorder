@@ -440,6 +440,9 @@ export default abstract class LogHandler {
       // encoder can't be changed mid recording.`
       metadata.encoder = cfg.get<string>('obsRecEncoder') as ESupportedEncoders;
 
+      // Reads and sets the videoStart field from the recorder
+      metadata.videoStart = recorder.videoStartDate?.getTime();
+
       // This looks redundant as we also pass videoFile but this allows us to
       // share logic with clipping of remote videos where there is no file path.
       const videoName = path.basename(videoFile, path.extname(videoFile));
