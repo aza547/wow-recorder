@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Changed
+### Added
+### Fixed
+- Allow spaces in character upload filter (Forever names have a space).
+
+## [7.17.0] - 2027-01-01
+### Changed
 - Keep the playhead within the selected region when clipping.
 - Select a longer clip by default when clipping videos of 10 minutes or more.
 - Allow the video editor to be used with a single viewpoint, e.g. to add music to it.
@@ -38,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix the lock icon showing a spinner when tagging or deleting a video.
 - Fix the locked and tagged counts not updating when only some viewpoints of a video changed.
 - Fix the shortcut legend not opening with the hotkey after clicking the timeline or volume slider.
+- Fix audio devices not being recorded if they only become available after WoW is started.
 
 ## [7.16.2] - 2026-12-22
 ### Changed
