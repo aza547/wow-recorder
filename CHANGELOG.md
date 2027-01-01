@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 ### Fixed
 - Allow spaces in character upload filter (Forever names have a space).
+- Fix the Show Encounters and Show Rounds toggles not changing the timeline.
+- Fix the volume changing when jumping between deaths with the hotkeys after clicking the volume slider.
+- Fix the disk usage not updating after deleting videos.
 
 ## [7.17.0] - 2027-01-01
 ### Changed

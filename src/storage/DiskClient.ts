@@ -252,6 +252,7 @@ export default class DiskClient implements StorageClient {
         successfulPaths = await this.tagVideos(videoPaths, action.value);
       } else if (action.type === 'delete') {
         successfulPaths = await this.deleteVideos(videoPaths);
+        this.refreshStatus();
       } else {
         console.error('[DiskClient] Unsupported video action');
         return [];

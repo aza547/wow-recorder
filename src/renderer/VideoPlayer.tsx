@@ -337,13 +337,18 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
 
     const { category } = instantReplay ? instantReplay : videos[0];
 
-    if (category === VideoCategory.MythicPlus) {
+    // There are no marker toggles on the instant replay page, so always show
+    // them there.
+    const showEncounters = instantReplay || config.encounterMarkers;
+    const showRounds = instantReplay || config.roundMarkers;
+
+    if (category === VideoCategory.MythicPlus && showEncounters) {
       const { challengeModeTimeline } = instantReplay
         ? instantReplay
         : videos[0];
 
       activeMarkers.push(...getEncounterMarkers(challengeModeTimeline));
-    } else if (category === VideoCategory.SoloShuffle) {
+    } else if (category === VideoCategory.SoloShuffle && showRounds) {
       const { soloShuffleTimeline } = instantReplay ? instantReplay : videos[0];
       activeMarkers.push(...getRoundMarkers(soloShuffleTimeline));
     }

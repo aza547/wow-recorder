@@ -118,6 +118,9 @@ export const VolumeSlider = (props: {
       onKeyDown={(e) => {
         e.preventDefault();
       }}
+      // The slider handles shift and arrow keys itself when focused, before
+      // onKeyDown, which would change the volume when jumping to a death.
+      shiftStep={0}
     />
   );
 };
