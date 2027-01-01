@@ -154,7 +154,7 @@ const CharacterFilterDialog = (props: IProps) => {
 
   const applyManualFilter = () => {
     const filter: CharacterFilter = {
-      name: manualName,
+      name: manualName.trim(), // May have a trailing space from typing.
       realm: manualRealm,
     };
 
@@ -213,9 +213,20 @@ const CharacterFilterDialog = (props: IProps) => {
             placeholder="Character Name"
             value={manualName}
             onChange={(e) => {
-              const value = e.target.value.replace(/[\s\d]/g, ''); // No numbers or spaces.
-              const formatted =
-                value.charAt(0).toUpperCase() + value.slice(1).toLowerCase(); // First character capital, rest lowercase.
+              // No numbers. Single spaces only, as Forever has two part names.
+              const value = e.target.value
+                .replace(/\d/g, '')
+                .replace(/\s+/g, ' ')
+                .trimStart();
+
+              // First character of each part capital, rest lowercase.
+              const formatted = value
+                .split(' ')
+                .map(
+                  (s) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(),
+                )
+                .join(' ');
+
               setManualName(formatted);
             }}
           />

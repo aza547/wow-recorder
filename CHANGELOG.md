@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 ### Added
 ### Fixed
+- Allow spaces in character upload filter (Forever names have a space).
 
 ## [7.17.0] - 2027-01-01
 ### Changed
