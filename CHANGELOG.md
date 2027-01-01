@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Changed
+### Added
+### Fixed
+
+## [7.17.0] - 2027-01-01
+### Changed
 - Keep the playhead within the selected region when clipping.
 - Select a longer clip by default when clipping videos of 10 minutes or more.
 - Allow the video editor to be used with a single viewpoint, e.g. to add music to it.
