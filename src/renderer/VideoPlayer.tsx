@@ -375,11 +375,17 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, IProps>((props, ref) => {
       .map((m) => ({ value: m.value, time: getJumpTime(m) }))
       .sort((a, b) => a.time - b.time);
 
-    // The video keeps playing after a jump, so allow some time to press the
-    // hotkey again and go further back, rather than to the same mark.
+    // While playback advances after a jump, step back from the last landing
+    // point so we don't revisit it or skip a nearby earlier mark.
+    const lastSeek = jumpedMarks.current.at(-1)?.seekTime;
+    const previousFrom =
+      lastSeek !== undefined && Math.abs(current - lastSeek) < 0.75
+        ? lastSeek
+        : current;
+
     const target = next
       ? jumps.find((j) => j.time > current + 0.1)
-      : jumps.findLast((j) => j.time < current - 0.75);
+      : jumps.findLast((j) => j.time < previousFrom - 0.1);
 
     if (target) {
       seekToMark(target.value, target.time);
