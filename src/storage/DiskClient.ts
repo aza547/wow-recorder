@@ -226,6 +226,14 @@ export default class DiskClient implements StorageClient {
   }
 
   private setupListeners() {
+    ipcMain.handle('runDiskSizeMonitor', async () => {
+      try {
+        await new DiskSizeMonitor().run();
+      } catch (error) {
+        console.error('[DiskClient] Failed to run disk size monitor', error);
+      }
+    });
+
     ipcMain.handle('videoActionDisk', async (_event, args) => {
       const action = args[0] as VideoAction;
       const videos = (args[1] as RendererVideo[]).filter((v) => !v.cloud);
