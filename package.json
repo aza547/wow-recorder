@@ -69,8 +69,21 @@
       "artifactName": "WarcraftRecorder-Setup-${version}.exe",
       "target": [
         "nsis"
+      ],
+      "files": [
+        "!node_modules/noobs/**/linux/**",
+        "!node_modules/noobs/dist/noobs-linux-*.node"
       ]
     },
+    "linux": {
+      "target": ["AppImage"],
+      "category": "Game",
+      "files": [
+        "!node_modules/noobs/**/win64/**",
+        "!node_modules/noobs/dist/noobs-win32-*.node"
+      ]
+    },
+    "afterPack": "./scripts/afterPack.js",
     "directories": {
       "app": "release/app",
       "buildResources": "assets",
