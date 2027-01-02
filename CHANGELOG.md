@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix the locked and tagged counts not updating when only some viewpoints of a video changed.
 - Fix the shortcut legend not opening with the hotkey after clicking the timeline or volume slider.
 - Fix audio devices not being recorded if they only become available after WoW is started.
+- Preserve recoverable partial recordings after an unexpected OBS output failure.
 
 ## [7.16.2] - 2026-12-22
 ### Changed
