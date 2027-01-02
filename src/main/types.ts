@@ -359,6 +359,15 @@ enum StorageFilter {
 }
 
 /**
+ * Lock filtering options.
+ */
+enum LockFilter {
+  ALL = 'all',
+  LOCKED = 'locked',
+  UNLOCKED = 'unlocked',
+}
+
+/**
  * The tabs on the settings page.
  */
 enum SettingsTab {
@@ -380,6 +389,7 @@ type AppState = {
   videoFilterTags: Tag[];
   dateRangeFilter: DateValueType;
   storageFilter: StorageFilter;
+  lockFilter: LockFilter;
   videoFullScreen: boolean;
   playing: boolean;
   language: Language;
@@ -840,6 +850,7 @@ export {
   CreateMultiPartUploadResponseBody,
   CompleteMultiPartUploadRequestBody,
   StorageFilter,
+  LockFilter,
   ObsSourceCallbackInfo,
   ObsVolmeterCallbackInfo,
   VideoSourceName,

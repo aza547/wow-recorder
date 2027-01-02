@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show how many videos are locked and tagged under the lock and tag icons, e.g. 1/2, replacing the folder icons.
 - Sort the lock and tag columns separately, by the number of locked or tagged videos.
 - Show a spinner on the tag icon while a tag is saving, and on the lock icon while locking multiple viewpoints.
+- [Issue 895](https://github.com/aza547/wow-recorder/issues/895) - Add a separate filter for locked and unlocked recordings.
 ### Added
 - [Issue 956](https://github.com/aza547/wow-recorder/issues/956) - Add a reminder to update and review settings when a new season starts.
 - [Issue 781](https://github.com/aza547/wow-recorder/issues/781) - Allow a custom canvas resolution to be set.
