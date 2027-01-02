@@ -618,6 +618,8 @@ const FRENCH: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: 'Journal de combat avancé désactivé.',
   [Phrase.StatusDescriptionConfiguredGameModes]: 'Warcraft Recorder est configuré pour enregistrer les modes de jeu suivants.',
   [Phrase.CloudConnectionSummary]: 'Connecté à {guild} en tant que {user} avec les permissions {permissions}.',
+  [Phrase.UploadFailedTitle]: 'Échec de l\'envoi vers le cloud',
+  [Phrase.UploadFailedText]: 'Vous pouvez réessayer avec « Envoyer vers le cloud ». Consultez les logs pour plus de détails.',
 };
 
 export default FRENCH;

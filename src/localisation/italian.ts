@@ -618,6 +618,8 @@ const ITALIAN: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: 'Registro avanzato disattivato.',
   [Phrase.StatusDescriptionConfiguredGameModes]: 'Warcraft Recorder è configurato per registrare le seguenti modalità di gioco.',
   [Phrase.CloudConnectionSummary]: 'Connesso a {guild} come {user} con i permessi {permissions}.',
+  [Phrase.UploadFailedTitle]: 'Caricamento sul cloud non riuscito',
+  [Phrase.UploadFailedText]: 'Puoi riprovare con "Carica sul cloud". Consulta i log per maggiori dettagli.',
 };
 
 export default ITALIAN;

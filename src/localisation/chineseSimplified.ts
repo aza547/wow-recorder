@@ -619,6 +619,8 @@ const CHINESE_SIMPLIFIED: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: '高级战斗日志未启用。',
   [Phrase.StatusDescriptionConfiguredGameModes]: 'Warcraft Recorder 已配置为录制以下游戏模式。',
   [Phrase.CloudConnectionSummary]: '已以 {user} 的身份连接到 {guild}，权限：{permissions}。',
+  [Phrase.UploadFailedTitle]: '云端上传失败',
+  [Phrase.UploadFailedText]: '可以点击“上传到云端”重试。详情请查看日志。',
 };
 
 export default CHINESE_SIMPLIFIED;

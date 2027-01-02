@@ -618,6 +618,8 @@ const RUSSIAN: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: 'Расширенный журнал боя выключен.',
   [Phrase.StatusDescriptionConfiguredGameModes]: 'Warcraft Recorder настроен на запись следующих игровых режимов.',
   [Phrase.CloudConnectionSummary]: 'Подключено к {guild} как {user} с правами {permissions}.',
+  [Phrase.UploadFailedTitle]: 'Не удалось загрузить в облако',
+  [Phrase.UploadFailedText]: 'Повторите попытку с помощью «Загрузить в облако». Подробности см. в журналах.',
 };
 
 export default RUSSIAN;

@@ -6,6 +6,7 @@ import { AppState, CloudState } from 'main/types';
 import { useEffect, useState } from 'react';
 import Progress from 'renderer/components/Progress/Progress';
 import Separator from 'renderer/components/Separator/Separator';
+import { toast } from 'renderer/components/Toast/useToast';
 import { StatusLightVariant } from 'renderer/components/StatusLight/StatusLight';
 import ExpandableStatusCard, { ExpandableProps } from './ExpandableStatusCard';
 import StatusCardHeader from './StatusCardHeader';
@@ -63,6 +64,22 @@ const CloudStatus = ({ appState, config, open, setOpen }: StatusProps) => {
       ipc.removeAllListeners('updateUploadQueueLength');
     };
   }, []);
+
+  useEffect(() => {
+    return ipc.on('uploadFailed', (videoName) => {
+      toast({
+        variant: 'destructive',
+        title: getLocalePhrase(language, Phrase.UploadFailedTitle),
+        description: (
+          <>
+            <p className="break-all">{videoName as string}</p>
+            <p>{getLocalePhrase(language, Phrase.UploadFailedText)}</p>
+          </>
+        ),
+        duration: Infinity,
+      });
+    });
+  }, [language]);
 
   const getStatus = (): {
     title: Phrase;

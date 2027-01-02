@@ -618,6 +618,8 @@ const SPANISH: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: 'Registro avanzado desactivado.',
   [Phrase.StatusDescriptionConfiguredGameModes]: 'Warcraft Recorder está configurado para grabar los siguientes modos de juego.',
   [Phrase.CloudConnectionSummary]: 'Conectado a {guild} como {user} con los permisos {permissions}.',
+  [Phrase.UploadFailedTitle]: 'No se pudo subir a la nube',
+  [Phrase.UploadFailedText]: 'Puedes volver a intentarlo con «Subir a la nube». Consulta los registros para más detalles.',
 };
 
 export default SPANISH;

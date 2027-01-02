@@ -619,6 +619,8 @@ const KOREAN: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: '고급 전투 기록 꺼짐.',
   [Phrase.StatusDescriptionConfiguredGameModes]: '다음 게임 모드를 녹화하도록 구성되었습니다.',
   [Phrase.CloudConnectionSummary]: '{guild}에 {user}(으)로 연결됨. 권한: {permissions}.',
+  [Phrase.UploadFailedTitle]: '클라우드 업로드 실패',
+  [Phrase.UploadFailedText]: '클라우드에 업로드를 눌러 다시 시도할 수 있습니다. 자세한 내용은 로그를 확인하세요.',
 };
 
 export default KOREAN;

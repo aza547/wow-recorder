@@ -618,6 +618,8 @@ const PORTUGUESE_BRAZIL: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: 'Registro avançado desativado.',
   [Phrase.StatusDescriptionConfiguredGameModes]: 'O Warcraft Recorder está configurado para gravar os seguintes modos de jogo.',
   [Phrase.CloudConnectionSummary]: 'Conectado a {guild} como {user} com as permissões {permissions}.',
+  [Phrase.UploadFailedTitle]: 'Falha no envio para a nuvem',
+  [Phrase.UploadFailedText]: 'Você pode tentar novamente usando "Enviar para a nuvem". Consulte os logs para mais detalhes.',
 };
 
 export default PORTUGUESE_BRAZIL;

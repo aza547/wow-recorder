@@ -619,6 +619,8 @@ const ENGLISH: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: 'Advanced Combat Logging is not enabled.',
   [Phrase.StatusDescriptionConfiguredGameModes]: 'Warcraft Recorder is configured to record the following game modes.',
   [Phrase.CloudConnectionSummary]: 'Connected to {guild} as {user} with permissions {permissions}.',
+  [Phrase.UploadFailedTitle]: 'Cloud upload failed',
+  [Phrase.UploadFailedText]: 'You can retry using Upload to cloud. See logs for details.',
 };
 
 export default ENGLISH;

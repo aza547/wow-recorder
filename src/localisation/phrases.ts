@@ -616,6 +616,8 @@ enum Phrase {
   AdvancedCombatLoggingOff,
   StatusDescriptionConfiguredGameModes,
   CloudConnectionSummary, // Contains {guild}, {user} and {permissions} placeholders.
+  UploadFailedTitle,
+  UploadFailedText,
 }
 
 enum Language {

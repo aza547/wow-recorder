@@ -619,6 +619,8 @@ const GERMAN: Translations = {
   [Phrase.AdvancedCombatLoggingOff]: 'Erweitertes Kampflog ist aus.',
   [Phrase.StatusDescriptionConfiguredGameModes]: 'Warcraft Recorder ist so eingestellt, dass die folgenden Spielmodi aufgenommen werden.',
   [Phrase.CloudConnectionSummary]: 'Verbunden mit {guild} als {user} mit den Berechtigungen {permissions}.',
+  [Phrase.UploadFailedTitle]: 'Cloud-Upload fehlgeschlagen',
+  [Phrase.UploadFailedText]: 'Mit „In die Cloud hochladen“ kannst du es erneut versuchen. Weitere Details findest du in den Logs.',
 };
 
 export default GERMAN;
